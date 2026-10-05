@@ -31,9 +31,11 @@ public final class DeserializationUtils {
 		user.getRank().setKills(data.kills());
 		user.getRank().setDeaths(data.deaths());
 		user.getRank().setAssists(data.assists());
+
 		AdvancedVillages.getInstance().getRoleManager().deserialize(user, data.role());
 		AdvancedVillages.getInstance().getSpecializationManager().deserialize(
 				user, data.specialization(), data.specializationChangedAt());
+
 		user.markUnchanged();
 		return Optional.of(user);
 	}
@@ -68,6 +70,7 @@ public final class DeserializationUtils {
 
 		List<String> purchasedEffects = parseBooleans(data.purchasedEffects());
 		List<String> activeEffects = parseBooleans(data.activeEffects());
+
 		village.setRegeneration(readBoolean(purchasedEffects, 0));
 		village.setSpeed(readBoolean(purchasedEffects, 1));
 		village.setJump(readBoolean(purchasedEffects, 2));

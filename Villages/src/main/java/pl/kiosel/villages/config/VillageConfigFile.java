@@ -23,10 +23,10 @@ public enum VillageConfigFile {
 
 	VILLAGE("village/village.yml"),
 	ANIMATIONS("village/animation.yml"),
-	SPECIALIZATION("village/specializations.yml", true),
+	SPECIALIZATION("village/specializations.yml"),
 	QUESTS("village/quests.yml"),
 	LOGS("village/logs.yml"),
-	DEVELOPMENT("village/development.yml", true),
+	DEVELOPMENT("village/development.yml"),
 	OUTPOSTS("village/outposts.yml", true);
 
 	@Getter private final String path;

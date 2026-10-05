@@ -6,12 +6,12 @@ import org.bukkit.World;
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.compatibility.ZSound;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.title.Title;
+import pl.kiosel.rosacore.message.MessagePlaceholders;
 import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.config.Settings;
 import pl.kiosel.villages.config.VillageMessage;
-import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.VillageManager;
@@ -191,6 +191,7 @@ public class VillageUtils {
 	public static String getLivesSymbol(int lives, boolean limited) {
 		int maxLives = Settings.VILLAGE_MAX_LIVES.getInt();
 		int shown = limited ? Math.min(lives, maxLives) : lives;
+
 		String result = full.repeat(Math.max(0, shown));
 		if (!limited) {
 			return result;
@@ -227,9 +228,12 @@ public class VillageUtils {
 	}
 
 	private static void applyGeneralPlaceholders(VillageMessage message) {
-		message.with("max_lives", Settings.VILLAGE_MAX_LIVES.getInt())
-				.with("default_lives", Settings.VILLAGE_DEFAULT_LIVES.getInt())
-				.with("separator", instance.getVillageMessages().get(Lang.SEPARATOR).toText());
+		MessagePlaceholders placeholders = MessagePlaceholders.pairs(
+				"max_lives", Settings.VILLAGE_MAX_LIVES.getInt(),
+				"default_lives", Settings.VILLAGE_DEFAULT_LIVES.getInt(),
+				"separator", instance.getVillageMessages().get(Lang.SEPARATOR).toText()
+		);
+		message.with(placeholders);
 	}
 
 	private static void applyVillagePlaceholders(VillageMessage message, @Nullable Village village, String noVillage) {
@@ -239,50 +243,11 @@ public class VillageUtils {
 			}
 			return;
 		}
-
-		String noTag = instance.getVillageMessages().textOrDefault(Lang.TAG_NO, "&c-");
-		String on = instance.getVillageMessages().textOrDefault(Lang.ON, "&aON");
-		String off = instance.getVillageMessages().textOrDefault(Lang.OFF, "&cOFF");
-		int lives = village.getLives();
-
-		message.with("village_level", village.getLevel().getLevel())
-				.with("village_next_level", village.getLevel().getLevel() + 1)
-				.with("village_cost", village.getLevel().getCostEconomy())
-				.with("village_teleport", village.tpToString())
-				.with("village_name", village.getName())
-				.with("village_owner", village.getOwner().getName())
-				.with("village_bank", village.getBank())
-				.with("village_life", lives)
-				.with("village_lives", lives)
-				.with("village_life_as_symbol", getLivesSymbol(village.getLives(), true))
-				.with("village_size", village.getLevel().getSize())
-				.with("village_tag", village.isTag() ? village.getTag() : noTag)
-				.with("village_pvp", village.isPvp() ? on : off)
-				.with("village_tnt", village.isTnt() ? on : off)
-				.with("village_animations", village.isAnimationsEnabled() ? on : off)
-				.with("village_allies", instance.getDiplomacyManager().getAllies(village).size())
-				.with("village_wars", instance.getDiplomacyManager().countCurrentWars(village))
-				.with("istagset", village.isTag()
-						? instance.getGuiSettings().text(GUIS.VILLAGE,"settings.tag.tag_set", "&7Set")
-						: instance.getGuiSettings().text(GUIS.VILLAGE,"settings.tag.tag_not_set", "&7Click to set"));
+		message.with(instance.getVillageMessages().villagePlaceholders(village));
 	}
 
-
 	private static VillageMessage applyPlayerPlaceholders(VillageMessage message, Player player) {
-		String lastOnline = TimeUtils.getStringDate(player.getLastPlayed());
-		String nowOnline = instance.getVillageMessages().get(Lang.PLAYER_ONLINE).toString();
-		String balance = "";
-		if (instance.getEconomy() != null) {
-			balance = String.valueOf(instance.getEconomy().getBalance(player));
-		}
-		return message.with("player", player.getName())
-				.with("player_name", player.getName())
-				.with("player_uuid", player.getUniqueId().toString())
-				.with("player_last_online", player.isOnline() ? nowOnline : lastOnline)
-				.with("player_money", balance)
-				.with("player_balance", balance)
-				.with("player_ping", player.getPing())
-				.with("player_world", player.getWorld().getName());
+		return message.with(instance.getVillageMessages().playerPlaceholders(player));
 	}
 
 	public static VillageMessage replaceWith(Player player, Village village, Lang lang) {

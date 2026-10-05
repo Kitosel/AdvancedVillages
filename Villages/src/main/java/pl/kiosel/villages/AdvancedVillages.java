@@ -106,8 +106,8 @@ public final class AdvancedVillages extends RosaPlugin {
 
 	@Getter private final RosaConfig villageFile = this.configurationManager.get(VillageConfigFile.VILLAGE);
 	@Getter private final RosaConfig animationFile = this.configurationManager.get(VillageConfigFile.ANIMATIONS);
-	@Getter private RosaConfig specializationFile;
-	@Getter private RosaConfig developmentFile;
+	@Getter private final RosaConfig specializationFile = this.configurationManager.get(VillageConfigFile.SPECIALIZATION);
+	@Getter private final RosaConfig developmentFile = this.configurationManager.get(VillageConfigFile.DEVELOPMENT);
 	@Getter private final RosaConfig logFile = this.configurationManager.get(VillageConfigFile.LOGS);
 	@Getter private final RosaConfig questFile = this.configurationManager.get(VillageConfigFile.QUESTS);
 	@Getter private RosaConfig outpostFile;
@@ -190,12 +190,12 @@ public final class AdvancedVillages extends RosaPlugin {
 			emergencyStop();
 		}
 		instance = this;
+
 		setDev(false);
 		useNMS(true);
+
 		if (isDev()) {
 			this.configurationManager.registerDeveloperConfigurations();
-			this.developmentFile = this.configurationManager.get(VillageConfigFile.DEVELOPMENT);
-			this.specializationFile = this.configurationManager.get(VillageConfigFile.SPECIALIZATION);
 			this.outpostFile = this.configurationManager.get(VillageConfigFile.OUTPOSTS);
 		}
 		setAsciColor(ZColor.GOLD);
@@ -677,6 +677,7 @@ public final class AdvancedVillages extends RosaPlugin {
 
 		for (String fileName : schematics) {
 			File outFile = new File(schemaFolder, fileName);
+
 			if (!outFile.exists()) {
 				try (InputStream in = getResource("schematics/" + fileName)) {
 					if (in == null) {
@@ -696,9 +697,11 @@ public final class AdvancedVillages extends RosaPlugin {
 	private void saveLang() {
 		getDebug().debug("Saving lang");
 		String[] locale = new String[]{"en_US.lang", "pl_PL.lang", "de_DE.lang"};
+
 		for (String fileName : locale) {
 			String path = "locales/" + fileName;
 			if (new File(getDataFolder(), path).exists()) continue;
+
 			var result = RosaConfig.builder(this, path).defaults(fileName).build().load();
 			if (!result.isSuccess()) {
 				getRosaLogger().log(Level.WARNING,

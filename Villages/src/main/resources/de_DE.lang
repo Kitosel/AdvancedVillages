@@ -3,7 +3,6 @@ prefix: '&8[&6&lDörfer&r&8]'
 general:
   separator: '&8——————————————————————————'
   addon-disabled: '&cDas Add-on %addon% ist derzeit deaktiviert.'
-  new-version: "&7Neue Plugin-Version verfügbar &e%version%"
   'on': '&aAN'
   'off': '&cAUS'
   time:
@@ -29,6 +28,9 @@ general:
     missing-item: '  &7• &f%item% &cx%amount%'
     take-xp: '&7Es wurden &a%xp% &7Erfahrung abgezogen'
     take-items: '&7Es wurden &a%amount%x %item% &7entfernt'
+
+  new-version: "&7Neue Plugin-Version verfügbar &e%version% &b%download%"
+  download: "Zum Herunterladen hier klicken"
 
 # Befehle
 crafting:

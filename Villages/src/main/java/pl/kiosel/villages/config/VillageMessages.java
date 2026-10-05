@@ -1,10 +1,15 @@
 package pl.kiosel.villages.config;
 
+import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.title.Title;
+import pl.kiosel.rosacore.message.MessagePlaceholders;
 import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.config.gui.GUIS;
+import pl.kiosel.villages.data.village.Village;
+import pl.kiosel.villages.manager.VillageUtils;
 
 import java.time.Duration;
 import java.util.*;
@@ -91,6 +96,65 @@ public final class VillageMessages {
 
 	public void sendPrefixed(CommandSender sender, Lang key, Object... placeholders) {
 		this.format(key, placeholders).sendPrefixed(sender);
+	}
+
+	public MessagePlaceholders villagePlaceholders(Village village) {
+		String noTag = textOrDefault(Lang.TAG_NO, "&c-");
+		String on = textOrDefault(Lang.ON, "&aON");
+		String off = textOrDefault(Lang.OFF, "&cOFF");
+		int lives = village.getLives();
+
+		return MessagePlaceholders.pairs(
+				"village_level", village.getLevel().getLevel(),
+				"village_next_level", village.getLevel().getLevel() + 1,
+				"village_cost", village.getLevel().getCostEconomy(),
+				"village_teleport", village.tpToString(),
+				"village_name", village.getName(),
+				"village_owner", village.getOwner().getName(),
+				"village_bank", village.getBank(),
+				"village_life", lives,
+				"village_lives", lives,
+				"village_life_as_symbol", VillageUtils.getLivesSymbol(village.getLives(), true),
+				"village_size", village.getLevel().getSize(),
+				"village_tag", village.isTag() ? village.getTag() : noTag,
+				"village_pvp", village.isPvp() ? on : off,
+				"village_tnt", village.isTnt() ? on : off,
+				"village_animations", village.isAnimationsEnabled() ? on : off,
+				"village_allies", plugin.getDiplomacyManager().getAllies(village).size(),
+				"village_wars", plugin.getDiplomacyManager().countCurrentWars(village),
+				"istagset", village.isTag()
+						? plugin.getGuiSettings().text(GUIS.VILLAGE,"settings.tag.tag_set", "&7Set")
+						: plugin.getGuiSettings().text(GUIS.VILLAGE,"settings.tag.tag_not_set", "&7Click to set")
+		);
+	}
+
+	public MessagePlaceholders playerPlaceholders(Player player) {
+		String lastOnline = TimeUtils.getStringDate(player.getLastPlayed());
+		String nowOnline = get(Lang.PLAYER_ONLINE).toString();
+		String balance = "";
+		if (plugin.getEconomy() != null) {
+			balance = String.valueOf(plugin.getEconomy().getBalance(player));
+		}
+		return MessagePlaceholders.pairs(
+				"player", player.getName(),
+				"player_name", player.getName(),
+				"player_uuid", player.getUniqueId().toString(),
+				"player_last_online", player.isOnline() ? nowOnline : lastOnline,
+				"player_money", balance,
+				"player_balance", balance,
+				"player_ping", player.getPing(),
+				"player_world", player.getWorld().getName()
+		);
+	}
+
+	// ?? idk to do
+	public MessagePlaceholders serverPlaceholders() {
+		return MessagePlaceholders.pairs(
+				"server_name", Bukkit.getServer().getName(),
+				"server_version", Bukkit.getServer().getVersion(),
+				"server_ip", Bukkit.getIp(),
+				"server_port", String.valueOf(Bukkit.getServer().getPort())
+		);
 	}
 
 	public boolean reload(String language, boolean force) {

@@ -28,6 +28,7 @@ public final class LevelsConfigValidator implements ConfigValidator {
         Set<Integer> levels = new HashSet<>();
         for (String path : config.getKeys(false)) {
             if (path.equals("config-version")) continue;
+
             Matcher match = LEVEL.matcher(path);
             int level = 0;
             if (match.matches()) {
@@ -42,12 +43,14 @@ public final class LevelsConfigValidator implements ConfigValidator {
             }
             if (!levels.add(level)) context.error(path, "Duplicate definition of level " + level);
             if (ConfigChecks.section(config, path, context) == null) continue;
+
             if (!config.contains(path + ".Size")) {
                 context.error(path + ".Size", "Region size is required");
             }
             ConfigChecks.number(config, path + ".Size", 1, Integer.MAX_VALUE, true, context);
             ConfigChecks.number(config, path + ".Cost-xp", 0, Integer.MAX_VALUE, true, context);
             ConfigChecks.number(config, path + ".Cost-eco", 0, Integer.MAX_VALUE, true, context);
+
             validateMaterials(config, path + ".Cost-item", context);
         }
         int highest = levels.stream().mapToInt(Integer::intValue).max().orElse(0);
@@ -67,6 +70,7 @@ public final class LevelsConfigValidator implements ConfigValidator {
     private void validateMaterials(ConfigView config, String path, ValidationContext context) {
         List<?> entries = ConfigChecks.list(config, path, context);
         Set<ZMaterial> materials = new HashSet<>();
+
         for (int index = 0; index < entries.size(); index++) {
             Object entry = entries.get(index);
             String itemPath = path + "[" + index + "]";
@@ -75,6 +79,7 @@ public final class LevelsConfigValidator implements ConfigValidator {
                 context.error(itemPath, "Expected MATERIAL:amount; got: " + entry);
                 continue;
             }
+            
             ZMaterial material = ZMaterial.match(parts[0].trim()).orElse(null);
             if (material == null || material.resolveForItem().isEmpty()) {
                 context.error(itemPath, "Unknown or unavailable item material: " + parts[0]);

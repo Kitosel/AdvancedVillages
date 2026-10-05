@@ -2,6 +2,7 @@ package pl.kiosel.villages.config;
 
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import pl.kiosel.rosacore.message.MessagePlaceholders;
 import pl.kiosel.rosacore.message.RosaMessage;
 import pl.kiosel.villages.AdvancedVillages;
 
@@ -19,6 +20,11 @@ public final class VillageMessage {
 
 	public VillageMessage with(String name, Object value) {
 		this.message = this.message.with(name, value == null ? "" : value);
+		return this;
+	}
+
+	public VillageMessage with(MessagePlaceholders placeholders) {
+		this.message = this.message.with(placeholders);
 		return this;
 	}
 

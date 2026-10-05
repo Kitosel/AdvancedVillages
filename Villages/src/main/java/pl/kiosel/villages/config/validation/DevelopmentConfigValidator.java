@@ -25,13 +25,17 @@ public final class DevelopmentConfigValidator implements ConfigValidator {
     public void validate(ConfigView config, ValidationContext context) {
         ConfigChecks.bool(config, "enabled", context);
 		ConfigurationSection nodes = ConfigChecks.section(config, "nodes", context);
+
 		if (nodes == null) return;
 		int highestLevel = this.highestConfiguredLevel();
+
 		Map<String, Set<String>> requirements = new LinkedHashMap<>();
         Map<String, String> paths = new HashMap<>();
+
         for (String rawId : nodes.getKeys(false)) {
             String id = rawId.toLowerCase(Locale.ROOT);
             String path = "nodes." + rawId;
+
             if (!ID.matcher(id).matches()) {
                 context.error(path, "Node id must match " + ID.pattern());
                 continue;
@@ -41,12 +45,16 @@ public final class DevelopmentConfigValidator implements ConfigValidator {
                 continue;
             }
             if (ConfigChecks.section(config, path, context) == null) continue;
+
             ConfigChecks.bool(config, path + ".enabled", context);
             if (!config.getBoolean(path + ".enabled", true)) continue;
+
             ConfigChecks.number(config, path + ".cost", 0, Integer.MAX_VALUE, true, context);
 			ConfigChecks.number(config, path + ".required-village-level", 1, highestLevel, true, context);
+
             Set<String> required = new LinkedHashSet<>();
             List<?> entries = ConfigChecks.list(config, path + ".requires", context);
+
             for (int index = 0; index < entries.size(); index++) {
                 Object entry = entries.get(index);
                 if (!(entry instanceof String text) || text.isBlank()) {
@@ -75,6 +83,7 @@ public final class DevelopmentConfigValidator implements ConfigValidator {
     private void validateBonuses(ConfigView config, String path, ValidationContext context) {
         ConfigurationSection bonuses = ConfigChecks.section(config, path, context);
         if (bonuses == null) return;
+
         for (String key : bonuses.getKeys(false)) {
             DevelopmentBonus bonus = DevelopmentBonus.fromConfigKey(key);
             if (bonus == null) {

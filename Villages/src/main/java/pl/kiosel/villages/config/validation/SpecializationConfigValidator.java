@@ -13,6 +13,7 @@ public final class SpecializationConfigValidator implements ConfigValidator {
     public void validate(ConfigView config, ValidationContext context) {
         ConfigChecks.bool(config, "enabled", context);
         Object cooldown = config.get("change-cooldown");
+
         if (cooldown != null) {
             try {
                 if (!(cooldown instanceof String text) || TimeUtils.parseTimeDuration(text).isNegative()) {
@@ -25,6 +26,7 @@ public final class SpecializationConfigValidator implements ConfigValidator {
 
         ConfigurationSection specializations = ConfigChecks.section(config, "specializations", context);
         if (specializations == null) return;
+
         for (String id : specializations.getKeys(false)) {
             String path = "specializations." + id;
             if (VillageSpecialization.fromId(id).filter(value -> value.getId().equals(id)).isEmpty()) {
@@ -33,6 +35,7 @@ public final class SpecializationConfigValidator implements ConfigValidator {
             }
             ConfigurationSection section = ConfigChecks.section(config, path, context);
             if (section == null) continue;
+
             for (String key : section.getKeys(false)) {
                 if (!key.equals("enabled") && !key.equals("bonus-percent")) {
                     context.error(path + "." + key, "Unknown specialization setting; expected enabled or bonus-percent");

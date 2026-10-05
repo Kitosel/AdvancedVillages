@@ -4,6 +4,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerJoinEvent;
 import pl.kiosel.rosacore.compatibility.ZSound;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.Component;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.ClickEvent;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.HoverEvent;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.addons.firststeps.TutorialGUI;
 import pl.kiosel.villages.api.events.VillageListener;
@@ -39,7 +42,15 @@ public class JoinListener extends VillageListener {
 				if (!player.isOp() || !player.hasPermission("advancedvillages.admin")) return;
 
 				ZSound.ENTITY_PLAYER_LEVELUP.play(player, 0.5f, 2f);
-				getMessage().message(Lang.UPDATE).with("version", newVersion).sendPrefixed(player);
+
+				String download = getMessage().text(Lang.DOWNLOAD);
+
+				Component clickEvent = Component
+						.text(getMessage().message(Lang.UPDATE).with("version", newVersion).with("download", download).prefixedLegacy())
+						.hoverEvent(HoverEvent.showText(Component.text(download)))
+						.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, "https://modrinth.com/plugin/advancedvillages"));
+
+				plugin.getMessenger().sendComponent(player, clickEvent);
 			}, () -> {
 			}, 20 * 4);
 		}
