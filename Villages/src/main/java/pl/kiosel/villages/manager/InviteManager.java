@@ -6,11 +6,8 @@ import pl.kiosel.rosacore.dependencies.adventure.adventure.text.Component;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.ClickEvent;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.HoverEvent;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.config.*;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
-import pl.kiosel.villages.config.CommandLang;
-import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
-import pl.kiosel.villages.config.VillageMessages;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
 
@@ -28,13 +25,15 @@ public class InviteManager {
 
 	public void invitePlayer(Village village, Player invite) {
 		VillageMessages messages = plugin.getVillageMessages();
+		CommandConfig cmd = plugin.getCommandLang();
+		
 		UUID playerId = invite.getUniqueId();
 		invitedPlayers.put(playerId, village);
 
-		String request = "/" + plugin.getCommandLang().getCommandName() + " " + plugin.getCommandLang().getCommand(CommandLang.REQUEST);
+		String request = "/" + cmd.getCommandName() + " " + cmd.getCommand(CommandLang.REQUEST);
 
-		String accept = plugin.getCommandLang().getCommand(CommandLang.REQUEST_ACCEPT);
-		String deny = plugin.getCommandLang().getCommand(CommandLang.REQUEST_DENY);
+		String accept = cmd.getCommand(CommandLang.REQUEST_ACCEPT);
+		String deny = cmd.getCommand(CommandLang.REQUEST_DENY);
 
 		Component confirm_message = Component
 				.text(messages.get(Lang.INVITE_CONFIRM).toText())

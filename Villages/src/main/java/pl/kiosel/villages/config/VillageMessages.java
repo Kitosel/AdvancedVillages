@@ -99,9 +99,12 @@ public final class VillageMessages {
 	}
 
 	public MessagePlaceholders villagePlaceholders(Village village) {
+		if (village == null) return MessagePlaceholders.of("null", "null");
 		String noTag = textOrDefault(Lang.TAG_NO, "&c-");
 		String on = textOrDefault(Lang.ON, "&aON");
 		String off = textOrDefault(Lang.OFF, "&cOFF");
+		String attack = textOrDefault(Lang.VILLAGE_CAN_ATTACK, "");
+		String noattack = textOrDefault(Lang.VILLAGE_CANT_ATTACK, "");
 		int lives = village.getLives();
 
 		return MessagePlaceholders.pairs(
@@ -112,6 +115,7 @@ public final class VillageMessages {
 				"village_name", village.getName(),
 				"village_owner", village.getOwner().getName(),
 				"village_bank", village.getBank(),
+				"village_can_be_attacked", village.canBeAttacked() ? attack : noattack,
 				"village_life", lives,
 				"village_lives", lives,
 				"village_life_as_symbol", VillageUtils.getLivesSymbol(village.getLives(), true),

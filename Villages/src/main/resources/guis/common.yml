@@ -20,10 +20,10 @@ gui-member-settings: "Village - &7Member Settings"
 gui-remove-member: "&cRemove member"
 gui-delete-village: "&7Do you want to delete village?"
 # Outpost titles
-gui-outpost: ""
-gui-outpost-name: ""
-gui-outpost-upgrade: ""
-gui-outpost-settings: ""
+gui-outpost: "Outpost - &6%outpost_name%"
+gui-outpost-name: "Name new Outpost"
+gui-outpost-upgrade: "Outpost - &bUbgrade"
+gui-outpost-settings: "Outops - &cSettings"
 
 # Tutorial/Settings title
 gui-tutorial: "&6AdvancedVillages setup"

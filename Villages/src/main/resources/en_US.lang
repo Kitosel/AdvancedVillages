@@ -165,11 +165,15 @@ village:
   hearth-max-lives: "&cThe village has reached its maximum number of lives!"
 
   # %village_tag% %village_name% %village_owner%
-  enter-area-title: '&6You entered a village'
-  enter-area-subtitle: '&7%village_tag%'
+  enter-area-title: '&6You entered a village: &7%village_tag%'
+  enter-area-subtitle: '%village_can_be_attacked%'
   leave-area-title: ' '
   leave-area-subtitle: '&6You left the village'
-  chat-format: '&8[&5&lVillage&r&8] &f%player%&7: &f%message%'
+
+  can-be-attacked: '&7You can &aattack'
+  cant-be-attacked: "&7You can't &catttack"
+
+  chat-format: '&8[&5Village&7Chat&r&8] %role_color%%player%&7: &f%message%'
   chat-format-owner-color: '&6'
 
 specializations:

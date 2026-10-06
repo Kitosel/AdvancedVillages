@@ -115,7 +115,7 @@ settings:
   chat:
     slot: 15
     material: PAPER
-    name: "&ePaper"
+    name: "&eChat format"
     lore: ["%status%", "&eClick to change."]
   animations:
     slot: 9

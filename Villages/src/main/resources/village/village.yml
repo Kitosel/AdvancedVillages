@@ -1,8 +1,10 @@
 # Roles shared by all villages. The owner role is reserved and always has every permission.
 # Permissions configured here are defaults for villages that have not edited a role yet.
 # When enabled, village owners can customize each role's permissions in the members GUI.
+# May be useful: https://minecraft.fandom.com/wiki/Formatting_codes
 default-role: member
 owner-can-change-permissions: true
+
 #
 # ROLES SETTINGS
 #
@@ -10,6 +12,8 @@ roles:
   # You can create max 7 roles
   member:
     name: '&7Member'
+    # can be used full color name or char
+    chat-color: 'WHITE'
     priority: 10
     permissions:
       - BANK_ADD
@@ -21,6 +25,7 @@ roles:
 
   trusted:
     name: '&aTrusted'
+    chat-color: 'e'
     priority: 20
     permissions:
       - BANK_ADD
@@ -34,6 +39,7 @@ roles:
 
   officer:
     name: '&6Officer'
+    chat-color: 'RED'
     priority: 30
     permissions:
       - SETTINGS

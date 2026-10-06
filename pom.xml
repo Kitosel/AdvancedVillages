@@ -70,7 +70,6 @@
 
     <modules>
         <module>Villages</module>
-        <module>VillagesPremium</module>
     </modules>
 
 </project>

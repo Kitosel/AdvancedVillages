@@ -65,96 +65,68 @@ public final class TablistPlaceholdersService {
 	}
 
 	private String resolve(String key, User user, Player player, Village village, ZonedDateTime now) {
-		if (key.startsWith("server-")) {
-			return resolveServer(key.substring("server-".length()), player);
+		if (key.startsWith("server_")) {
+			return resolveServer(key.substring("server_".length()), player);
 		}
-		if (key.startsWith("player-")) {
-			return resolvePlayer(key.substring("player-".length()), user, player);
+		if (key.startsWith("player_")) {
+			return resolvePlayer(key.substring("player_".length()), user, player);
 		}
-		if (key.startsWith("village-")) {
-			return resolveVillage(key.substring("village-".length()), village);
+		if (key.startsWith("village_")) {
+			return resolveVillage(key.substring("village_".length()), village);
 		}
-		if (key.startsWith("time-")) {
-			return resolveTime(key.substring("time-".length()), now);
+		if (key.startsWith("time_")) {
+			return resolveTime(key.substring("time_".length()), now);
 		}
 		return null;
 	}
 
 	private String resolveServer(String key, Player player) {
-		switch (key) {
-			case "tps":
-				return NumberUtils.formatTps(this.plugin.getNMS().getNmsServer().getTpsInLastMinute());
-			case "player-count":
-				return Integer.toString(Bukkit.getOnlinePlayers().size());
-			case "village-count":
-				return Integer.toString(this.plugin.getVillageManager().countVillage());
-			case "online":
-				return Long.toString(Bukkit.getOnlinePlayers().stream().filter(player::canSee).count());
-			default:
-				return null;
-		}
+        return switch (key) {
+            case "tps" -> NumberUtils.formatTps(this.plugin.getNMS().getNmsServer().getTpsInLastMinute());
+            case "player_count" -> Integer.toString(Bukkit.getOnlinePlayers().size());
+            case "village_count" -> Integer.toString(this.plugin.getVillageManager().countVillage());
+            case "online" -> Long.toString(Bukkit.getOnlinePlayers().stream().filter(player::canSee).count());
+            default -> null;
+        };
 	}
 
 	private String resolvePlayer(String key, User user, Player player) {
 		UserRank rank = user.getRank();
-		switch (key) {
-			case "name":
-				return player.getName();
-			case "display-name":
-				return player.getDisplayName();
-			case "ping":
-				return Integer.toString(player.getPing());
-			case "ping-format":
-				return formatRange(player.getPing(), TablistFormat.pingFormat, "PING");
-			case "health":
-				return formatNumber(player.getHealth());
-			case "address":
-				return Objects.toString(player.getAddress(), "");
-			case "level":
-				return Integer.toString(player.getLevel());
-			case "experience":
-				return formatNumber(player.getExp());
-			case "world":
-				return player.getWorld().getName();
-			case "worldguard-region":
-				return worldGuardRegions(player).stream().findFirst().orElse(TablistFormat.noValue);
-			case "worldguard-regions":
-				List<String> regions = worldGuardRegions(player);
-				return regions.isEmpty() ? TablistFormat.noValue : String.join(", ", regions);
-			case "balance":
-				return this.plugin.getHookManager().getEconomy().getActiveHook().isPresent()
-						? String.format(Locale.US, "%.2f", this.plugin.getEconomy().getBalance(player))
-						: "";
-
-			case "has-village":
-				return Boolean.toString(user.hasVillage());
-			case "specialization":
-				return user.getSpecialization()
-						.map(this.plugin.getSpecializationManager()::getDisplayName)
-						.orElse(TablistFormat.noValue);
-			case "role":
-				return user.hasVillage()
-						? this.plugin.getRoleManager().getRole(user).getName()
-						: TablistFormat.noValue;
-			case "position":
-				return Integer.toString(rank.getPosition(DefaultTops.USER_POINTS_TOP));
-			case "points":
-				return Integer.toString(rank.getPoints());
-			case "points-format":
-				return formatRange(rank.getPoints(), TablistFormat.pointsFormat, "POINTS");
-			case "kills":
-				return Integer.toString(rank.getKills());
-			case "deaths":
-				return Integer.toString(rank.getDeaths());
-			case "assists":
-				return Integer.toString(rank.getAssists());
-			case "kdr":
-				return formatNumber(rank.getKDR());
-			case "kda":
-				return formatNumber(rank.getKDA());
-			default:
-				return null;
-		}
+        return switch (key) {
+            case "name" -> player.getName();
+            case "display_name" -> player.getDisplayName();
+            case "ping" -> Integer.toString(player.getPing());
+            case "ping_format" -> formatRange(player.getPing(), TablistFormat.pingFormat, "PING");
+            case "health" -> formatNumber(player.getHealth());
+            case "address" -> Objects.toString(player.getAddress(), "");
+            case "level" -> Integer.toString(player.getLevel());
+            case "experience" -> formatNumber(player.getExp());
+            case "world" -> player.getWorld().getName();
+            case "worldguard_region" -> worldGuardRegions(player).stream().findFirst().orElse(TablistFormat.noValue);
+            case "worldguard_regions" -> {
+                List<String> regions = worldGuardRegions(player);
+                yield regions.isEmpty() ? TablistFormat.noValue : String.join(", ", regions);
+            }
+            case "balance" -> this.plugin.getHookManager().getEconomy().getActiveHook().isPresent()
+                    ? String.format(Locale.US, "%.2f", this.plugin.getEconomy().getBalance(player))
+                    : "";
+            case "has_village" -> Boolean.toString(user.hasVillage());
+            case "specialization" -> user.getSpecialization()
+                    .map(this.plugin.getSpecializationManager()::getDisplayName)
+                    .orElse(TablistFormat.noValue);
+            case "role" -> user.hasVillage()
+                    ? this.plugin.getRoleManager().getRole(user).getName()
+                    : TablistFormat.noValue;
+            case "position" -> Integer.toString(rank.getPosition(DefaultTops.USER_POINTS_TOP));
+            case "points" -> Integer.toString(rank.getPoints());
+            case "points_format" -> formatRange(rank.getPoints(), TablistFormat.pointsFormat, "POINTS");
+            case "kills" -> Integer.toString(rank.getKills());
+            case "deaths" -> Integer.toString(rank.getDeaths());
+            case "assists" -> Integer.toString(rank.getAssists());
+            case "kdr" -> formatNumber(rank.getKDR());
+            case "kda" -> formatNumber(rank.getKDA());
+            default -> null;
+        };
 	}
 
 	private String resolveTime(String key, ZonedDateTime now) {
@@ -166,13 +138,13 @@ public final class TablistPlaceholdersService {
 				return twoDigits(now.getMinute());
 			case "second":
 				return twoDigits(now.getSecond());
-			case "day-of-week":
+			case "day_of_week":
 				return now.getDayOfWeek().getDisplayName(TextStyle.FULL, language);
-			case "day-of-month":
+			case "day_of_month":
 				return twoDigits(now.getDayOfMonth());
 			case "month":
 				return now.getMonth().getDisplayName(TextStyle.FULL, language);
-			case "month-number":
+			case "month_number":
 				return twoDigits(now.getMonthValue());
 			case "year":
 				return Integer.toString(now.getYear());
@@ -200,26 +172,26 @@ public final class TablistPlaceholdersService {
 				return village.getMembers().stream()
 						.map(member -> member.isOnline() ? "&a" + member.getName() + "&r" : member.getName())
 						.collect(Collectors.joining(", "));
-			case "members-online":
+			case "members_online":
 				return Integer.toString(village.getOnlineMembers().size());
-			case "members-all":
+			case "members_all":
 				return Integer.toString(village.getMembers().size());
 			case "allies":
 				return Integer.toString(this.plugin.getDiplomacyManager().getAllies(village).size());
-			case "allies-tag":
+			case "allies_tag":
 				return this.plugin.getDiplomacyManager().getAlliesTags(village);
 			case "wars":
 				return Integer.toString(this.plugin.getDiplomacyManager().countCurrentWars(village));
-			case "region-size":
+			case "region_size":
 				return village.getRegion().map(VillageRegion::getSize).map(String::valueOf).orElse(TablistFormat.noValue);
-			case "upkeep-cost":
+			case "upkeep_cost":
 				return this.plugin.getUpkeepManager().isEnabled()
 						? Integer.toString(this.plugin.getUpkeepManager().calculateCost(village)) : "0";
-			case "upkeep-time":
+			case "upkeep_time":
 				return this.plugin.getUpkeepManager().isEnabled()
 						? this.plugin.getVillageMessages().formatDuration(this.plugin.getUpkeepManager().getRemaining(village))
 						: TablistFormat.noValue;
-			case "upkeep-missed":
+			case "upkeep_missed":
 				return this.plugin.getUpkeepManager().isEnabled()
 						? Integer.toString(this.plugin.getUpkeepManager().getMissedPayments(village)) : "0";
 			case "pvp":
@@ -228,13 +200,13 @@ public final class TablistPlaceholdersService {
 				return village.hasPvPEnabled() ? pvpOn : pvpOff;
 			case "protection":
 				return formatProtection(village.getProtection(), false);
-			case "protection-time":
+			case "protection_time":
 				return formatProtection(village.getProtection(), true);
 			case "lives":
 				return Integer.toString(village.getLives());
-			case "lives-symbol":
+			case "lives_symbol":
 				return VillageUtils.getLivesSymbol(village.getLives(), true);
-			case "lives-symbol-all":
+			case "lives_symbol_all":
 				return VillageUtils.getLivesSymbol(village.getLives(), false);
 			case "position":
 				return this.plugin.getVillageRankManager().isRankedVillage(village)
@@ -242,29 +214,29 @@ public final class TablistPlaceholdersService {
 						: TablistFormat.noValue;
 			case "points":
 				return Integer.toString(rank.getPoints());
-			case "avg-points":
+			case "avg_points":
 				return Integer.toString(rank.getAveragePoints());
-			case "points-format":
+			case "points_format":
 				return formatRange(rank.getAveragePoints(), TablistFormat.pointsFormat, "POINTS");
 			case "kills":
 				return Integer.toString(rank.getKills());
-			case "avg-kills":
+			case "avg_kills":
 				return Integer.toString(rank.getAverageKills());
 			case "deaths":
 				return Integer.toString(rank.getDeaths());
-			case "avg-deaths":
+			case "avg_deaths":
 				return Integer.toString(rank.getAverageDeaths());
 			case "assists":
 				return Integer.toString(rank.getAssists());
-			case "avg-assists":
+			case "avg_assists":
 				return Integer.toString(rank.getAverageAssists());
 			case "kdr":
 				return formatNumber(rank.getKDR());
-			case "avg-kdr":
+			case "avg_kdr":
 				return formatNumber(rank.getAverageKDR());
 			case "kda":
 				return formatNumber(rank.getKDA());
-			case "avg-kda":
+			case "avg_kda":
 				return formatNumber(rank.getAverageKDA());
 			default:
 				return null;
@@ -274,25 +246,25 @@ public final class TablistPlaceholdersService {
 	private static String villageFallback(String key) {
 		switch (key) {
 			case "members-online":
-			case "members-all":
+			case "members_all":
 			case "allies":
 			case "wars":
 			case "lives":
 			case "points":
-			case "avg-points":
+			case "avg_points":
 			case "kills":
-			case "avg-kills":
+			case "avg_kills":
 			case "deaths":
-			case "avg-deaths":
+			case "avg_deaths":
 			case "assists":
 			case "avg-assists":
 			case "kdr":
-			case "avg-kdr":
+			case "avg_kdr":
 			case "kda":
-			case "avg-kda":
+			case "avg_kda":
 			case "pvp":
-			case "upkeep-cost":
-			case "upkeep-missed":
+			case "upkeep_cost":
+			case "upkeep_missed":
 				return "0";
 			default:
 				return TablistFormat.noValue;

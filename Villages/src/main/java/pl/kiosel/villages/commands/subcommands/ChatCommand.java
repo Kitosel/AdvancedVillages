@@ -5,8 +5,10 @@ import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.commands.AVSubCommand;
 import pl.kiosel.villages.config.CommandLang;
 import pl.kiosel.villages.config.Lang;
+import pl.kiosel.villages.config.VillageMessage;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.user.VillagePermission;
+import pl.kiosel.villages.data.village.Village;
 
 public class ChatCommand extends AVSubCommand {
 
@@ -37,15 +39,21 @@ public class ChatCommand extends AVSubCommand {
 		if (args.length < 2) {
 			getMessage(Lang.COMMAND_USAGE_CHAT.getPath())
 					.with("command", plugin.getCommandLang().getCommandName())
-					.with("chat", plugin.getCommandLang().getCommand(CommandLang.CHAT))
+					.with("chat", getCommand(CommandLang.CHAT))
 					.sendPrefixed(player);
 			return;
 		}
+		Village village = user.getPresentVillage();
+		if (village == null) return;
+
 		String message = String.join(" ", args).substring(args[0].length()).trim();
-		String formatted = getMessage(Lang.VILLAGE_CHAT_FORMAT.getPath()).
-				with("player", player.getName()).
-				with("message", message).toString();
-		if (user.getPresentVillage() == null) return;
-		user.getPresentVillage().broadcast(formatted);
+		VillageMessage formatted = getMessage(Lang.VILLAGE_CHAT_FORMAT.getPath())
+				.with("player", player.getName())
+				.with("message", message)
+				.with("role_color", plugin.getRoleManager().getRole(user).getColor())
+				.with(plugin.getVillageMessages().playerPlaceholders(player))
+				.with(plugin.getVillageMessages().villagePlaceholders(village));
+
+		village.broadcast(formatted.toString());
 	}
 }

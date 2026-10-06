@@ -167,10 +167,14 @@ village:
   hearth-max-lives: "&cWioska ma już maksymalną ilość żyć!"
 
   # %village_tag% %village_name% %village_owner%
-  enter-area-title: '&6Wszedłeś na teren wioski'
-  enter-area-subtitle: '&7%village_tag%'
+  enter-area-title: '&6Wszedłeś na teren wioski: &7%village_tag%'
+  enter-area-subtitle: '%village_can_be_attacked%'
   leave-area-title: ' '
   leave-area-subtitle: '&6Opuściłeś teren wioski'
+
+  can-be-attacked: '&7Nie jest &achroniona'
+  cant-be-attacked: '&7Jest &cchroniona'
+
   chat-format: '&8[&5&lWioska&r&8] &f%player%&7: &f%message%'
   chat-format-owner-color: '&6'
 

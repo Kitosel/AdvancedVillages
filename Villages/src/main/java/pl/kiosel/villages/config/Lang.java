@@ -135,6 +135,9 @@ public enum Lang implements MessageKey {
 	LEAVE_VILLAGE_AREA_TITLE("village.leave-area-title"),
 	LEAVE_VILLAGE_AREA_SUBTITLE("village.leave-area-subtitle"),
 
+	VILLAGE_CAN_ATTACK("village.can-be-attacked"),
+	VILLAGE_CANT_ATTACK("village.cant-be-attacked"),
+
 	TAG_VILLAGE("tag.your-village-tag"),
 	TAG_NEW_VILLAGE("tag.new-village-tag"),
 	TAG_NO_SET_VILLAGE("tag.closed-name-village-tag"),

@@ -7,5 +7,6 @@ public interface Feature {
 
 	void enable();
 	void disable();
+	void reload();
 
 }

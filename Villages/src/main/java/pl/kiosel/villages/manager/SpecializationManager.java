@@ -1,5 +1,6 @@
 package pl.kiosel.villages.manager;
 
+import lombok.Getter;
 import pl.kiosel.rosacore.config.RosaConfig;
 import pl.kiosel.rosacore.utils.NumberUtils;
 import pl.kiosel.rosacore.utils.TimeUtils;
@@ -14,7 +15,8 @@ public final class SpecializationManager {
 
 	private final AdvancedVillages plugin;
 	private final RosaConfig file;
-	private volatile boolean enabled;
+	@Getter
+    private volatile boolean enabled;
 	private volatile Duration changeCooldown = Duration.ofHours(1);
 	private volatile Map<VillageSpecialization, Double> bonuses = Collections.emptyMap();
 	private volatile List<VillageSpecialization> available = Collections.emptyList();
@@ -26,8 +28,6 @@ public final class SpecializationManager {
 	}
 
 	public synchronized void reload() {
-		if (!this.plugin.isDev()) return;
-
 		this.enabled = this.file.getBoolean("enabled", true);
 		this.changeCooldown = TimeUtils.duration(
 				this.file.getString("change-cooldown", "1h"), Duration.ofHours(1), true);
@@ -46,11 +46,7 @@ public final class SpecializationManager {
 		this.available = Collections.unmodifiableList(loadedAvailable);
 	}
 
-	public boolean isEnabled() {
-		return this.plugin.isDev() && this.enabled;
-	}
-
-	public List<VillageSpecialization> getAvailable() {
+    public List<VillageSpecialization> getAvailable() {
 		return this.isEnabled() ? this.available : Collections.emptyList();
 	}
 

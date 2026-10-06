@@ -2,6 +2,7 @@ package pl.kiosel.villages.manager;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import pl.kiosel.rosacore.compatibility.ZColor;
 import pl.kiosel.rosacore.config.RosaConfig;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.VillageMemberRoleChangeEvent;
@@ -21,7 +22,8 @@ public class RoleManager {
 	private static final String ROLE_PREFIX = "role:";
 	private static final int MAX_ROLES = 7;
 	private static final VillageRole OWNER_ROLE = new VillageRole(
-			"owner", "&cOwner", Integer.MAX_VALUE, Collections.singleton(VillagePermission.OWNER));
+			"owner", "&cOwner", Integer.MAX_VALUE, ZColor.GOLD,
+			Collections.singleton(VillagePermission.OWNER));
 
 	protected final AdvancedVillages plugin;
 	private Map<String, VillageRole> roles = Collections.emptyMap();
@@ -54,10 +56,27 @@ public class RoleManager {
 					continue;
 				}
 				String path = "roles." + rawId;
+				String colorStr = config.getString(path + ".chat-color", "WHITE").toUpperCase();
+				ZColor color;
+
+				if (colorStr.length() == 1) {
+					char colorChar = colorStr.charAt(0);
+					color = ZColor.getByChar(colorChar);
+				} else {
+					try {
+						color = ZColor.valueOf(normalize(colorStr, true));
+					} catch (IllegalArgumentException e) {
+						color = ZColor.WHITE;
+					}
+				}
+
 				Set<VillagePermission> permissions = this.readPermissions(config.getStringList(path + ".permissions"), id);
+
 				loaded.put(id, new VillageRole(id,
 						config.getString(path + ".name", rawId),
-						config.getInt(path + ".priority", 0), permissions));
+						config.getInt(path + ".priority", 0),
+						color,
+						permissions));
 			}
 		}
 
@@ -143,6 +162,7 @@ public class RoleManager {
 
 		Set<VillagePermission> updated = EnumSet.noneOf(VillagePermission.class);
 		updated.addAll(this.getPermissions(village, configured));
+
 		boolean enabled;
 		if (updated.remove(permission)) {
 			enabled = false;
@@ -210,7 +230,7 @@ public class RoleManager {
 			Optional<VillageRole> assigned = user.getRoleId().flatMap(this::getRole);
 			if (assigned.isPresent()) return assigned.get();
 			if (!user.getPermissions().isEmpty()) {
-				return new VillageRole("custom", "&eCustom", -1, user.getPermissions());
+				return new VillageRole("custom", "&eCustom", -1, ZColor.WHITE, user.getPermissions());
 			}
 		}
 		return this.getDefaultRole();
@@ -351,8 +371,10 @@ public class RoleManager {
 		Set<VillagePermission> permissions = EnumSet.noneOf(VillagePermission.class);
 		for (String value : values) {
 			try {
-				VillagePermission permission = VillagePermission.valueOf(normalize(value, true).replace('-', '_'));
-				if (permission != VillagePermission.OWNER && permission != VillagePermission.UNSET) permissions.add(permission);
+				VillagePermission permission = VillagePermission.valueOf(
+						normalize(value, true).replace('-', '_'));
+				if (permission != VillagePermission.OWNER && permission != VillagePermission.UNSET)
+					permissions.add(permission);
 			} catch (IllegalArgumentException exception) {
 				this.plugin.getRosaLogger().warning("Invalid permission '" + value + "' in role " + roleId);
 			}
@@ -361,7 +383,7 @@ public class RoleManager {
 	}
 
 	private static VillageRole fallbackMember() {
-		return new VillageRole("member", "&7Member", 0, EnumSet.of(
+		return new VillageRole("member", "&7Member", 0, ZColor.WHITE, EnumSet.of(
 				VillagePermission.BANK_ADD, VillagePermission.BANK_REMOVE, VillagePermission.STORE,
 				VillagePermission.UPGRADE, VillagePermission.EFFECTS_BUY, VillagePermission.QUEST_TOGGLE));
 	}

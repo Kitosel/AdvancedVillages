@@ -32,8 +32,6 @@ public final class VillageDevelopmentManager {
 	}
 
 	public void load() {
-		if (!this.plugin.isDev()) return;
-
 		this.states.clear();
 		this.storage.load(state -> {
 			if (this.plugin.getVillageManager().findByUuid(state.getVillageId()).isPresent()) {
@@ -48,8 +46,6 @@ public final class VillageDevelopmentManager {
 	}
 
 	public void save(boolean ignoreNotChanged) {
-		if (!this.plugin.isDev()) return;
-
 		for (VillageDevelopmentState state : this.states.values()) {
 			if (ignoreNotChanged && !state.wasChanged()) continue;
 			try {
@@ -62,14 +58,14 @@ public final class VillageDevelopmentManager {
 	}
 
 	public void delete(Village village) {
-		if (!this.plugin.isDev() || village == null) return;
+		if (village == null) return;
 
 		this.states.remove(village.getUUID());
 		this.storage.delete(village.getUUID());
 	}
 
 	public boolean isEnabled() {
-		return this.plugin.isDev() && this.settings.isEnabled();
+		return this.settings.isEnabled();
 	}
 
 	public Collection<DevelopmentNode> getNodes() {

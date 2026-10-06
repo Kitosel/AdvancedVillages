@@ -18,14 +18,14 @@ reset:
 # A village must activate each quest in the quest GUI before progress is collected.
 #
 # To display the quest in the GUI, or to remove or add one,
-# locate the “quest” section and the “tasks” section in guis.yml,
+# locate the “quest” section and the “tasks” section in guis/villages.yml,
 # and add the same name as the quest there—for example, in quests.yml:
 # quests:
 #   daily:
 #      monster-hunt:
 #             .................
 #
-# guis.yml
+# guis/villages.yml
 # quests:
 #   tasks:
 #     monster-hunt:

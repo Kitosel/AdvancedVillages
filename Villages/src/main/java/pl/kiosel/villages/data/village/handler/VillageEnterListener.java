@@ -36,11 +36,12 @@ public class VillageEnterListener extends VillageListener {
 		User user = getUser(player);
 
         if (!village.isMember(user) && village.canBeAttacked()) {
-            push(player, village.getLocation().get());
+            push(player, village.getLocation().orElseThrow());
             return;
         }
 		String title = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_TITLE).toString());
 		String subtitle = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_SUBTITLE).toString());
+
 		plugin.getVillageMessages().sendTitle(player, title, subtitle, times);
     }
 
@@ -48,6 +49,7 @@ public class VillageEnterListener extends VillageListener {
     public void onExit(PlayerExitVillageEvent event) {
 		String title = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_TITLE).toString();
 		String subtitle = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_SUBTITLE).toString();
+
 		plugin.getVillageMessages().sendTitle(event.getPlayer(), title, subtitle, times);
     }
 

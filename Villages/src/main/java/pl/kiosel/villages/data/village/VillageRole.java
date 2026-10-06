@@ -1,6 +1,7 @@
 package pl.kiosel.villages.data.village;
 
 import lombok.Getter;
+import pl.kiosel.rosacore.compatibility.ZColor;
 import pl.kiosel.villages.data.user.VillagePermission;
 
 import java.util.Collections;
@@ -14,12 +15,15 @@ public final class VillageRole {
 	private final String id;
 	private final String name;
 	private final int priority;
+	private final ZColor color;
 	private final Set<VillagePermission> permissions;
 
-	public VillageRole(String id, String name, int priority, Set<VillagePermission> permissions) {
+	public VillageRole(String id, String name, int priority, ZColor color, Set<VillagePermission> permissions) {
 		this.id = Objects.requireNonNull(id, "id");
 		this.name = Objects.requireNonNull(name, "name");
 		this.priority = priority;
+		this.color = color;
+
 		EnumSet<VillagePermission> copied = permissions == null || permissions.isEmpty()
 				? EnumSet.noneOf(VillagePermission.class)
 				: EnumSet.copyOf(permissions);

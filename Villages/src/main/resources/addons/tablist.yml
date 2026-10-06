@@ -1,5 +1,5 @@
 # All built-in variables follow the simple format %name%.
-# Examples: %player-name%, %player-points%, %village-tag%, %village-upkeep-cost%, %playertop-points-1%.
+# Examples: %player_name%, %player_points%, %village_tag%, %village_upkeep-cost%, %playertop-points-1%.
 # The PlaceholderAPI also works and is executed after the AdvancedVillages variables.
 
 # How many ticks should the data be refreshed every (20 ticks = 1 second)?
@@ -16,41 +16,41 @@ use-relationship-colors: false
 header:
   - " "
   - "&6Advanced&6Villages"
-  - "&7Hi &6%player-name% "
+  - "&7Hi &6%player_name% "
   - " "
 footer:
   - " "
   - "&aPlay with your friends! :D"
-  - "&7WWW: &6domain.com - &7&lMoney: &a%vault_eco_balance_fixed%"
+  - "&7WWW: &6domain.com - &7&lMoney: &a%player_balance%"
   - " "
 
 # The field numbers range from 1 to 80
 cells:
   "2": " &c&lSTATISTIC"
-  "4": " &7Nick: &6%player-name%"
-  "6": " &7Points: &6%player-points%"
-  "7": " &7Kills: &6%player-kills%"
-  "8": " &7deaths: &6%player-deaths%"
-  "9": " &7Asysty: &6%player-assists%"
-  "10": " &7KDR: &6%player-kdr%"
+  "4": " &7Nick: &6%player_name%"
+  "6": " &7Points: &6%player_points%"
+  "7": " &7Kills: &6%player_kills%"
+  "8": " &7deaths: &6%player_deaths%"
+  "9": " &7Asysty: &6%player_assists%"
+  "10": " &7KDR: &6%player_kdr%"
 
   "12": " &6&lINFORMATION"
-  "14": " &7Ping: &6%player-ping%"
-  "15": " &7TPS: &6%server-tps%"
-  "17": " &7Online: &6%server-online%"
-  "19": " &7Hour: &6%TIME-HOUR%:%TIME-MINUTE%:%TIME-SECOND%"
+  "14": " &7Ping: &6%player_ping%"
+  "15": " &7TPS: &6%server_tps%"
+  "17": " &7Online: &6%server_online%"
+  "19": " &7Hour: &6%time_hour%:%time_minute%:%time_second%"
 
   "22": " &c&lVILLAGE STATISTIC"
-  "24": " &7Village: &6%village-tag%"
-  "26": " &7Points: &6%village-avg-points%"
-  "27": " &7Kills: &6%village-kills%"
-  "28": " &7deaths: &6%village-deaths%"
-  "29": " &7Assists: &6%village-assists%"
-  "30": " &7KDR: &6%village-kdr%"
-  "32": " &7Lives: &6%village-lives-symbol% &8(&6%village-lives%&8)"
+  "24": " &7Village: &6%village_tag%"
+  "26": " &7Points: &6%village_avg_points%"
+  "27": " &7Kills: &6%village_kills%"
+  "28": " &7deaths: &6%village_deaths%"
+  "29": " &7Assists: &6%village_assists%"
+  "30": " &7KDR: &6%village_kdr%"
+  "32": " &7Lives: &6%village_lives_symbol% &8(&6%village_lives%&8)"
 
   "42": " &6&lTOP &8- &6&lPlayers"
-  "44": " &7Players: &6%server-player-count%"
+  "44": " &7Players: &6%server_player_count%"
   "46": " &61. &7%playertop-points-1%"
   "47": " &62. &7%playertop-points-2%"
   "48": " &63. &7%playertop-points-3%"
@@ -61,10 +61,10 @@ cells:
   "53": " &68. &7%playertop-points-8%"
   "54": " &69. &7%playertop-points-9%"
   "55": " &610. &7%playertop-points-10%"
-  "57": " &7Your position: &6%player-position-points%"
+  "57": " &7Your position: &6%player_position_points%"
 
   "62": " &d&lTOP &8- &6&lVillages"
-  "64": " &7Villages: &6%server-village-count%"
+  "64": " &7Villages: &6%server_village_count%"
   "66": " &61. &7%villageTop-avg_points-1%"
   "67": " &62. &7%villageTop-avg_points-2%"
   "68": " &63. &7%villageTop-avg_points-3%"
@@ -75,7 +75,7 @@ cells:
   "73": " &68. &7%villageTop-avg_points-8%"
   "74": " &69. &7%villageTop-avg_points-9%"
   "75": " &610. &7%villageTop-avg_points-10%"
-  "77": " &7Village position: &6%village-position-avg_points%"
+  "77": " &7Village position: &6%village_position_avg_points%"
 
 animation:
   enabled: true
@@ -94,7 +94,7 @@ animation:
         "53": " &68. &7%playertop-points-8%"
         "54": " &69. &7%playertop-points-9%"
         "55": " &610. &7%playertop-points-10%"
-        "57": " &7Your position: &6%player-position-points%"
+        "57": " &7Your position: &6%player_position_points%"
         "62": " &6&lTOP &8- &6&lPoints"
         "66": " &61. &7%villageTop-avg_points-1%"
         "67": " &62. &7%villageTop-avg_points-2%"
@@ -106,14 +106,14 @@ animation:
         "73": " &68. &7%villageTop-avg_points-8%"
         "74": " &69. &7%villageTop-avg_points-9%"
         "75": " &610. &7%villageTop-avg_points-10%"
-        "77": " &7Village position: &6%village-position-avg_points%"
+        "77": " &7Village position: &6%village_position_avg_points%"
 
     kills:
       duration-seconds: 10
       header:
         - " "
         - "&eAdvanced&6Villages"
-        - "&4Hi &a%player-name% "
+        - "&4Hi &a%player_name% "
         - " "
       cells:
         "42": " &6&lTOP &8- &6&lKills"
@@ -127,7 +127,7 @@ animation:
         "53": " &68. &7%playertop-kills-8%"
         "54": " &69. &7%playertop-kills-9%"
         "55": " &610. &7%playertop-kills-10%"
-        "57": " &7Your position: &6%player-position-kills%"
+        "57": " &7Your position: &6%player_position_kills%"
         "62": " &6&lTOP &8- &6&lKills"
         "66": " &61. &7%villageTop-kills-1%"
         "67": " &62. &7%villageTop-kills-2%"
@@ -139,7 +139,7 @@ animation:
         "73": " &68. &7%villageTop-kills-8%"
         "74": " &69. &7%villageTop-kills-9%"
         "75": " &610. &7%villageTop-kills-10%"
-        "77": " &7Village position: &6%village-position-kills%"
+        "77": " &7Village position: &6%village_position_kills%"
 
     deaths:
       duration-seconds: 10
@@ -159,7 +159,7 @@ animation:
         "53": " &68. &7%playertop-deaths-8%"
         "54": " &69. &7%playertop-deaths-9%"
         "55": " &610. &7%playertop-deaths-10%"
-        "57": " &7Your position: &6%player-position-deaths%"
+        "57": " &7Your position: &6%player_position_deaths%"
         "62": " &6&lTOP &8- &6&lDeaths"
         "66": " &61. &7%villageTop-deaths-1%"
         "67": " &62. &7%villageTop-deaths-2%"
@@ -171,7 +171,7 @@ animation:
         "73": " &68. &7%villageTop-deaths-8%"
         "74": " &69. &7%villageTop-deaths-9%"
         "75": " &610. &7%villageTop-deaths-10%"
-        "77": " &7Village position: &6%village-position-deaths%"
+        "77": " &7Village position: &6%village_position_deaths%"
 
 # Optional head texture. A value and signature directly under textures apply to all fields.
 # You can also group them under a field number or range, e.g. "1-80".
