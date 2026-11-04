@@ -41,22 +41,17 @@ final class TablistSession {
 		this.renderAndSend(player);
 	}
 
-	void clear(Player player) {
-		this.transport.clear();
-		this.lastView = null;
-	}
-
 	private void advanceAnimation() {
 		if (!this.snapshot.isAnimated()) {
 			return;
 		}
 
 		this.frameTicks += this.snapshot.getUpdateInterval();
-		long duration = this.frames.get(this.frameIndex).getDurationTicks();
+		long duration = this.frames.get(this.frameIndex).durationTicks();
 		while (this.frameTicks >= duration) {
 			this.frameTicks -= duration;
 			this.frameIndex = (this.frameIndex + 1) % this.frames.size();
-			duration = this.frames.get(this.frameIndex).getDurationTicks();
+			duration = this.frames.get(this.frameIndex).durationTicks();
 		}
 	}
 
@@ -67,8 +62,8 @@ final class TablistSession {
 			return;
 		}
 
-		this.transport.setHeaderFooter(view.getHeader(), view.getFooter());
-		String[] cells = view.getCells();
+		this.transport.setHeaderFooter(view.header(), view.footer());
+		String[] cells = view.cells();
 		for (int slot = 0; slot < this.transport.getCellCount(); slot++) {
 			String text = slot < cells.length ? cells[slot] : "";
 			TabListSkin skin = slot < this.textures.length ? this.textures[slot] : null;

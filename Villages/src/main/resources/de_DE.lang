@@ -123,6 +123,7 @@ village:
   remove-member: '&7Du hast &6%player% &7aus dem Dorf entfernt'
   role-changed: '&7Die Rolle von &6%player% &7wurde zu %role% &7geändert.'
 
+  upkeep-need-to-pay: '&cDein Dorf muss die Miete bezahlen; nutze dazu den zentralen Block.'
   upkeep-paid: '&7Der Dorfunterhalt von &6%cost%$ &7wurde über %source% &7bezahlt.'
   upkeep-source:
     bank: '&6die Dorfbank'
@@ -167,8 +168,15 @@ village:
   # %village_tag% %village_name% %village_owner%
   enter-area-title: '&6Du hast ein Dorf betreten'
   enter-area-subtitle: '&7%village_tag%'
+  enter-area-actionbar: '%village_can_be_attacked%'
+
   leave-area-title: ' '
   leave-area-subtitle: '&6Du hast das Dorf verlassen'
+  leave-area-actionbar: ' '
+
+  can-be-attacked: '&7Sie ist nicht &ageschützt'
+  cant-be-attacked: '&7Ist &cgeschützt'
+
   chat-format: '&8[&5&lDorf&r&8] &f%player%&7: &f%message%'
   chat-format-owner-color: '&6'
 
@@ -286,6 +294,7 @@ build-editor:
   canceled: '&eBearbeitung abgebrochen. Das Schema wurde nicht verändert'
   core-protected: '&cDer zentrale Block ist der Kern des Schemas und kann nicht entfernt werden'
   outside-bounds: '&cDu kannst keine Blöcke außerhalb des gespeicherten Schemabereichs verändern'
+  move-outside-bounds: "&cDu hast den Baustellenbereich verlassen. Die Sitzungen wurden gespeichert und beendet."
   area-in-use: '&cDieser Bereich wird derzeit vom Baueditor verwendet'
   setup-active: '&eSchließe zuerst die aktuelle Konfiguration im Chat ab oder gib &cabbrechen &eein'
   max-level: '&cDu kannst höchstens 10 aufeinanderfolgende Stufen erstellen'

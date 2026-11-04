@@ -132,8 +132,11 @@ public enum Lang implements MessageKey {
 
 	ENTER_VILLAGE_AREA_TITLE("village.enter-area-title"),
 	ENTER_VILLAGE_AREA_SUBTITLE("village.enter-area-subtitle"),
+	ENTER_VILLAGE_AREA_ACTIONBAR("village.enter-area-actionbar"),
+
 	LEAVE_VILLAGE_AREA_TITLE("village.leave-area-title"),
 	LEAVE_VILLAGE_AREA_SUBTITLE("village.leave-area-subtitle"),
+	LEAVE_VILLAGE_AREA_ACTIONBAR("village.leave-area-actionbar"),
 
 	VILLAGE_CAN_ATTACK("village.can-be-attacked"),
 	VILLAGE_CANT_ATTACK("village.cant-be-attacked"),
@@ -235,6 +238,7 @@ public enum Lang implements MessageKey {
 	DEVELOPMENT_LEVEL_REQUIRED("development.level-required"),
 	DEVELOPMENT_PREREQUISITE_REQUIRED("development.prerequisite-required"),
 	DEVELOPMENT_NOT_ENOUGH_BANK("development.not-enough-bank"),
+	UPKEEP_NEED_TO_PAY("village.upkeep-need-to-pay"),
 	UPKEEP_PAID("village.upkeep-paid"),
 	UPKEEP_SOURCE_BANK("village.upkeep-source.bank"),
 	UPKEEP_SOURCE_BALANCE("village.upkeep-source.balance"),
@@ -260,6 +264,7 @@ public enum Lang implements MessageKey {
 	BUILD_EDITOR_CANCELED("build-editor.canceled"),
 	BUILD_EDITOR_CORE_PROTECTED("build-editor.core-protected"),
 	BUILD_EDITOR_OUTSIDE_BOUNDS("build-editor.outside-bounds"),
+	BUILD_EDITOR_MOVED_OUTSIDE_BOUNDS("move-outside-bounds"),
 	BUILD_EDITOR_AREA_IN_USE("build-editor.area-in-use"),
 	BUILD_EDITOR_SETUP_ACTIVE("build-editor.setup-active"),
 	BUILD_EDITOR_MAX_LEVEL("build-editor.max-level"),

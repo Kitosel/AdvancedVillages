@@ -2,18 +2,17 @@ package pl.kiosel.villages.api.events;
 
 import lombok.Getter;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
+import pl.kiosel.villages.data.village.Village;
 
 @Getter
-public class PlayerExitVillageEvent extends Event {
+public class PlayerExitVillageEvent extends VillageEvent {
 
     private static final HandlerList HANDLERS_LIST = new HandlerList();
-    private final Player player;
 
-    public PlayerExitVillageEvent(Player player) {
-        this.player = player;
+    public PlayerExitVillageEvent(Player player, Village village) {
+        super(village, player);
     }
 
 	@Override

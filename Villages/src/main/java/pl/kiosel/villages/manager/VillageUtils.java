@@ -2,11 +2,11 @@ package pl.kiosel.villages.manager;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.compatibility.ZSound;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.title.Title;
-import pl.kiosel.rosacore.message.MessagePlaceholders;
 import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
@@ -148,7 +148,7 @@ public class VillageUtils {
 
 	public boolean isBlacklisted(World world) {
 		if (world == null) return true;
-		List<String> worlds = Settings.VILLAGE_BLACKLISTED_WORLDS.getStringList();
+		List<String> worlds = Settings.VILLAGE_BLACKLISTED_WORLDS.getList();
 		String worldName = world.getName();
 
 		boolean isListed = worlds.stream()
@@ -214,26 +214,16 @@ public class VillageUtils {
 
 	public static VillageMessage replaceWithM(Village village, String string, String noVillage) {
 		VillageMessage message = instance.getVillageMessages().raw(string);
-		applyGeneralPlaceholders(message);
 		applyVillagePlaceholders(message, village, noVillage);
-		return message;
+		return message.with(instance.getVillageMessages().generalPlaceholders());
 	}
 
 	public static String replaceWith(Village village, String string) {
 		return replaceWithM(village, string).toText();
 	}
 
-	public static VillageMessage replacePlayer(Player player, String message) {
+	public static VillageMessage replacePlayer(OfflinePlayer player, String message) {
 		return applyPlayerPlaceholders(instance.getVillageMessages().raw(message), player);
-	}
-
-	private static void applyGeneralPlaceholders(VillageMessage message) {
-		MessagePlaceholders placeholders = MessagePlaceholders.pairs(
-				"max_lives", Settings.VILLAGE_MAX_LIVES.getInt(),
-				"default_lives", Settings.VILLAGE_DEFAULT_LIVES.getInt(),
-				"separator", instance.getVillageMessages().get(Lang.SEPARATOR).toText()
-		);
-		message.with(placeholders);
 	}
 
 	private static void applyVillagePlaceholders(VillageMessage message, @Nullable Village village, String noVillage) {
@@ -246,7 +236,7 @@ public class VillageUtils {
 		message.with(instance.getVillageMessages().villagePlaceholders(village));
 	}
 
-	private static VillageMessage applyPlayerPlaceholders(VillageMessage message, Player player) {
+	private static VillageMessage applyPlayerPlaceholders(VillageMessage message, OfflinePlayer player) {
 		return message.with(instance.getVillageMessages().playerPlaceholders(player));
 	}
 
@@ -272,8 +262,7 @@ public class VillageUtils {
 		if (!tag.matches("^[a-zA-Z0-9_]+$"))
 			return ValidTag.INVALID_CHARACTERS;
 
-		boolean occupied = AdvancedVillages.getInstance().getVillageManager().tagExists(tag);
-		if (occupied)
+		if (instance.getVillageManager().tagExists(tag))
 			return ValidTag.OCCUPIED;
 		return ValidTag.VALID;
 	}

@@ -5,5 +5,7 @@ Port: 3306
 Username: username
 Password: password
 Database: database
-Pool Size: 5
+Pool-Size: 5
 Use-SSL: false
+# in seconds
+Saving-interval: 60

@@ -17,6 +17,7 @@ import pl.kiosel.villages.data.village.VillageRole;
 import pl.kiosel.villages.gui.Item;
 import pl.kiosel.villages.gui.VillageGUIManager;
 import pl.kiosel.villages.gui.VillageMenu;
+import pl.kiosel.villages.manager.VillageUtils;
 
 import java.util.List;
 
@@ -74,14 +75,13 @@ public final class ResidentGUI extends VillageMenu {
 
 	public ItemStack createMember(User member, GuiItemConfig item) {
 		OfflinePlayer memberPlayer = Bukkit.getOfflinePlayer(member.getUUID());
-		String name = member.getName();
 		String roleName = plugin.getRoleManager().getRole(member).getName();
 		String specializationName = member.getSpecialization()
 				.map(plugin.getSpecializationManager()::getDisplayName)
 				.orElse("-");
 
 		return Item.createHead(memberPlayer,
-				item.getName().replace("%PLAYER%", name).replace("%player%", name),
+				VillageUtils.replacePlayer(memberPlayer, item.getName()).toText(),
 				replacePlayer(item.getLore(), memberPlayer).stream()
 						.map(line -> line.replace("%ROLE%", roleName).replace("%role%", roleName))
 						.map(line -> line.replace("%SPECIALIZATION%", specializationName)

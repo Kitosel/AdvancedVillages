@@ -18,12 +18,10 @@ import pl.kiosel.villages.data.user.UserManager;
 
 public class JoinListener extends VillageListener {
 
-    private final AdvancedVillages plugin;
 	private final UserManager userManager;
 
     public JoinListener(AdvancedVillages plugin) {
 		super(plugin);
-        this.plugin = plugin;
 		this.userManager = plugin.getUserManager();
     }
 
@@ -35,29 +33,30 @@ public class JoinListener extends VillageListener {
 		this.plugin.getTablistManager().handleJoin(player, user);
 
 		if (Settings.UPDATE_CHECKER.getBoolean()) {
-			plugin.getRosaScheduler().runForEntityLater(player, () -> {
+			if (!player.isOp() || !player.hasPermission("advancedvillages.admin")) return;
+			
+			getScheduler().runForEntityLater(player, () -> {
 				String newVersion = plugin.getNewPluginVersion();
 				if (newVersion == null || plugin.getDescription().getVersion().equals(newVersion)) return;
-
-				if (!player.isOp() || !player.hasPermission("advancedvillages.admin")) return;
 
 				ZSound.ENTITY_PLAYER_LEVELUP.play(player, 0.5f, 2f);
 
 				String download = getMessage().text(Lang.DOWNLOAD);
+				String update = getMessage().message(Lang.UPDATE).with("version", newVersion).with("download", download).prefixedLegacy();
+				String url = "https://modrinth.com/plugin/advancedvillages";
 
 				Component clickEvent = Component
-						.text(getMessage().message(Lang.UPDATE).with("version", newVersion).with("download", download).prefixedLegacy())
+						.text(update)
 						.hoverEvent(HoverEvent.showText(Component.text(download)))
-						.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, "https://modrinth.com/plugin/advancedvillages"));
+						.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.OPEN_URL, url));
 
-				plugin.getMessenger().sendComponent(player, clickEvent);
+				getMessenger().sendComponent(player, clickEvent);
 			}, () -> {
-			}, 20 * 4);
+			}, 20L * 4);
 		}
 
-		if (!plugin.isDev()) return;
 		if (!Settings.FIRST_STEPS.getBoolean() && (player.isOp() || player.hasPermission("advancedvillages.command.settings"))) {
-			plugin.getMessenger().animatedTitle(
+			getMessenger().animatedTitle(
 					player,
 					plugin.getGuiSettings().text(GUIS.TUTORIAL,"welcome.title",
 							"&aThanks for using &f&lADVANCED&6&lVILLAGES"),
@@ -65,7 +64,7 @@ public class JoinListener extends VillageListener {
 							"&7Personalize your experience"),
 					1
 			);
-			plugin.getRosaScheduler().runForEntityLater(player,
+			getScheduler().runForEntityLater(player,
 					() -> plugin.getGuiManager().openGUI(player, new TutorialGUI(plugin, true)),
 					() -> {}, 4 * 20L);
 		}

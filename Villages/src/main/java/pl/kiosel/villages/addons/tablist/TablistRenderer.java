@@ -31,12 +31,12 @@ final class TablistRenderer {
 		String header = snapshot.getHeader();
 		String footer = snapshot.getFooter();
 		if (frame != null) {
-			frame.getCells().forEach((index, text) -> parts[index - 1] = text);
-			if (frame.getHeader() != null) {
-				header = frame.getHeader();
+			frame.cells().forEach((index, text) -> parts[index - 1] = text);
+			if (frame.header() != null) {
+				header = frame.header();
 			}
-			if (frame.getFooter() != null) {
-				footer = frame.getFooter();
+			if (frame.footer() != null) {
+				footer = frame.footer();
 			}
 		}
 

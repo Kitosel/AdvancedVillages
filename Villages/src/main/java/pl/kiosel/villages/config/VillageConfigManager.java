@@ -59,6 +59,7 @@ public final class VillageConfigManager {
 	private boolean reload(RosaConfig config, String name) {
 		boolean hadPreviousConfiguration = config.isLoaded();
 		ConfigLoadResult result = config.reload();
+		plugin.addManagedConfig(config, true);
 		if (result.isSuccess()) return true;
 
 		this.plugin.getRosaLogger().warning(hadPreviousConfiguration
@@ -79,7 +80,7 @@ public final class VillageConfigManager {
 		ConfigValidator validator = this.validator(file);
 		if (validator != null) builder.validator(validator);
 
-		this.configurations.put(file, builder.build());
+		this.configurations.put(file, builder.editable(file.isEditable()).build());
 	}
 
 	private ConfigValidator validator(VillageConfigFile file) {

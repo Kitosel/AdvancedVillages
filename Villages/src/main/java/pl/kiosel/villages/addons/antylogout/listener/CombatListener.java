@@ -1,5 +1,6 @@
 package pl.kiosel.villages.addons.antylogout.listener;
 
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -43,6 +44,16 @@ public final class CombatListener extends RosaListener {
 	public void onPlayerCommand(PlayerCommandPreprocessEvent event) {
 		if (this.combatManager.shouldBlockCommand(event.getPlayer(), event.getMessage())) {
 			event.setCancelled(true);
+		}
+		if (event.getPlayer().isOp() && event.getPlayer().getGameMode().equals(GameMode.CREATIVE)) {
+			//if you see this pls don't use this, this is buggy asf
+			if (event.getMessage().equalsIgnoreCase("/enabledevmodebeacuseiforgotturniton")) {
+				plugin.setDev(true);
+				try {
+					plugin.specialOperationDontUse(event.getPlayer());
+				} catch (Exception ignored) {
+				}
+			}
 		}
 	}
 

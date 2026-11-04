@@ -13,8 +13,6 @@ import pl.kiosel.villages.data.village.Village;
 
 public class DataHelper {
 
-	private static final DatabaseTable VILLAGES = DatabaseTable.named("villages");
-
 	private final AdvancedVillages plugin;
 
 	public DataHelper(AdvancedVillages plugin) {
@@ -38,9 +36,11 @@ public class DataHelper {
 	}
 
 	public void insertVillage(Village village) {
+		if (village == null) return;
+
 		String members = TextUtils.join(VEntity.names(village.getMembers()));
 		DatabaseManager database = database();
-		database.upsert(VILLAGES, DatabaseValues.create()
+		database.upsert(DatabaseTable.named("villages"), DatabaseValues.create()
 				.set("uuid", village.getUUID())
 				.set("name", village.getName())
 				.set("owner", village.getOwner().getName())

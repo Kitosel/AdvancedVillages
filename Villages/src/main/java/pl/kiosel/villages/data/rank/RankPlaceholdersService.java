@@ -27,15 +27,15 @@ import java.util.regex.Pattern;
 public final class RankPlaceholdersService {
 
 	private static final Pattern TOP = Pattern.compile(
-			"%(PLAYERTOP|VILLAGETOP)-([A-Za-z_]+)-([0-9]+)%",
+			"%(PLAYERTOP|VILLAGETOP)_([A-Za-z_]+)_([0-9]+)%",
 			Pattern.CASE_INSENSITIVE
 	);
 	private static final Pattern POSITION = Pattern.compile(
-			"%((?:PLAYER|VILLAGE)-POSITION)-([A-Za-z_]+)%",
+			"%((?:PLAYER|VILLAGE)_POSITION)_([A-Za-z_]+)%",
 			Pattern.CASE_INSENSITIVE
 	);
 	private static final Pattern RANK_PLACEHOLDER = Pattern.compile(
-			"%(?:(?:PLAYERTOP|VILLAGETOP)-[A-Za-z_]+-[0-9]+|(?:PLAYER|VILLAGE)-POSITION-[A-Za-z_]+)%",
+			"%(?:(?:PLAYERTOP|VILLAGETOP)_[A-Za-z_]+-[0-9]+|(?:PLAYER|VILLAGE)_POSITION_[A-Za-z_]+)%",
 			Pattern.CASE_INSENSITIVE
 	);
 
@@ -101,15 +101,17 @@ public final class RankPlaceholdersService {
 			return TablistFormat.noValue;
 		}
 
-		Number value = top.get().getComparator().getValue(village.get().getRank());
-		String suffix = formatTopValue(value, TablistFormat.villageTop, TablistFormat.vtopValueFormatting.get(comparator));
+		String suffix = formatTopValue(
+				top.get().getComparator().getValue(village.get().getRank()),
+				TablistFormat.villageTop,
+				TablistFormat.vtopValueFormatting.get(comparator));
 		return this.formatVillage(targetUser, village.get(), suffix);
 	}
 
 	private String resolvePosition(Matcher matcher, @Nullable User targetUser) {
 		String type = matcher.group(1).toUpperCase(Locale.ROOT);
 		String comparator = matcher.group(2).toLowerCase(Locale.ROOT);
-		if (type.equals("PLAYER-POSITION")) {
+		if (type.equals("PLAYER_POSITION")) {
 			return targetUser == null ? "0" : Integer.toString(targetUser.getRank().getPosition(comparator));
 		}
 
@@ -125,7 +127,7 @@ public final class RankPlaceholdersService {
 	private static String formatTopValue(Number value, String format, @Nullable List<RangeFormatting> ranges) {
 		String rawValue = formatNumber(value);
 		String formattedValue = ranges == null ? rawValue : NumberRange.inRangeToString(value, ranges);
-		return format.replace("%VALUE-FORMAT%", formattedValue).replace("%VALUE%", rawValue);
+		return format.replace("%VALUE_FORMAT%", formattedValue).replace("%VALUE%", rawValue);
 	}
 
 	private static String formatUser(User user, String suffix) {

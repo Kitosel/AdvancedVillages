@@ -160,8 +160,7 @@ public class User extends AbstractMutableEntity {
 	@Override
 	public boolean equals(Object object) {
 		if (this == object) return true;
-		if (!(object instanceof User)) return false;
-		User user = (User) object;
+		if (!(object instanceof User user)) return false;
 		return this.uuid.equals(user.uuid);
 	}
 

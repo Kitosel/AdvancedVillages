@@ -124,6 +124,7 @@ village:
   remove-member: '&7You removed &6%player% &7from the village'
   role-changed: '&7Changed the role of &6%player% &7to %role%&7.'
 
+  upkeep-need-to-pay: '&cYour village needs to pay rent; to do so, use the central block'
   upkeep-paid: '&7Village upkeep of &6%cost%$ &7was paid from %source%&7.'
   upkeep-source:
     bank: '&6the village bank'
@@ -165,13 +166,16 @@ village:
   hearth-max-lives: "&cThe village has reached its maximum number of lives!"
 
   # %village_tag% %village_name% %village_owner%
-  enter-area-title: '&6You entered a village: &7%village_tag%'
-  enter-area-subtitle: '%village_can_be_attacked%'
+  enter-area-title: '&6You entered a village'
+  enter-area-subtitle: '%village_tag%'
+  enter-area-actionbar: '%village_can_be_attacked%'
+
   leave-area-title: ' '
   leave-area-subtitle: '&6You left the village'
+  leave-area-actionbar: ' '
 
-  can-be-attacked: '&7You can &aattack'
-  cant-be-attacked: "&7You can't &catttack"
+  can-be-attacked: '&7Village can be &aattacked'
+  cant-be-attacked: "&7Village can't be &catttacked"
 
   chat-format: '&8[&5Village&7Chat&r&8] %role_color%%player%&7: &f%message%'
   chat-format-owner-color: '&6'
@@ -291,6 +295,7 @@ build-editor:
   canceled: '&eEditing canceled. The schematic was not changed'
   core-protected: '&cThe central block is the schematic core and cannot be removed'
   outside-bounds: '&cYou cannot modify blocks outside the saved schematic area'
+  move-outside-bounds: '&cYou have left the building zone. Sessions saved and ended'
   area-in-use: '&cThis area is currently being used by the build editor'
   setup-active: '&eFinish the current chat configuration first, or type &ccancel'
   max-level: '&cYou can create at most 10 consecutive levels'

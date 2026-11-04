@@ -179,7 +179,7 @@ public final class VillageBuildEditorManager {
 
         File schematic = getSchematicFile(level);
         if (schematic.isFile()) {
-            beginCreationWizard(player, level);
+            beginCreationWizard(player, level, BuildEditorType.VILLAGE);
             sendLocalized(player, Lang.BUILD_EDITOR_SETUP_RESUMED, "level", level);
             return;
         }
@@ -437,6 +437,7 @@ public final class VillageBuildEditorManager {
         Lang completedMessage = conversation.isCreation()
                 ? Lang.BUILD_EDITOR_SETUP_COMPLETE
                 : Lang.BUILD_EDITOR_LEVEL_UPDATED;
+
         sendLocalized(player, completedMessage, "level", conversation.getLevel());
         if (conversation.isCreation()) {
             openLevelMenu(player);
@@ -446,10 +447,6 @@ public final class VillageBuildEditorManager {
             openLevelSettings(player, conversation.getLevel());
         }
     }
-
-    private void beginCreationWizard(Player player, int level) {
-		beginCreationWizard(player, level, BuildEditorType.VILLAGE);
-	}
 
 	private void beginCreationWizard(Player player, int level, BuildEditorType type) {
 		conversations.put(player.getUniqueId(), LevelSetupConversation.creation(level, type));
@@ -539,15 +536,18 @@ public final class VillageBuildEditorManager {
         List<String> materials = draft.getMaterials().entrySet().stream()
                 .map(entry -> entry.getKey().name() + ":" + entry.getValue())
                 .collect(Collectors.toList());
+
         levels.set(path + ".Cost-item", materials);
         levels.set(path + ".Cost-xp", draft.getExperience());
         levels.set(path + ".Cost-eco", draft.getEconomy());
 		levels.set(path + (type == BuildEditorType.OUTPOST ? ".region-size" : ".Size"), draft.getSize());
+
 		if (type == BuildEditorType.OUTPOST) {
 			String schematic = levels.getString(path + ".schematic");
 			if (schematic == null || schematic.isBlank())
 				levels.set(path + ".schematic", "outpost_" + level);
 		}
+
 		backupConfigFile(levels.getFile().toPath());
 		if (!levels.save().isSuccess()) {
 			plugin.getRosaLogger().severe("Could not save " + type.name().toLowerCase(Locale.ROOT)
@@ -648,9 +648,11 @@ public final class VillageBuildEditorManager {
 
     private void backupAndReplace(Path target, Path temp) throws IOException {
         Files.createDirectories(target.getParent());
+
         if (Files.exists(target)) {
             Path backupDirectory = target.getParent().resolve("backups");
             Files.createDirectories(backupDirectory);
+
             String name = target.getFileName().toString().replace(".schem", "-")
                     + BACKUP_DATE.format(LocalDateTime.now()) + ".schem";
             Files.copy(target, backupDirectory.resolve(name), StandardCopyOption.COPY_ATTRIBUTES);
@@ -736,6 +738,7 @@ public final class VillageBuildEditorManager {
         double centerY = (bounds.getMinY() + bounds.getMaxY() + 1) / 2.0;
         double centerZ = (bounds.getMinZ() + bounds.getMaxZ() + 1) / 2.0;
         Location center = new Location(bounds.getWorld(), centerX, centerY, centerZ);
+
         double radiusX = (bounds.getMaxX() - bounds.getMinX() + 1) / 2.0;
         double radiusY = (bounds.getMaxY() - bounds.getMinY() + 1) / 2.0;
         double radiusZ = (bounds.getMaxZ() - bounds.getMinZ() + 1) / 2.0;

@@ -1,7 +1,6 @@
 package pl.kiosel.villages.addons.scoreboard;
 
 import org.bukkit.entity.Player;
-import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
 
@@ -28,8 +27,8 @@ public final class ScoreboardCondition {
 		return this.root.test(context);
 	}
 
-	static Context context(AdvancedVillages plugin, Player player, User user, Village village) {
-		return new Context(plugin, player, user, village);
+	static Context context(Player player, User user, Village village) {
+		return new Context(player, user, village);
 	}
 
 	@FunctionalInterface
@@ -39,13 +38,11 @@ public final class ScoreboardCondition {
 
 	static final class Context {
 
-		private final AdvancedVillages plugin;
 		private final Player player;
 		private final User user;
 		private final Village village;
 
-		private Context(AdvancedVillages plugin, Player player, User user, Village village) {
-			this.plugin = plugin;
+		private Context(Player player, User user, Village village) {
 			this.player = player;
 			this.user = user;
 			this.village = village;
@@ -113,8 +110,7 @@ public final class ScoreboardCondition {
 		}
 
 		private Node function(String identifier, List<String> arguments) {
-			String name = identifier.toLowerCase(Locale.ROOT);
-			switch (name) {
+			switch (identifier.toLowerCase(Locale.ROOT)) {
 				case "user.invillage":
 				case "user.hasvillage":
 					requireArguments(identifier, arguments, 0);

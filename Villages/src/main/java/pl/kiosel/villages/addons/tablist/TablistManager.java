@@ -48,6 +48,7 @@ public final class TablistManager {
 		}
 		long interval = this.snapshot.getUpdateInterval();
 		this.updateTask = plugin.getRosaScheduler().runGlobalTimer(this::tick, interval, interval);
+		this.plugin.getDebug().debug("Tablist: reload");
 	}
 
 	public void handleJoin(Player player, User user) {
@@ -66,6 +67,8 @@ public final class TablistManager {
 	public void shutdown() {
 		this.stopTask();
 		this.clearSessions();
+
+		this.plugin.getDebug().debug("Tablist: shutdown");
 	}
 
 	private void tick() {

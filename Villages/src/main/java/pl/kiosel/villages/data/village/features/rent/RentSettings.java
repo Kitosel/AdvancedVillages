@@ -9,6 +9,7 @@ public final class RentSettings {
 	private final boolean enabled;
 	private final Duration interval;
 	private final Duration manualPaymentWindow;
+	private final boolean notifyPayment;
 	private final int baseCost;
 	private final int costPerLevel;
 	private final int costPerMember;
@@ -18,12 +19,13 @@ public final class RentSettings {
 	private final int lifePenalty;
 
 	public RentSettings(boolean enabled, Duration interval, Duration manualPaymentWindow,
-						int baseCost, int costPerLevel,
+						boolean notifyPayment, int baseCost, int costPerLevel,
 						int costPerMember, int regionBlockUnit, int costPerRegionUnit,
 						int missedBeforePenalty, int lifePenalty) {
 		this.enabled = enabled;
 		this.interval = interval;
 		this.manualPaymentWindow = manualPaymentWindow;
+		this.notifyPayment = notifyPayment;
 		this.baseCost = baseCost;
 		this.costPerLevel = costPerLevel;
 		this.costPerMember = costPerMember;

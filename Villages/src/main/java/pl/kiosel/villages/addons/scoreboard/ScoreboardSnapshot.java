@@ -54,7 +54,7 @@ public final class ScoreboardSnapshot {
 	}
 
 	public List<String> renderLines(Player player, User user, Village village) {
-		ScoreboardCondition.Context context = ScoreboardCondition.context(this.plugin, player, user, village);
+		ScoreboardCondition.Context context = ScoreboardCondition.context(player, user, village);
 		List<String> expanded = new ArrayList<>();
 		for (String line : this.lines) {
 			expandLine(line == null ? "" : line, context, new ArrayDeque<>(), 0, expanded);

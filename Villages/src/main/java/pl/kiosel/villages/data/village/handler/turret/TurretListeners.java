@@ -17,12 +17,12 @@ import pl.kiosel.rosacore.location.Cuboid;
 import pl.kiosel.rosacore.material.ItemTag;
 import pl.kiosel.rosacore.utils.PlayerUtils;
 import pl.kiosel.villages.AdvancedVillages;
-import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.config.Settings;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
+import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.manager.VillageUtils;
 
 import java.util.ArrayList;
@@ -30,14 +30,11 @@ import java.util.List;
 
 public class TurretListeners extends VillageListener {
 
-	private final AdvancedVillages plugin;
 	private final VillageUtils villageUtils;
 
 	public TurretListeners(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 		this.villageUtils = plugin.getVillageUtils();
-
 	}
 
 	private boolean isInEnabledWorld(Location loc) {
@@ -75,7 +72,7 @@ public class TurretListeners extends VillageListener {
 						return;
 					}
 					plugin.getLogManager().record(village, VillageLogType.VILLAGE_HEARTH_ADD, player);
-					plugin.getDebug().debug("Player " + player.getName() + " added live to a village " + village.getName());
+					debug("Player " + player.getName() + " added live to a village " + village.getName());
 					village.setLives(village.getLives() + 1);
 
 					List<ItemStack> item = new ArrayList<>();

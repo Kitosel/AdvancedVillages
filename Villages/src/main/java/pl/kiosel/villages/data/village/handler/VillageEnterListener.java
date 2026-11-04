@@ -18,12 +18,10 @@ import java.time.Duration;
 
 public class VillageEnterListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
 	private final Title.Times times;
 
 	public VillageEnterListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 		this.times = Title.Times.times(Duration.ofSeconds(1), Duration.ofSeconds(2), Duration.ofSeconds(1));
 	}
 
@@ -42,7 +40,10 @@ public class VillageEnterListener extends VillageListener {
 		String title = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_TITLE).toString());
 		String subtitle = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_SUBTITLE).toString());
 
+		String actionbar = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_ACTIONBAR).toString());
+
 		plugin.getVillageMessages().sendTitle(player, title, subtitle, times);
+		getMessenger().actionBar(player, actionbar);
     }
 
     @EventHandler
@@ -50,7 +51,10 @@ public class VillageEnterListener extends VillageListener {
 		String title = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_TITLE).toString();
 		String subtitle = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_SUBTITLE).toString();
 
+		String actionbar = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_ACTIONBAR).toString();
+
 		plugin.getVillageMessages().sendTitle(event.getPlayer(), title, subtitle, times);
+		getMessenger().actionBar(event.getPlayer(), actionbar);
     }
 
 	public void push(Player player, Location blockLocation) {

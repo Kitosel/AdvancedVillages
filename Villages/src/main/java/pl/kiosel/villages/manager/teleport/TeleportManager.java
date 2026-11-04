@@ -1,9 +1,5 @@
 package pl.kiosel.villages.manager.teleport;
 
-import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.ComponentBuilder;
-import net.md_5.bungee.api.chat.HoverEvent;
-import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -11,6 +7,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.scheduler.BukkitTask;
 import pl.kiosel.rosacore.config.RosaConfig;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.Component;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.ClickEvent;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.HoverEvent;
 import pl.kiosel.rosacore.location.LocationUtils;
 import pl.kiosel.rosacore.utils.NumberUtils;
 import pl.kiosel.rosacore.utils.TimeUtils;
@@ -26,8 +25,6 @@ import pl.kiosel.villages.manager.VillageUtils;
 import java.time.Duration;
 import java.util.*;
 import java.util.logging.Level;
-
-import static pl.kiosel.rosacore.utils.ColorUtils.tl;
 
 public final class TeleportManager {
 
@@ -84,15 +81,16 @@ public final class TeleportManager {
 
 	public void sendHoverSet(Player player) {
 		if (!this.isTeleportTask(player)) return;
+
 		String command = this.plugin.getCommandLang().getCommandName();
-		TextComponent message = new TextComponent(this.plugin.getVillageMessages().get(Lang.TELEPORT_SET).toText());
-		message.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-				new ComponentBuilder(this.plugin.getVillageMessages().get(Lang.TELEPORT_SET_HOVER).toText()).create()));
-		message.setClickEvent(new ClickEvent(ClickEvent.Action.RUN_COMMAND,
-				"/"+command+" teleporting6 village7 set9"));
-		player.sendMessage(tl("&8——————————————————————————"));
-		player.spigot().sendMessage(message);
-		player.sendMessage(tl("&8——————————————————————————"));
+		Component message = Component
+				.text(this.plugin.getVillageMessages().get(Lang.TELEPORT_SET).toText())
+				.hoverEvent(HoverEvent.showText(Component.text(this.plugin.getVillageMessages().get(Lang.TELEPORT_SET_HOVER).toText())))
+				.clickEvent(ClickEvent.clickEvent(ClickEvent.Action.RUN_COMMAND, "/"+command+" teleporting6 village7 set9"));
+
+		plugin.getVillageMessages().send(player, Lang.SEPARATOR);
+		plugin.getMessenger().sendComponent(player, message);
+		plugin.getVillageMessages().send(player, Lang.SEPARATOR);
 	}
 
 	public boolean isTeleporting(Player player) {
@@ -123,6 +121,8 @@ public final class TeleportManager {
 				return teleportPlayerToSpawn(player);
 			case VILLAGE:
 				return teleportPlayerToVillage(player);
+			default:
+				break;
 		}
 		return false;
 	}

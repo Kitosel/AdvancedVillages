@@ -109,7 +109,8 @@ public final class UpgradeGUI extends VillageMenu {
 				viewer,
 				Upgrade.getByLevel(currentLevel),
 				Upgrade.getByLevel(nextLevel.getLevel()),
-				nextLevel.getCostEconomy()
+				nextLevel.getCostEconomy(),
+				nextLevel.getItemMaterials()
 		);
 		plugin.getServer().getPluginManager().callEvent(upgradeEvent);
 		if (upgradeEvent.isCancelled() || !plugin.getUpgradeManager().canUpgrade(viewer, nextLevel)) {

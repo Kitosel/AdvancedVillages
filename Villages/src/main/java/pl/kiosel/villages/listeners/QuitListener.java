@@ -17,7 +17,7 @@ public class QuitListener extends RosaListener {
         this.plugin = plugin;
     }
 
-	@EventHandler(priority = EventPriority.HIGHEST)
+	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 	public void onKick(PlayerKickEvent event) {
 		this.handleQuit(event.getPlayer());
 	}

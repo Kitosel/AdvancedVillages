@@ -74,7 +74,7 @@ public final class TablistSnapshot {
 
 		int maximum = cells.keySet().stream().mapToInt(Integer::intValue).max().orElse(0);
 		for (TablistFrame frame : frames) {
-			int frameMaximum = frame.getCells().keySet().stream()
+			int frameMaximum = frame.cells().keySet().stream()
 					.mapToInt(Integer::intValue)
 					.max()
 					.orElse(0);

@@ -1,21 +1,9 @@
 package pl.kiosel.villages.addons.tablist;
 
-import lombok.Getter;
-
 import java.util.Arrays;
 import java.util.Objects;
 
-final class TablistView {
-
-	@Getter private final String[] cells;
-	@Getter private final String header;
-	@Getter private final String footer;
-
-	TablistView(String[] cells, String header, String footer) {
-		this.cells = cells;
-		this.header = header;
-		this.footer = footer;
-	}
+record TablistView(String[] cells, String header, String footer) {
 
 	boolean hasSameContent(TablistView other) {
 		return other != null

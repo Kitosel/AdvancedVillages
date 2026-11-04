@@ -63,9 +63,11 @@ rent:
   # Periodic village maintenance paid from the village bank.
   enabled: true
   payment-interval: 24h
+  # Should active members be notified of the need to pay?
+  notify-of-payment: true
   # Manual payment becomes available this long before the next due date.
   # It is always kept shorter than payment-interval to prevent stacking payments.
-  manual-payment-window: 1h
+  manual-payment-window: 4h
 
   # Final cost: base + (level * per-level) + (members * per-member)
   # + (rounded region area / region-block-unit * per-region-unit).

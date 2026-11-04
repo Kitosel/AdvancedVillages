@@ -14,11 +14,8 @@ import java.util.List;
 
 public class BlockExplodeListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
-
 	public BlockExplodeListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)

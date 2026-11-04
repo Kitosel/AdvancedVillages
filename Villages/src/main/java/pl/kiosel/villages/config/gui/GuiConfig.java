@@ -186,15 +186,7 @@ public final class GuiConfig {
 
 	public boolean requireVillage(GUIS type) {
 		switch (type) {
-			case BANK:
-			case STORE:
-			case RESIDENT:
-			case EFFECTS:
-			case LOGS:
-			case DIPLOMACY:
-			case QUESTS:
-			case SPECIALIZATIONS:
-			case DEVELOPMENT:
+			case BANK, STORE, RESIDENT, EFFECTS, LOGS, DIPLOMACY, QUESTS, SPECIALIZATIONS, DEVELOPMENT:
 				return true;
 			default:
 				return false;

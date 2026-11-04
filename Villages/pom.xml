@@ -74,11 +74,15 @@
                                         <exclude>**/package.html</exclude>
 										<exclude>javassist/**</exclude>
 
+                                        <exclude>pl/kiosel/rosacore/nms/v1_8_R1/**</exclude>
+                                        <exclude>pl/kiosel/rosacore/nms/v1_8_R2/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_8_R3/**</exclude>
+                                        <exclude>pl/kiosel/rosacore/nms/v1_9_R1/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_9_R2/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_10_R1/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_11_R1/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_12_R1/**</exclude>
+                                        <exclude>pl/kiosel/rosacore/nms/v1_13_R1/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_13_R2/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_14_R1/**</exclude>
                                         <exclude>pl/kiosel/rosacore/nms/v1_15_R1/**</exclude>
@@ -89,7 +93,7 @@
                                 </filter>
                             </filters>
 
-                            <outputFile>../Server/plugins/${project.build.finalName}.jar</outputFile>
+<!--                            <outputFile>../Server/plugins/${project.build.finalName}.jar</outputFile>-->
                         </configuration>
                     </execution>
                 </executions>
@@ -125,7 +129,7 @@
         <dependency>
             <groupId>org.spigotmc</groupId>
             <artifactId>spigot-api</artifactId>
-            <version>1.21.4-R0.1-SNAPSHOT</version>
+            <version>1.19.4-R0.1-SNAPSHOT</version>
             <scope>provided</scope>
         </dependency>
         <!--Paper-->

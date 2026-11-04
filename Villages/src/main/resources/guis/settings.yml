@@ -30,25 +30,21 @@ options:
     - "&cRequired plugin is unavailable"
 categories:
   main:
-    slot: 10
     material: COMPARATOR
     name: "&eMain settings"
     lore:
       - "&7Configure the basic plugin behavior."
   addons:
-    slot: 12
     material: WRITABLE_BOOK
     name: "&6Addons"
     lore:
       - "&7Enable or disable optional modules."
   features:
-    slot: 14
     material: EMERALD
     name: "&aVillage features"
     lore:
       - "&7Choose the mechanics available to villages."
 info:
-  slot: 16
   material: KNOWLEDGE_BOOK
   name: "&bInformation"
   lore:
@@ -60,7 +56,6 @@ info:
     - "&7Some changes require a complete server restart."
     - "&8!&7------------------------------------&8!"
 save:
-  slot: 22
   material: LIME_DYE
   name: "&a&lSave and quit"
   lore:

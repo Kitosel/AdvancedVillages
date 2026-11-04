@@ -5,8 +5,10 @@ import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.compatibility.ZSound;
 import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.rosacore.gui.GuiClickEvent;
+import pl.kiosel.rosacore.input.ChatInput;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
+import pl.kiosel.villages.config.Settings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.config.gui.GuiItemConfig;
 import pl.kiosel.villages.data.user.User;
@@ -15,6 +17,7 @@ import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.gui.VillageGUIManager;
 import pl.kiosel.villages.gui.VillageMenu;
+import pl.kiosel.villages.manager.VillageUtils;
 import pl.kiosel.villages.manager.teleport.TeleportManager;
 
 import java.util.List;
@@ -116,7 +119,60 @@ public final class SettingsGUI extends VillageMenu {
 			getVillageMessages().get(Lang.TAG_VILLAGE).with("tag", village.getTag()).sendPrefixed(viewer);
 			return;
 		}
-		plugin.getGuiManager().showGUI(viewer, new TagGUI(plugin, village, viewer, current));
+		try {
+			plugin.getGuiManager().showGUI(viewer, new TagGUI(plugin, village, viewer, current));
+		} catch (Exception e) {
+			plugin.getDebug().debug("Failed to open tag GUI", e);
+			exit();
+			chatTagInput();
+		}
+	}
+
+	private void chatTagInput() {
+		ChatInput.showPrompt(plugin, viewer, (event) ->
+				submit(event.getPlayer(), event.getMessage())
+		).onClose(() -> plugin.getGuiManager().openGUI(viewer, this)
+		).onCancel(() -> plugin.getGuiManager().openGUI(viewer, this)
+		).setTimeOutMessage(getVillageMessages().text(Lang.TAG_EMPTY)).setTimeout(20*20);
+	}
+
+	private void submit(Player player, String input) {
+		String tag = input == null ? "" : input.trim();
+		int maxLength = Settings.VILLAGE_MAX_TAG_LENGTH.getInt();
+		VillageUtils.ValidTag valid = VillageUtils.validate(tag, maxLength);
+		switch (valid) {
+			case OCCUPIED:
+				getVillageMessages().sendPrefixed(player, Lang.TAG_TRY_AGAIN);
+				break;
+			case TOO_LONG:
+				getVillageMessages().sendPrefixed(player, Lang.TAG_TOO_LONG);
+				break;
+			case EMPTY:
+				getVillageMessages().sendPrefixed(player, Lang.TAG_EMPTY);
+				break;
+			case HAS_SPACES:
+				getVillageMessages().sendPrefixed(player, Lang.TAG_SPACES);
+				break;
+			case INVALID_CHARACTERS:
+				getVillageMessages().sendPrefixed(player, Lang.TAG_INVALID_CHARS);
+				break;
+			case VALID:
+				village.setTag(tag);
+				plugin.getLogManager().record(village, VillageLogType.SETTING_CHANGED, player,
+						"setting", "tag", "value", tag);
+				plugin.getVillageMessages().get(Lang.TAG_NEW_VILLAGE)
+						.with("tag", tag).sendPrefixed(player);
+				if (getParent() != null) {
+					plugin.getGuiManager().showGUI(player, getParent());
+				} else {
+					try {
+						plugin.getGuiManager().showGUI(player, this);
+					} catch (Exception e) {
+						exit();
+					}
+				}
+				break;
+		}
 	}
 
 	private void toggleTnt() {

@@ -114,7 +114,7 @@ public final class CraftingManager {
 	}
 
 	public CraftingRecipeData getRecipeData(RecipeType type) {
-		CraftingRecipeData data = this.recipeData.get(Objects.requireNonNull(type, "type"));
+		CraftingRecipeData data = this.recipeData.get(type);
 		if (data == null)
 			throw new IllegalStateException("Crafting recipes have not been created yet");
 		return data;
@@ -184,10 +184,11 @@ public final class CraftingManager {
 						null, item(ZMaterial.STICK), null
 				});
 			case HEARTH:
+				ItemStack part = this.plugin.getApi().createHearthPart();
 				return this.recipe(type, new ItemStack[]{
-						this.plugin.getApi().createHearthPart(), item(ZMaterial.DIAMOND_BLOCK), this.plugin.getApi().createHearthPart(),
+						part, item(ZMaterial.DIAMOND_BLOCK), part,
 						item(ZMaterial.NETHERITE_INGOT), item(ZMaterial.TOTEM_OF_UNDYING), item(ZMaterial.NETHERITE_INGOT),
-						this.plugin.getApi().createHearthPart(), item(ZMaterial.DIAMOND_BLOCK), this.plugin.getApi().createHearthPart()
+						part, item(ZMaterial.DIAMOND_BLOCK), part
 				});
 			case OUTPOST:
 				return this.recipe(type, new ItemStack[]{

@@ -125,6 +125,7 @@ village:
   remove-member: '&7Usunąłeś &6%player% &7z wioski'
   role-changed: '&7Zmieniono rolę gracza &6%player% &7na %role%&7.'
 
+  upkeep-need-to-pay: '&cTwoja wioska potrzebuje potrzebuje aby zapłacić czynsz, aby zapłacić użyj centralnego bloku'
   upkeep-paid: '&7Opłacono utrzymanie wioski w wysokości &6%cost%$ &7z %source%&7.'
   upkeep-source:
     bank: '&6banku wioski'
@@ -167,10 +168,13 @@ village:
   hearth-max-lives: "&cWioska ma już maksymalną ilość żyć!"
 
   # %village_tag% %village_name% %village_owner%
-  enter-area-title: '&6Wszedłeś na teren wioski: &7%village_tag%'
-  enter-area-subtitle: '%village_can_be_attacked%'
+  enter-area-title: '&6Wszedłeś na teren wioski'
+  enter-area-subtitle: '%village_tag%'
+  enter-area-actionbar: '%village_can_be_attacked%'
+
   leave-area-title: ' '
   leave-area-subtitle: '&6Opuściłeś teren wioski'
+  leave-area-actionbar: ' '
 
   can-be-attacked: '&7Nie jest &achroniona'
   cant-be-attacked: '&7Jest &cchroniona'
@@ -293,6 +297,7 @@ build-editor:
   canceled: '&eAnulowano edycję. Schemat nie został zmieniony'
   core-protected: '&cCentralny blok jest rdzeniem schematu i nie można go usunąć'
   outside-bounds: '&cNie możesz modyfikować bloków poza zapisywanym obszarem schematu'
+  move-outside-bounds: '&cWyszedłeś poza obszar budowy. Zapisano i zakończono sesje'
   area-in-use: '&cTen obszar jest obecnie używany przez edytor budowli'
   setup-active: '&eNajpierw dokończ obecną konfigurację na czacie albo wpisz &canuluj'
   max-level: '&cMożesz utworzyć maksymalnie 10 kolejnych poziomów'

@@ -1,6 +1,7 @@
 package pl.kiosel.villages.config;
 
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.title.Title;
@@ -132,36 +133,49 @@ public final class VillageMessages {
 		);
 	}
 
-	public MessagePlaceholders playerPlaceholders(Player player) {
+	public MessagePlaceholders playerPlaceholders(OfflinePlayer player) {
 		String lastOnline = TimeUtils.getStringDate(player.getLastPlayed());
 		String nowOnline = get(Lang.PLAYER_ONLINE).toString();
 		String balance = "";
 		if (plugin.getEconomy() != null) {
 			balance = String.valueOf(plugin.getEconomy().getBalance(player));
 		}
-		return MessagePlaceholders.pairs(
+		MessagePlaceholders placeholders = MessagePlaceholders.pairs(
 				"player", player.getName(),
 				"player_name", player.getName(),
 				"player_uuid", player.getUniqueId().toString(),
 				"player_last_online", player.isOnline() ? nowOnline : lastOnline,
 				"player_money", balance,
-				"player_balance", balance,
-				"player_ping", player.getPing(),
-				"player_world", player.getWorld().getName()
+				"player_balance", balance
+		);
+		if (player instanceof Player player2) {
+			placeholders.with("player_ping", player2.getPing())
+					.with("player_world", player2.getWorld().getName());
+		}
+		return placeholders;
+	}
+
+	public MessagePlaceholders generalPlaceholders() {
+		return MessagePlaceholders.pairs(
+				"max_lives", Settings.VILLAGE_MAX_LIVES.getInt(),
+				"default_lives", Settings.VILLAGE_DEFAULT_LIVES.getInt(),
+				"separator", get(Lang.SEPARATOR).toText()
 		);
 	}
 
-	// ?? idk to do
+	// TODO make some server placeholders and add to somethinh
 	public MessagePlaceholders serverPlaceholders() {
 		return MessagePlaceholders.pairs(
 				"server_name", Bukkit.getServer().getName(),
 				"server_version", Bukkit.getServer().getVersion(),
 				"server_ip", Bukkit.getIp(),
-				"server_port", String.valueOf(Bukkit.getServer().getPort())
+				"server_port", String.valueOf(Bukkit.getServer().getPort()),
+				"server_online_players", String.valueOf(Bukkit.getOnlinePlayers().size()),
+				"server_max_players", String.valueOf(Bukkit.getMaxPlayers())
 		);
 	}
 
-	public boolean reload(String language, boolean force) {
+	public boolean reload(String language) {
 		try {
 			this.plugin.setLocale(language, "en_US");
 			List<String> missing = this.getMissingKeys();
@@ -177,13 +191,17 @@ public final class VillageMessages {
 	}
 
 	public List<String> getMissingKeys() {
-		List<String> missing = new ArrayList<>();
-		for (Lang key : Lang.values()) {
-			if (key.getPath().equals(this.get(key).toText())) {
-				missing.add(key.getPath());
-			}
-		}
-		return Collections.unmodifiableList(missing);
+		// List<String> missing = new ArrayList<>();
+		// for (Lang key : Lang.values()) {
+		// 	if (key.getPath().equals(this.get(key).toText())) {
+		// 		missing.add(key.getPath());
+		// 	}
+		// }
+		// return Collections.unmodifiableList(missing);
+		return Arrays.stream(Lang.values())
+				.filter(key -> key.getPath().equals(this.get(key).toText()))
+				.map(Lang::getPath)
+				.toList();
 	}
 
 	private static int toTicks(Duration duration) {

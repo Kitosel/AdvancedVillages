@@ -5,8 +5,8 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
-import org.bukkit.entity.GlowItemFrame;
 import org.bukkit.entity.ItemFrame;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -26,17 +26,15 @@ import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Effects;
 import pl.kiosel.villages.data.village.Village;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 
 public class PlayerListeners extends VillageListener {
 
-	private final AdvancedVillages plugin;
-	private final Set<Player> insideVillagePlayers = new HashSet<>();
+	private final Map<Player, Village> insideVillagePlayers = new HashMap<>();
 
 	public PlayerListeners(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	private boolean isWorldEnabled(World world) {
@@ -141,36 +139,28 @@ public class PlayerListeners extends VillageListener {
 		return shouldCancel;
 	}
 
-	@EventHandler(priority = EventPriority.HIGH)
+	@EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
 	public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
-		if(event.getEntity() instanceof Player victim && event.getDamager() instanceof Player damager) {
-			if (isWorldEnabled(damager.getWorld())) return;
+		if (event.getEntity() instanceof Player victim && event.getDamager() instanceof Player damager) {
+			if (!isWorldEnabled(damager.getWorld())) return;
 
 			Village village = plugin.getVillageUtils().getVillageAt(victim.getLocation());
 			if (village == null) return;
-			if(village.isSameVillage(damager, victim) && !village.isPvp()) {
+			if (village.isSameVillage(damager, victim) && !village.isPvp()) {
 				event.setCancelled(true);
 				damager.playSound(damager.getLocation(), Sound.ENTITY_VILLAGER_NO, 1.0f, 1.0f);
 			}
 		}
-		if (event.getEntity() instanceof ItemFrame frame && event.getDamager() instanceof Player player) {
-			if (isWorldEnabled(frame.getWorld())) return;
+
+		if ((event.getEntity() instanceof ItemFrame || event.getEntity() instanceof ArmorStand) && event.getDamager() instanceof Player player) {
+			if (!isWorldEnabled(player.getWorld())) return;
 			User user = getUser(player);
 
-			Village village = plugin.getVillageUtils().getVillageAt(player.getLocation());
+			Village village = plugin.getVillageUtils().getVillageAt(event.getEntity().getLocation());
 			if (village == null) return;
 			if (!village.isMember(user)) {
 				event.setCancelled(true);
-			}
-		}
-		if (event.getEntity() instanceof GlowItemFrame frame && event.getDamager() instanceof Player player) {
-			if (isWorldEnabled(frame.getWorld())) return;
-			User user = getUser(player);
-
-			Village village = plugin.getVillageUtils().getVillageAt(player.getLocation());
-			if (village == null) return;
-			if (!village.isMember(user)) {
-				event.setCancelled(true);
+				deny(player);
 			}
 		}
 	}
@@ -193,52 +183,74 @@ public class PlayerListeners extends VillageListener {
 
 	@EventHandler(priority = EventPriority.NORMAL)
 	public void onPlayerMove(PlayerMoveEvent event) {
+		Location from = event.getFrom();
+		Location to = event.getTo();
+
+		if (to == null) return;
+		if (from.getBlockX() == to.getBlockX() && from.getBlockZ() == to.getBlockZ()) return;
+
 		Player player = event.getPlayer();
 		if (isWorldEnabled(player.getWorld())) return;
-		User user = getUser(player);
 
-		Location destination = event.getTo();
-		if (destination == null
-				|| (event.getFrom().getBlockX() == destination.getBlockX()
-				&& event.getFrom().getBlockZ() == destination.getBlockZ())) return;
+		Village currentVillage = plugin.getVillageUtils().getVillageAt(to);
+		Village previousVillage = getVillagePlayerWasIn(player);
 
-		Village village = plugin.getVillageUtils().getVillageAt(destination);
+		if (previousVillage != null && currentVillage == null) {
+			insideVillagePlayers.remove(player);
+			
+			callEvent(new PlayerExitVillageEvent(player, previousVillage));
+		} else if (previousVillage == null && currentVillage != null) {
+			insideVillagePlayers.put(player, currentVillage);
 
-		if (village != null && village.isMember(user)) {
-			if (village.isRegenerationActive()) {
-				player.addPotionEffect(
-						new PotionEffect(Effects.REGENERATION.getPotion().getPotionEffectType().orElseThrow(), 40,
-								toBukkitAmplifier(Settings.EFFECTS_REGENERATION_AMPLIFIER.getInt())));
-			}
-			if (village.isSpeedActive()) {
-				player.addPotionEffect(
-						new PotionEffect(Effects.SPEED.getPotion().getPotionEffectType().orElseThrow(), 40,
-								toBukkitAmplifier(Settings.EFFECTS_SPEED_AMPLIFIER.getInt())));
-			}
-			if (village.isJumpActive()) {
-				player.addPotionEffect(
-						new PotionEffect(Effects.JUMP_BOOST.getPotion().getPotionEffectType().orElseThrow(), 40,
-								toBukkitAmplifier(Settings.EFFECTS_JUMP_BOOST_AMPLIFIER.getInt())));
-			}
-			if (village.isHasteActive()) {
-				player.addPotionEffect(
-						new PotionEffect(Effects.HASTE.getPotion().getPotionEffectType().orElseThrow(), 40,
-								toBukkitAmplifier(Settings.EFFECTS_HASTE_AMPLIFIER.getInt())));
-			}
+			callEvent(new PlayerEnterVillageEvent(currentVillage, player));
+		} else if (previousVillage != null && currentVillage != previousVillage) {
+			insideVillagePlayers.put(player, currentVillage);
+
+			callEvent(new PlayerExitVillageEvent(player, previousVillage));
+			callEvent(new PlayerEnterVillageEvent(currentVillage, player));
 		}
 
-		if (insideVillagePlayers.contains(player)) {
-			if (village == null) {
-				insideVillagePlayers.remove(player);
-				plugin.getServer().getPluginManager().callEvent(new PlayerExitVillageEvent(player));
+		if (currentVillage != null) {
+			User user = getUser(player);
+			if (currentVillage.isMember(user)) {
+				applyVillageEffects(player, currentVillage);
 			}
-		} else if (village != null) {
-			insideVillagePlayers.add(player);
-			plugin.getServer().getPluginManager().callEvent(new PlayerEnterVillageEvent(village, player, insideVillagePlayers));
 		}
 	}
 
-	private static int toBukkitAmplifier(int configuredLevel) {
+	private void applyVillageEffects(Player player, Village village) {
+		if (village.isRegenerationActive()) {
+			player.addPotionEffect(
+					new PotionEffect(Effects.REGENERATION.getPotion().getPotionEffectType().orElseThrow(), 40,
+							toBukkitAmplifier(Settings.EFFECTS_REGENERATION_AMPLIFIER.getInt())));
+		}
+		if (village.isSpeedActive()) {
+			player.addPotionEffect(
+					new PotionEffect(Effects.SPEED.getPotion().getPotionEffectType().orElseThrow(), 40,
+							toBukkitAmplifier(Settings.EFFECTS_SPEED_AMPLIFIER.getInt())));
+		}
+		if (village.isJumpActive()) {
+			player.addPotionEffect(
+					new PotionEffect(Effects.JUMP_BOOST.getPotion().getPotionEffectType().orElseThrow(), 40,
+							toBukkitAmplifier(Settings.EFFECTS_JUMP_BOOST_AMPLIFIER.getInt())));
+		}
+		if (village.isHasteActive()) {
+			player.addPotionEffect(
+					new PotionEffect(Effects.HASTE.getPotion().getPotionEffectType().orElseThrow(), 40,
+							toBukkitAmplifier(Settings.EFFECTS_HASTE_AMPLIFIER.getInt())));
+		}
+	}
+
+	@EventHandler
+	public void onPlayerQuit(PlayerQuitEvent event) {
+		insideVillagePlayers.remove(event.getPlayer());
+	}
+
+	private Village getVillagePlayerWasIn(Player player) {
+		return insideVillagePlayers.get(player);
+	}
+
+	private int toBukkitAmplifier(int configuredLevel) {
 		return Math.max(0, configuredLevel - 1);
 	}
 

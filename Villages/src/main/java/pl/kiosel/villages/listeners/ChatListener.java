@@ -12,11 +12,8 @@ import pl.kiosel.villages.manager.VillageUtils;
 
 public class ChatListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
-
 	public ChatListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	@EventHandler

@@ -2,12 +2,10 @@ package pl.kiosel.villages.commands;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.command.RosaCommand;
-import pl.kiosel.rosacore.nms.api.toasts.NmsToasts;
 import pl.kiosel.rosacore.utils.ColorUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.addons.firststeps.TutorialGUI;
@@ -46,6 +44,9 @@ public class CommandTest extends RosaCommand {
 		Player player = (Player) sender;
 		if (!player.isOp()) return true;
 		User user = plugin.getUserManager().getOrCreate(player);
+		if (args.length == 0) {
+			player.sendMessage("pong");
+		}
 
 		if (args.length == 1) {
 			switch (args[0]) {
@@ -122,9 +123,6 @@ public class CommandTest extends RosaCommand {
 					plugin.getRosaScheduler().runForEntityLater(player,
 							() -> plugin.getGuiManager().openGUI(player, new TutorialGUI(plugin, false)),
 							() -> {}, 4 * 20L);
-					break;
-				case "toast":
-					plugin.getMessenger().sendToast(player, "Test1234", Material.DIAMOND, NmsToasts.NmsAdvancementType.CHALLENGE);
 					break;
 			}
 		}
@@ -209,7 +207,7 @@ public class CommandTest extends RosaCommand {
 			return complete(args[0], List.of(
 					"villages", "adv_title", "adv_actionbar", "test1", "worldedit_test",
 					"addpermission", "villagemembers", "getPermissions", "memory_test",
-					"local", "tutorial", "dev", "setOutpost", "toast"
+					"local", "tutorial", "dev", "setOutpost"
 			));
 		}
 		if (args.length == 2) {

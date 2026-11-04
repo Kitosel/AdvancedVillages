@@ -26,18 +26,8 @@ public class AdminSettingsCommand extends AdminSubCommand {
 	}
 
 	@Override
-	public boolean showInHelp() {
-		return false;
-	}
-
-	@Override
-	protected boolean isHidden() {
-		return true;
-	}
-
-	@Override
 	public void run(Player player, User user, String[] args) {
-		plugin.getGuiManager().showGUI(player, new TutorialGUI(plugin, false));
+		plugin.getGuiManager().showGUI(player, new TutorialGUI(plugin, false)); //new PluginSettingsGUI(plugin)
 	}
 
 }

@@ -26,6 +26,7 @@ public class ScoreboardManager {
 			if (board.isClosed()) continue;
 			board.reload(this.snapshot);
 		}
+		this.plugin.getDebug().debug("Scoreboard: reload");
 	}
 
 	public void createBoard(Player player) {
@@ -73,5 +74,6 @@ public class ScoreboardManager {
 	public void clearBoards() {
 		for (VillageScoreboard board : new ArrayList<>(this.boards.values())) board.close();
 		this.boards.clear();
+		this.plugin.getDebug().debug("Scoreboard: clear");
 	}
 }

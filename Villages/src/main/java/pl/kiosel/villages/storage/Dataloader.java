@@ -27,8 +27,10 @@ public class Dataloader {
 	public void load() {
 		this.loadUsers();
 		this.loadVillage();
+
 		if (this.plugin.getOutpostManager() != null)
 			this.plugin.getOutpostManager().load();
+
 		this.plugin.getRoleManager().load();
 		this.plugin.getQuestManager().load();
 		this.plugin.getLogManager().load();

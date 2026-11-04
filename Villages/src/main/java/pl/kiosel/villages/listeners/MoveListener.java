@@ -5,17 +5,14 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
-import pl.kiosel.rosacore.listener.RosaListener;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
 
-public class MoveListener extends RosaListener {
-
-	private final AdvancedVillages plugin;
+public class MoveListener extends VillageListener {
 
 	public MoveListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	@EventHandler(ignoreCancelled = true)

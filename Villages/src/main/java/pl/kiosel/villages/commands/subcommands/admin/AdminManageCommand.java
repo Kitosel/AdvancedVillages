@@ -217,7 +217,8 @@ public final class AdminManageCommand extends AdminSubCommand {
 				player,
 				Upgrade.getByLevel(currentLevel),
 				Upgrade.getByLevel(nextLevel.getLevel()),
-				nextLevel.getCostEconomy()
+				nextLevel.getCostEconomy(),
+				nextLevel.getItemMaterials()
 		);
 		this.plugin.getServer().getPluginManager().callEvent(event);
 		if (event.isCancelled()) return;

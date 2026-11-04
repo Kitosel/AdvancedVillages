@@ -37,7 +37,13 @@ public final class TutorialGUI extends Gui {
 		this.addCategory(TutorialSetting.Category.FEATURES, 14, Material.EMERALD,
 				"&aVillage features", List.of("&7Choose the mechanics available to villages."));
 
-		GuiItemConfig info = this.item("info", 16, Material.KNOWLEDGE_BOOK,
+		GuiItemConfig give = this.item("give", 16, Material.END_CRYSTAL,
+				"&cItems", List.of("&7Click to see all blocks."));
+
+		setButton(give.getSlot(), give.createItem(), event ->
+				plugin.getGuiManager().openGUI(event.getPlayer(), new TutorialGiveItemsGUI(plugin, this)));
+
+		GuiItemConfig info = this.item("info", 26, Material.KNOWLEDGE_BOOK,
 				"&bInformation", List.of("&7Click to see additional information."));
 		setButton(info.getSlot(), info.createItem(),
 				new RosaSound.SoundHolder(ZSound.ENTITY_PLAYER_LEVELUP, 1f, 2f),

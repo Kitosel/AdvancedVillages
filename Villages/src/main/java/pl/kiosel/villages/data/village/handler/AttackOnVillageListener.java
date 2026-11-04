@@ -13,6 +13,7 @@ import pl.kiosel.rosacore.compatibility.ZSound;
 import pl.kiosel.rosacore.location.Cuboid;
 import pl.kiosel.rosacore.material.ItemTag;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.api.events.VillageAttackEvent;
 import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.config.Settings;
@@ -25,12 +26,10 @@ import java.util.Objects;
 
 public class AttackOnVillageListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
 	private final VillageUtils villageUtils;
 
 	public AttackOnVillageListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 		this.villageUtils = plugin.getVillageUtils();
 	}
 
@@ -108,7 +107,12 @@ public class AttackOnVillageListener extends VillageListener {
 					item.setVelocity(location.getDirection().multiply(0).setY(0.5));
 				});
 				ZSound.ENTITY_GENERIC_EXPLODE.play(village.getCenter().orElseThrow(), 1f, 1f);
-				plugin.getDebug().debug("Player " + player.getName() + " destroy central block of village " + village.getName());
+				debug("Player " + player.getName() + " destroy central block of village " + village.getName());
+
+				VillageAttackEvent villageAttackEvent = new VillageAttackEvent(village, player);
+				callEvent(villageAttackEvent);
+				if (villageAttackEvent.isCancelled()) return;
+
 				villageUtils.attackOnVillage(village, 1, player);
 			}
 			return;

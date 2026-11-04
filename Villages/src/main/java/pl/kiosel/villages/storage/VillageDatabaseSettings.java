@@ -1,9 +1,9 @@
 package pl.kiosel.villages.storage;
 
-import org.bukkit.plugin.Plugin;
 import pl.kiosel.rosacore.config.RosaConfig;
 import pl.kiosel.rosacore.database.DatabaseSettings;
 import pl.kiosel.rosacore.database.DatabaseType;
+import pl.kiosel.villages.AdvancedVillages;
 
 import java.io.File;
 
@@ -12,13 +12,15 @@ public final class VillageDatabaseSettings {
 	private VillageDatabaseSettings() {
 	}
 
-	public static DatabaseSettings read(Plugin plugin, RosaConfig config) {
+	public static DatabaseSettings read(AdvancedVillages plugin, RosaConfig config) {
 		DatabaseType type = DatabaseType.match(config.getString("Type", "H2"));
 		if (type == null) {
-			throw new IllegalArgumentException("Unsupported database type in database.yml");
+			plugin.getLogger().warning("Unsupported database type in database.yml");
+			plugin.getLogger().warning("Using default H2 database");
+			type = DatabaseType.H2;
 		}
 
-		int poolSize = Math.max(1, config.getInt("Pool Size", DatabaseSettings.DEFAULT_POOL_SIZE));
+		int poolSize = Math.max(1, config.getInt("Pool-Size", DatabaseSettings.DEFAULT_POOL_SIZE));
 		String username = config.getString("Username", "username");
 		String password = config.getString("Password", "password");
 		if (type == DatabaseType.H2) {

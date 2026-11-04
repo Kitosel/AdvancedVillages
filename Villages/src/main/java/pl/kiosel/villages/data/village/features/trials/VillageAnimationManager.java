@@ -2,13 +2,14 @@ package pl.kiosel.villages.data.village.features.trials;
 
 import pl.kiosel.rosacore.config.RosaConfig;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.data.village.Village;
+import pl.kiosel.villages.data.village.features.Feature;
 import pl.kiosel.villages.data.village.features.trials.animation.CentralBlockAnimator;
 import pl.kiosel.villages.data.village.features.trials.animation.CreationAnimator;
 import pl.kiosel.villages.data.village.features.trials.animation.RemovalAnimator;
 import pl.kiosel.villages.data.village.features.trials.animation.VillageAnimationSettings;
-import pl.kiosel.villages.data.village.Village;
 
-public final class VillageAnimationManager {
+public final class VillageAnimationManager implements Feature {
 
     private final AdvancedVillages plugin;
     private final RosaConfig config;
@@ -25,15 +26,17 @@ public final class VillageAnimationManager {
         loadComponents();
     }
 
-    public void reload() {
-        boolean restart = started;
-        shutdown();
-        loadComponents();
-        if (restart || plugin.getDataloader() != null) {
-            start();
-        }
+    @Override
+    public boolean isEnabled() {
+        return settings.isEnabled();
     }
 
+    @Override
+    public void load() {
+        loadComponents();
+    }
+
+    @Override
     public void start() {
         if (started || !isEnabled() || !settings.getCentral().isEnabled()
                 || plugin.getVillageManager() == null) {
@@ -43,6 +46,7 @@ public final class VillageAnimationManager {
         centralAnimator.start();
     }
 
+    @Override
     public void shutdown() {
         started = false;
         if (centralAnimator != null) {
@@ -50,8 +54,14 @@ public final class VillageAnimationManager {
         }
     }
 
-    public boolean isEnabled() {
-        return settings.isEnabled();
+    @Override
+    public void reload() {
+        boolean restart = started;
+        shutdown();
+        loadComponents();
+        if (restart || plugin.getDataloader() != null) {
+            start();
+        }
     }
 
     public boolean isEnabledFor(Village village) {

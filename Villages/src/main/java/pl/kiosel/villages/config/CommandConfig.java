@@ -3,7 +3,10 @@ package pl.kiosel.villages.config;
 import lombok.Getter;
 import pl.kiosel.villages.AdvancedVillages;
 
-import java.util.*;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class CommandConfig {
 
@@ -24,11 +27,11 @@ public class CommandConfig {
 	}
 
 	public String getCommand(CommandLang lang) {
-		String cmd = command.get(lang.getPath());
+		String cmd = command.getOrDefault(lang.getPath(), lang.getDef());
 		if (cmd == null || cmd.trim().isEmpty() || cmd.contains(" ")) {
 			cmd = lang.getDef();
 		}
-		return cmd.toLowerCase(Locale.ROOT);
+		return cmd;
 	}
 
 	public void setConfig() {

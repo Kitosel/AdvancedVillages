@@ -5,6 +5,7 @@ import pl.kiosel.rosacore.scheduler.RosaTask;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.data.village.Village;
+import pl.kiosel.villages.data.village.features.Feature;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.storage.UpkeepStorage;
 
@@ -15,7 +16,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
-public final class VillageUpkeepManager {
+public final class VillageUpkeepManager implements Feature {
 
 	private final AdvancedVillages plugin;
 	private final RentConfiguration configuration;
@@ -31,6 +32,7 @@ public final class VillageUpkeepManager {
 		this.settings = configuration.snapshot();
 	}
 
+	@Override
 	public void load() {
 		this.states.clear();
 		this.storage.load(state -> {
@@ -45,6 +47,7 @@ public final class VillageUpkeepManager {
 		}
 	}
 
+	@Override
 	public synchronized void start() {
 		this.shutdown();
 		if (!this.isEnabled()) return;
@@ -52,6 +55,7 @@ public final class VillageUpkeepManager {
 				20L * 30L, 20L * 60L);
 	}
 
+	@Override
 	public synchronized void shutdown() {
 		if (this.task != null) {
 			this.task.cancel();
@@ -59,12 +63,14 @@ public final class VillageUpkeepManager {
 		}
 	}
 
+	@Override
 	public void reload() {
 		this.configuration.reload();
 		this.settings = this.configuration.snapshot();
 		if (this.plugin.isDataReady()) this.start();
 	}
 
+	@Override
 	public boolean isEnabled() {
 		return this.settings.isEnabled() && plugin.getEconomy() != null;
 	}
@@ -170,7 +176,10 @@ public final class VillageUpkeepManager {
 		Instant now = Instant.now();
 		for (Village village : this.plugin.getVillageManager().getVillages()) {
 			VillageUpkeepState state = this.state(village);
-			if (!state.getNextPayment().isAfter(now)) this.charge(village, state, now);
+			if (!state.getNextPayment().isAfter(now)) {
+				village.broadcast(this.plugin.getVillageMessages().prefixedText(Lang.UPKEEP_NEED_TO_PAY));
+				this.charge(village, state, now);
+			}
 		}
 	}
 

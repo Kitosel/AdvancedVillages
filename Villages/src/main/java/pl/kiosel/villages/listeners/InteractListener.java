@@ -16,11 +16,8 @@ import pl.kiosel.villages.data.village.Village;
 
 public class InteractListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
-
 	public InteractListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	@EventHandler(priority = EventPriority.HIGH)
@@ -40,7 +37,7 @@ public class InteractListener extends VillageListener {
 
 		if (village.isCentralBlock(clickedBlock.getLocation())) {
 			VillageBlockInteractEvent villageBlockInteractEvent = new VillageBlockInteractEvent(village, player, clickedBlock, event.getAction());
-			plugin.getServer().getPluginManager().callEvent(villageBlockInteractEvent);
+			callEvent(villageBlockInteractEvent);
 			event.setCancelled(true);
 			if (villageBlockInteractEvent.isCancelled()) return;
 

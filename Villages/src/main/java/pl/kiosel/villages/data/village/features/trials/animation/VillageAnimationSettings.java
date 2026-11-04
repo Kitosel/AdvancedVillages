@@ -4,6 +4,7 @@ import lombok.Getter;
 import pl.kiosel.rosacore.compatibility.ZParticle;
 import pl.kiosel.rosacore.compatibility.ZSound;
 import pl.kiosel.rosacore.config.RosaConfig;
+import pl.kiosel.rosacore.utils.NumberUtils;
 import pl.kiosel.villages.data.village.level.LevelManager;
 
 import java.util.Collections;
@@ -82,7 +83,7 @@ public final class VillageAnimationSettings {
                 clamp(config.getInt("removal.duration-ticks", 50), 1, 200),
                 Math.max(1, config.getInt("removal.beep-interval-ticks", 5)),
                 sound(config.getString("removal.beep-sound", "BLOCK_NOTE_BLOCK_HAT"), ZSound.BLOCK_NOTE_BLOCK_HAT),
-                (float) config.getDouble("removal.beep-volume", 1.0),
+                config.getFloat("removal.beep-volume", 1.0F),
                 config.getDouble("removal.beep-pitch-start", 0.65),
                 config.getDouble("removal.beep-pitch-rise", 0.8),
                 Math.max(0.1, config.getDouble("removal.knockback-radius", 4.5)),
@@ -116,29 +117,25 @@ public final class VillageAnimationSettings {
     private static String defaultParticle(int level) {
         switch (level) {
             case 2: return "ENCHANT";
-            case 3: return "END_ROD";
-            case 4:
-            case 8: return "SOUL_FIRE_FLAME";
-            case 5:
-            case 9: return "TOTEM_OF_UNDYING";
+            case 3: return "SOUL_FIRE_FLAME";
+            case 4: return "END_ROD";
+            case 8:
+            case 5: return "TOTEM_OF_UNDYING";
+            case 6: return "DRAGON_BREATH";
             case 7: return "ELECTRIC_SPARK";
-            case 6:
-            case 10: return "DRAGON_BREATH";
             default: return "FLAME";
         }
     }
 
     private static String defaultSecondaryParticle(int level) {
         switch (level) {
-            case 3:
-            case 9: return "ELECTRIC_SPARK";
-            case 4: return "SOUL";
-            case 6: return "PORTAL";
-            case 2:
-            case 8: return "WITCH";
+            case 2: return "WITCH";
+            case 3: return "SOUL";
+            case 8:
+            case 4: return "ELECTRIC_SPARK";
             case 7:
-            case 5:
-            case 10: return "END_ROD";
+            case 5: return "END_ROD";
+            case 6: return "PORTAL";
             default: return "SMOKE";
         }
     }
@@ -146,15 +143,13 @@ public final class VillageAnimationSettings {
     private static String defaultPattern(int level) {
         switch (level) {
             case 2: return "DOUBLE_RING";
-            case 3: return "HELIX";
-            case 4: return "CROWN";
-            case 5: return "ORBITS";
+            case 3: return "CROWN";
+            case 4: return "HELIX";
+            case 8:
+			case 5: return "STAR";
             case 6: return "SPIRAL";
             case 7: return "VORTEX";
-            case 8: return "PILLARS";
-            case 9: return "STAR";
-            case 10: return "WAVE";
-            default: return "HALO";
+			default: return "HALO";
         }
     }
 
@@ -167,7 +162,7 @@ public final class VillageAnimationSettings {
     }
 
     private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
+        return NumberUtils.clamp(value, min, max);
     }
 
     private static float clamp(float value, float min, float max) {

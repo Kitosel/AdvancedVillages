@@ -15,7 +15,7 @@ public class VillageDataTaskHandler {
 
 	public synchronized void startHandler() {
 		plugin.getDebug().debug("Starting task handler");
-		long dataInterval = 30L * 20L;
+		long dataInterval = plugin.getDatabaseConfig().getLong("Saving-interval", 60L) * 20L;
 
 		if (isRunning()) {
 			shutdown();

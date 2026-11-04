@@ -1,6 +1,5 @@
 package pl.kiosel.villages.listeners;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -9,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockPlaceEvent;
-import pl.kiosel.rosacore.material.ItemTag;
 import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.VillageCreateEvent;
@@ -31,18 +29,13 @@ import java.time.Instant;
 
 public class BlockListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
-
 	public BlockListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	@EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
 	public void onBlock(BlockPlaceEvent event) {
-		Player player = event.getPlayer();
 		Block block = event.getBlock();
-
 		if (!isSameType(block.getType(), Material.NOTE_BLOCK)) return;
 		/*boolean villageBlockTag = ItemTag.has(event.getItemInHand(), "villageBlock");
 		boolean legacyVillageBlock = event.getItemInHand().hasItemMeta()
@@ -50,12 +43,12 @@ public class BlockListener extends VillageListener {
 				&& event.getItemInHand().getItemMeta().hasLore()
 				&& event.getItemInHand().getItemMeta().getDisplayName().equalsIgnoreCase(
 						plugin.getVillageMessages().get(Lang.VILLAGE_BLOCK_NAME).toString());*/
-		if (!ItemTag.has(event.getItemInHand(), "villageBlock") /*&& !legacyVillageBlock*/) return;
+		if (!hasTag(event.getItemInHand(), "villageBlock") /*&& !legacyVillageBlock*/) return;
+		Player player = event.getPlayer();
 
 		User user = getUser(player);
-		if (user == null) return;
 
-		event.setCancelled(true);
+		cancel(event);
 
 		if (plugin.getVillageUtils().isBlacklisted(block.getWorld())) {
 			sendLocalized(player, Lang.DISABLED_WORLD);
@@ -90,7 +83,7 @@ public class BlockListener extends VillageListener {
 
 		int lives = Math.max(1, Settings.VILLAGE_DEFAULT_LIVES.getInt());
 		if (lives > Settings.VILLAGE_MAX_LIVES.getInt()) {
-			plugin.getRosaLogger().info("The default health points are greater than the maximum health points configured in the config file ");
+			getLogger().info("The default health points are greater than the maximum health points configured in the config file ");
 		}
 
 		Village village = new VillageBuilder(null, block.getLocation())
@@ -105,7 +98,7 @@ public class BlockListener extends VillageListener {
 				.build();
 
 		VillageCreateEvent villageCreateEvent = new VillageCreateEvent(village, player);
-		plugin.getServer().getPluginManager().callEvent(villageCreateEvent);
+		callEvent(villageCreateEvent);
 		if (villageCreateEvent.isCancelled()) {
 			return;
 		}
@@ -127,11 +120,12 @@ public class BlockListener extends VillageListener {
 		user.setPermissions(VillagePermission.OWNER);
 		plugin.getLogManager().record(village, VillageLogType.VILLAGE_CREATED, player);
 
-		Bukkit.getScheduler().runTask(plugin, () -> {
+		getScheduler().runGlobal(() -> {
 			plugin.getVillageAnimationManager().playCreation(village);
 			plugin.getUpgradeManager().upgrade(village);
 			village.teleportHome(player);
 		});
+
 		VillageUtils.replaceWithM(village, plugin.getVillageMessages().text(Lang.CREATED))
 				.with("time", plugin.getVillageMessages().formatDuration(duration))
 				.sendMessage(player);

@@ -29,6 +29,7 @@ public final class RentConfiguration {
 				this.file.getBoolean("rent.enabled", true),
 				interval,
 				paymentWindow,
+				this.file.getBoolean("rent.notify-of-payment", true),
 				positive("rent.cost.base", 100),
 				positive("rent.cost.per-level", 50),
 				positive("rent.cost.per-member", 25),

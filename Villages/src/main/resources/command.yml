@@ -16,6 +16,7 @@ crafting:
   aliases:
     - villagecrafting
 
+# Subcommand names can be applied on reload (but this may be buggy).
 command-language:
   admin: admin
   admin_reload: reload

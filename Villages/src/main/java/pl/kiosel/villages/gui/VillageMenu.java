@@ -10,7 +10,6 @@ import pl.kiosel.rosacore.compatibility.RosaSound;
 import pl.kiosel.rosacore.compatibility.ZSound;
 import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.rosacore.gui.PagedGui;
-import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.config.VillageMessages;
@@ -172,16 +171,10 @@ public abstract class VillageMenu extends PagedGui {
 	}
 
 	protected List<String> replacePlayer(List<String> strings, OfflinePlayer player) {
-		String playerName = player.getName() == null ? player.getUniqueId().toString() : player.getName();
-		String lastOnline = TimeUtils.getStringDate(player.getLastPlayed());
-		String nowOnline = plugin.getGuiSettings().blank("common.player-online", "&aThe player is online");
-
 		List<String> list = new ArrayList<>();
 		for (String line : strings) {
-			list.add(line.toLowerCase(Locale.ROOT)
-					.replace("%player%", playerName)
-					.replace("%player_last_online%", player.isOnline() ? nowOnline : lastOnline)
-					.replace("%player_uuid%", player.getUniqueId().toString()));
+			String replace = plugin.getMessages().newMessage(line).with(plugin.getVillageMessages().playerPlaceholders(player)).legacy();
+			list.add(replace);
 		}
 		return list;
 	}

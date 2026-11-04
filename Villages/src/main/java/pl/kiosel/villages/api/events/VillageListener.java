@@ -12,7 +12,7 @@ import pl.kiosel.villages.data.user.User;
 
 public abstract class VillageListener extends RosaListener {
 
-	private final AdvancedVillages plugin;
+	public final AdvancedVillages plugin;
 
 	public VillageListener(AdvancedVillages plugin) {
 		super(plugin);
@@ -20,7 +20,7 @@ public abstract class VillageListener extends RosaListener {
 	}
 
 	public User getUser(Player player) {
-		return player == null ? null : this.plugin.getUserManager().findByPlayer(player).orElse(null);
+		return player == null ? null : this.plugin.getUserManager().getOrCreate(player);
 	}
 
 	public static Player getAttacker(Entity damager) {

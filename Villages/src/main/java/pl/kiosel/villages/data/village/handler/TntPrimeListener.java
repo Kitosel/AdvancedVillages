@@ -14,11 +14,8 @@ import pl.kiosel.villages.data.village.Village;
 
 public final class TntPrimeListener extends VillageListener {
 
-	private final AdvancedVillages plugin;
-
 	public TntPrimeListener(AdvancedVillages plugin) {
 		super(plugin);
-		this.plugin = plugin;
 	}
 
 	@Override
@@ -40,9 +37,8 @@ public final class TntPrimeListener extends VillageListener {
 		if (village == null || village.isTnt()) return;
 
 		Entity entity = event.getPrimingEntity();
-		if (!(entity instanceof Player)) return;
+		if (!(entity instanceof Player player)) return;
 
-		Player player = (Player) entity;
 		User user = getUser(player);
 		if (user == null || !village.isMember(user)) return;
 

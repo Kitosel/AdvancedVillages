@@ -8,15 +8,15 @@ import org.bukkit.plugin.Plugin;
 import pl.kiosel.rosacore.RosaPlugin;
 import pl.kiosel.rosacore.compatibility.ZColor;
 import pl.kiosel.rosacore.config.RosaConfig;
+import pl.kiosel.rosacore.config.setting.RosaSettings;
 import pl.kiosel.rosacore.database.DatabaseManager;
 import pl.kiosel.rosacore.database.DatabaseMigration;
-import pl.kiosel.rosacore.dependencies.nbtapi.NBT;
-import pl.kiosel.rosacore.dependencies.nbtapi.utils.metrics.bukkit.Metrics;
-import pl.kiosel.rosacore.gui.GuiManager;
+import pl.kiosel.rosacore.dependencies.metrics.bukkit.Metrics;
+import pl.kiosel.rosacore.dependencies.metrics.charts.SingleLineChart;
 import pl.kiosel.rosacore.hook.economy.EconomyHook;
 import pl.kiosel.rosacore.hook.economy.EconomyManager;
 import pl.kiosel.rosacore.utils.ReflectionUtils;
-import pl.kiosel.rosacore.version.Version;
+import pl.kiosel.rosacore.version.MajorVersion;
 import pl.kiosel.villages.addons.antylogout.CombatConfig;
 import pl.kiosel.villages.addons.antylogout.CombatManager;
 import pl.kiosel.villages.addons.antylogout.listener.CombatListener;
@@ -78,20 +78,21 @@ import pl.kiosel.villages.storage.migrations.*;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.util.Objects;
 import java.util.logging.Level;
 
 public final class AdvancedVillages extends RosaPlugin {
 
-	@Getter private final VillageConfigManager configurationManager = new VillageConfigManager(this);
+	@Getter private VillageConfigManager configurationManager = new VillageConfigManager(this);
 	@Getter private final VillageMessages villageMessages = new VillageMessages(this);
 
 	@Getter private final RosaConfig coreConfig = this.configurationManager.get(VillageConfigFile.CONFIG);
 	@Getter private final RosaConfig databaseConfig = this.configurationManager.get(VillageConfigFile.DATABASE);
 	@Getter private final RosaConfig levelsFile = this.configurationManager.get(VillageConfigFile.LEVELS);
 	@Getter private final RosaConfig commandFile = this.configurationManager.get(VillageConfigFile.COMMANDS);
-	//@Getter private final RosaConfig guiConfig = this.configurationManager.get(VillageConfigFile.GUIS);
 
 	@Getter private final RosaConfig guiCommonConfig = this.configurationManager.get(VillageConfigFile.GUI_COMMON);
 	@Getter private final RosaConfig guiTutorialConfig = this.configurationManager.get(VillageConfigFile.GUI_SETTINGS);
@@ -136,11 +137,11 @@ public final class AdvancedVillages extends RosaPlugin {
 	@Getter private GuiConfig guiSettings;
 
 	@Getter private VillageGUIManager villageGui;
-	@Getter private GuiManager guiManager = new GuiManager(this);
 
 	@Getter private boolean worldedit;
 	@Getter private PlaceholderManager placeholder;
 
+	@Getter private CombatManager combatManager;
 	@Getter private ScoreboardHandler scoreboardHandler;
 
 	@Getter private TablistConfiguration tablistConfig;
@@ -160,7 +161,6 @@ public final class AdvancedVillages extends RosaPlugin {
 
 	@Getter private IntegrationManager integrationManager;
 
-	@Getter private CombatManager combatManager;
 	@Getter private VillageQuestManager questManager;
 	@Getter private VillageLogConfiguration logConfig;
 	@Getter private VillageLogManager logManager;
@@ -176,10 +176,11 @@ public final class AdvancedVillages extends RosaPlugin {
 	private ConfiguredCommandRegistry configuredCommandRegistry;
 
 	private Metrics metrics;
+	private RosaSettings settings;
 
 	@Override
 	public void onPluginLoad() {
-		if (Version.isServerVersionBelow(Version.V1_17)) {
+		if (MajorVersion.isServerVersionBelow(MajorVersion.V1_17)) {
 			getRosaLogger().warning("--------------------------------");
 			getRosaLogger().warning(" ");
 			getRosaLogger().warning("AdvancedVillages supporting only");
@@ -188,11 +189,17 @@ public final class AdvancedVillages extends RosaPlugin {
 			getRosaLogger().warning(" ");
 			getRosaLogger().warning("--------------------------------");
 			emergencyStop();
+			return;
 		}
 		instance = this;
 
-		setDev(false);
-		useNMS(true);
+		this.getPluginSettings()
+				.setDev(true)
+				.usingHooks()
+				.usingNms()
+				.useNBT()
+				.useGui();
+		setDev(true);
 
 		if (isDev()) {
 			this.configurationManager.registerDeveloperConfigurations();
@@ -203,23 +210,16 @@ public final class AdvancedVillages extends RosaPlugin {
 
 	@Override
 	public void onPluginEnable() {
-		getHookManager().start();
-
 		getDebug().debug("Setup main config");
-		Settings.setupConfig(this);
+		this.settings = loadSettings(coreConfig, Settings.SCHEMA);
 		this.saveLang();
 
 		if (!this.configurationManager.loadAll())
 			throw new IllegalStateException("One or more configuration files are invalid");
 
 		this.registerConfig();
-		if (!NBT.preloadApi()) {
-			getDebug().debug("NBT-API wasn't initialized properly, disabling the plugin");
-			emergencyStop();
-			return;
-		}
 
-		this.villageMessages.reload(Settings.LANGUAGE_MODE.getString(), true);
+		this.villageMessages.reload(Settings.LANGUAGE_MODE.getString());
 
 		this.levelManager = new LevelManager(this);
 		if (!this.levelManager.loadLevels()) {
@@ -240,6 +240,7 @@ public final class AdvancedVillages extends RosaPlugin {
 			checkUpdates("advancedvillages");
 		}
 		metrics = new Metrics(this, 33988);
+		metrics.addCustomChart(new SingleLineChart("villages", () -> villageManager.countVillage()));
 
 		this.scoreboardHandler = new ScoreboardHandler(this);
 
@@ -459,7 +460,7 @@ public final class AdvancedVillages extends RosaPlugin {
 			getRosaLogger().warning("One or more configuration files were invalid and kept their previous values");
 
 		this.selectEconomy();
-		this.villageMessages.reload(Settings.LANGUAGE_MODE.getString(), true);
+		this.villageMessages.reload(Settings.LANGUAGE_MODE.getString());
 
 		this.configuredCommandRegistry.reload();
 		this.villageAnimationManager.reload();
@@ -498,12 +499,31 @@ public final class AdvancedVillages extends RosaPlugin {
 	@Override
 	public void reloadConfig() {
 		this.lastConfigReloadSuccessful = false;
-		if (this.configurationManager.reloadMainConfig())
+		if (this.configurationManager.reloadMainConfig()) {
+			this.settings.reload();
 			this.onConfigReload();
+		}
 	}
 
 	public boolean wasLastConfigReloadSuccessful() {
 		return this.lastConfigReloadSuccessful;
+	}
+
+	public void specialOperationDontUse(Player player) throws NoSuchMethodException, InvocationTargetException, IllegalAccessException {
+		HandlerList.unregisterAll((Plugin) this);
+		player.sendMessage("unregistered handlers");
+
+		Method unregister = this.getClass().getSuperclass().getDeclaredMethod("unregisterCommands");
+		unregister.setAccessible(true);
+		unregister.invoke(this);
+		player.sendMessage("unregistered commands");
+
+		this.runtimeHandlersRegistered = false;
+		registerRuntimeHandlers();
+		player.sendMessage("registered commands");
+
+		ReflectionUtils.syncCommands();
+		Bukkit.getOnlinePlayers().forEach(Player::updateCommands);
 	}
 
 	private void registerRuntimeHandlers() {

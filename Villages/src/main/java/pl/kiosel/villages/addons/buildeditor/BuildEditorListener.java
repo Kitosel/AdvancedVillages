@@ -12,6 +12,8 @@ import pl.kiosel.rosacore.listener.RosaListener;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
 
+import java.util.Objects;
+
 public final class BuildEditorListener extends RosaListener {
 
     private final VillageBuildEditorManager manager;
@@ -19,6 +21,29 @@ public final class BuildEditorListener extends RosaListener {
     public BuildEditorListener(AdvancedVillages plugin) {
 	    super(plugin);
 		this.manager = plugin.getVillageBuildEditorManager();
+    }
+
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onPlayerMove(PlayerMoveEvent event) {
+        Player player = event.getPlayer();
+        BuildEditorSession ownSession = manager.getSession(player.getUniqueId());
+
+        if (ownSession != null) {
+            Location origin = ownSession.getOrigin();
+            Location to = event.getTo();
+
+            if (to == null || !Objects.equals(to.getWorld(), origin.getWorld())) {
+                return;
+            }
+
+            double maxDistance = 40.0;
+            double maxDistanceSquared = maxDistance * maxDistance;
+
+            if (to.distanceSquared(origin) > maxDistanceSquared) {
+                getMessage().sendPrefixed(player, Lang.BUILD_EDITOR_MOVED_OUTSIDE_BOUNDS);
+                manager.cancelSession(player);
+            }
+        }
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
