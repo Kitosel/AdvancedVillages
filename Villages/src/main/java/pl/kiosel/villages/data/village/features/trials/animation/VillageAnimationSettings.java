@@ -81,11 +81,11 @@ public final class VillageAnimationSettings {
         Removal removal = new Removal(
                 config.getBoolean("removal.enabled", true),
                 clamp(config.getInt("removal.duration-ticks", 50), 1, 200),
-                Math.max(1, config.getInt("removal.beep-interval-ticks", 5)),
-                sound(config.getString("removal.beep-sound", "BLOCK_NOTE_BLOCK_HAT"), ZSound.BLOCK_NOTE_BLOCK_HAT),
-                config.getFloat("removal.beep-volume", 1.0F),
-                config.getDouble("removal.beep-pitch-start", 0.65),
-                config.getDouble("removal.beep-pitch-rise", 0.8),
+                Math.max(1, config.getInt("removal.beep.interval-ticks", 5)),
+                sound(config.getString("removal.beep.sound", "BLOCK_NOTE_BLOCK_HAT"), ZSound.BLOCK_NOTE_BLOCK_HAT),
+                config.getFloat("removal.beep.volume", 1.0F),
+                config.getDouble("removal.beep.pitch-start", 0.65),
+                config.getDouble("removal.beep.pitch-rise", 0.8),
                 Math.max(0.1, config.getDouble("removal.knockback-radius", 4.5)),
                 Math.max(0, config.getDouble("removal.knockback-strength", 0.75)),
                 Math.max(0, config.getDouble("removal.knockback-y", 0.4))

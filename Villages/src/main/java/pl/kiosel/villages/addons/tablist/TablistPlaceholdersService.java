@@ -115,7 +115,7 @@ public final class TablistPlaceholdersService {
                     .map(this.plugin.getSpecializationManager()::getDisplayName)
                     .orElse(TablistFormat.noValue);
             case "role" -> user.hasVillage()
-                    ? this.plugin.getRoleManager().getRole(user).getName()
+                    ? this.plugin.getRoleManager().getRole(user).name()
                     : TablistFormat.noValue;
             case "position" -> Integer.toString(rank.getPosition(DefaultTops.USER_POINTS_TOP));
             case "points" -> Integer.toString(rank.getPoints());

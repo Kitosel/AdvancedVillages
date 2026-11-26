@@ -68,7 +68,7 @@ public final class MemberRemoveGUI extends VillageConfirmationMenu {
 		if (!hasPermission(VillagePermission.OWNER)) return;
 		User member = plugin.getUserManager().findByUuid(memberId).orElse(null);
 		if (member == null || member.getPresentVillage() != village) {
-			messages().get(Lang.PLAYER_NOT_FOUND).sendPrefixed(viewer);
+			plugin.getVillageMessages().get(Lang.PLAYER_NOT_FOUND).sendPrefixed(viewer);
 			return;
 		}
 
@@ -80,7 +80,7 @@ public final class MemberRemoveGUI extends VillageConfirmationMenu {
 		village.removeMember(member);
 		plugin.getLogManager().record(village, VillageLogType.MEMBER_KICK, viewer,
 				"member", member.getName());
-		messages().get(Lang.VILLAGE_REMOVE_MEMBER)
+		plugin.getVillageMessages().get(Lang.VILLAGE_REMOVE_MEMBER)
 				.with("player", member.getName()).sendPrefixed(viewer);
 		gui.exit();
 	}

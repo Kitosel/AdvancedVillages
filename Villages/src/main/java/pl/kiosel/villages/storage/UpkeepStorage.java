@@ -37,7 +37,7 @@ public final class UpkeepStorage {
 	}
 
 	public void save(VillageUpkeepState state) {
-		VillageUpkeepState.Snapshot snapshot = state.snapshot();
+		VillageUpkeepState.RentSnapshot snapshot = state.snapshot();
 		this.plugin.getDataManager().getDatabase().upsert(TABLE, DatabaseValues.create()
 				.set("village_uuid", snapshot.getVillageId())
 				.set("next_payment", snapshot.getNextPayment())

@@ -46,7 +46,7 @@ final class VillageProtectionExtent extends AbstractDelegateExtent {
 			));
 		}
 		if (plugin.getOutpostManager() != null) {
-			for (Outpost outpost : plugin.getOutpostManager().getOutposts()) {
+			for (Outpost outpost : plugin.getOutpostManager().getOutpostsByUuid()) {
 				Location center = outpost.getLocation().orElse(null);
 				if (center == null || center.getWorld() == null || !center.getWorld().getName().equals(worldName)) continue;
 				boolean member = outpost.getVillage().getMembers().stream()

@@ -33,6 +33,9 @@ general:
   new-version: "&7New plugin version available &e%version% &b%download%"
   download: "Click to download"
 
+  first-start: "&7The initial plugin setup is not complete yet."
+  first-start-click: "&7Click this message to &6configure the plugin."
+
 # Commands
 crafting:
   recipe-saved: '&aRecipe &f%recipe% &ahas been saved.'
@@ -95,17 +98,17 @@ command:
     already-dying: '&cThis village has no lives remaining'
     upgrade-failed: '&cThe village could not be upgraded. Check the server console'
     integration:
-      unavailable: '&cAdvancedPlayerList is not installed or its API is unavailable.'
+      unavailable: '&cNo active integration is available for that tablist plugin.'
       installed: '&aThe AdvancedVillages tablist profile was installed and activated.'
       restored: '&7Restored the previous tablist profile: &a%profile%&7.'
-      status: '&7AdvancedPlayerList integration — installed: &f%installed%&7, active: &f%active%&7, selected profile: &f%profile%'
-      error: '&cAdvancedPlayerList integration failed: &7%error%'
+      status: '&7Tablist integration — installed: &f%installed%&7, active: &f%active%&7, selected layout: &f%profile%'
+      error: '&cTablist integration failed: &7%error%'
     usage:
       root: '&c/%command% %admin% <%reload%|%give%|%manage%|%debug%|%integration%>'
       debug: '&c/%command% %admin% %debug% [owner]'
       give: '&c/%command% %admin% %give% <%village_block%|%destroyer%>'
       manage: '&c/%command% %admin% %manage% <owner> <%upgrade%|%lives%|%protection%|%remove%>'
-      integration: '&c/%command% %admin% %integration% %tablist% AdvancedPlayerList <%install%|%restore%|%status%>'
+      integration: '&c/%command% %admin% %integration% %tablist% <AdvancedPlayerList|TAB> <%install%|%restore%|%status%>'
       action: '&c/%command% %admin% %manage% <owner> %action% <%add%|%remove%>'
       number: '&c/%command% %admin% %manage% <owner> %action% <%add%|%remove%> <number>'
       duration: '&c/%command% %admin% %manage% <owner> %action% <%add%|%remove%> <number> <time unit>'
@@ -303,7 +306,7 @@ build-editor:
   new-level-started: '&aCreated an empty 5x5x10 area with a stone base for level %level%'
   setup-canceled: '&cLevel configuration canceled'
   invalid-input: '&cInvalid value. Try again'
-  level-config-save-failed: '&cCould not save levels.yml. Check the server console'
+  level-config-save-failed: '&cCould not save village.yml. Check the server console'
   setup-complete: '&aLevel %level% was created and is now active'
   level-updated: '&aSaved the settings for level %level%'
   setup-started: '&eNow configure the upgrade requirements for level %level%'

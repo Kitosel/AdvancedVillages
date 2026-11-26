@@ -12,7 +12,6 @@ import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
-import pl.kiosel.villages.manager.VillageUtils;
 
 import java.time.Duration;
 
@@ -29,18 +28,18 @@ public class VillageEnterListener extends VillageListener {
     public void onEnter(PlayerEnterVillageEvent event) {
         Player player = event.getPlayer();
         Village village = event.getVillage();
-		if (village==null) return;
+		if (village == null) return;
 
 		User user = getUser(player);
 
-        if (!village.isMember(user) && village.canBeAttacked()) {
+        if (!village.isMember(user) && !village.canBeAttacked()) {
             push(player, village.getLocation().orElseThrow());
             return;
         }
-		String title = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_TITLE).toString());
-		String subtitle = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_SUBTITLE).toString());
+		String title = getVillageMessage(Lang.ENTER_VILLAGE_AREA_TITLE, village).toString();
+		String subtitle = getVillageMessage(Lang.ENTER_VILLAGE_AREA_SUBTITLE, village).toString();
 
-		String actionbar = VillageUtils.replaceWith(village, plugin.getVillageMessages().get(Lang.ENTER_VILLAGE_AREA_ACTIONBAR).toString());
+		String actionbar = getVillageMessage(Lang.ENTER_VILLAGE_AREA_ACTIONBAR, village).toString();
 
 		plugin.getVillageMessages().sendTitle(player, title, subtitle, times);
 		getMessenger().actionBar(player, actionbar);
@@ -48,10 +47,11 @@ public class VillageEnterListener extends VillageListener {
 
     @EventHandler
     public void onExit(PlayerExitVillageEvent event) {
-		String title = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_TITLE).toString();
-		String subtitle = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_SUBTITLE).toString();
+		Village village = event.getVillage();
+		String title = getVillageMessage(Lang.LEAVE_VILLAGE_AREA_TITLE, village).toString();
+		String subtitle = getVillageMessage(Lang.LEAVE_VILLAGE_AREA_SUBTITLE, village).toString();
 
-		String actionbar = plugin.getVillageMessages().get(Lang.LEAVE_VILLAGE_AREA_ACTIONBAR).toString();
+		String actionbar = getVillageMessage(Lang.LEAVE_VILLAGE_AREA_ACTIONBAR, village).toString();
 
 		plugin.getVillageMessages().sendTitle(event.getPlayer(), title, subtitle, times);
 		getMessenger().actionBar(event.getPlayer(), actionbar);

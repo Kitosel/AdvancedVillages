@@ -24,7 +24,7 @@ public final class AdminDebugCommand extends AdminSubCommand {
 
 	@Override
 	public String getDescription() {
-		return "Displays village diagnostics";
+		return "Displays village info";
 	}
 
 	@Override

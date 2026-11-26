@@ -37,7 +37,7 @@ public class CommandCrafting extends RosaCommand {
 			plugin.getGuiManager().showGUI(player, new CraftingGUI(plugin));
 			return true;
 		}
-		if (args.length == 1 && args[0].equalsIgnoreCase("edit") && plugin.isDev()) {
+		if (args.length == 1 && args[0].equalsIgnoreCase("edit")) {
 			if (!player.hasPermission("advancedvillages.crafting.edit")) {
 				plugin.getVillageMessages().sendPrefixed(player, Lang.COMMAND_NO_PERMISSION);
 				return true;
@@ -50,7 +50,7 @@ public class CommandCrafting extends RosaCommand {
 
 	@Override
 	public List<String> onTabComplete(CommandSender commandSender, String[] args) {
-		if (args.length == 1 && commandSender.hasPermission("advancedvillages.crafting.edit") && plugin.isDev()) {
+		if (args.length == 1 && commandSender.hasPermission("advancedvillages.crafting.edit")) {
 			return complete(args[0], Collections.singletonList("edit"));
 		}
 		return EMPTY;

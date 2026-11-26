@@ -54,6 +54,6 @@ public final class RemoveGUI extends VillageConfirmationMenu {
 		gui.exit();
 		plugin.getEconomy().deposit(viewer, village.getBank());
 		plugin.getVillageRemoveManager().removeVillage(village, true);
-		messages().get(Lang.VILLAGE_REMOVE).sendPrefixed(viewer);
+		plugin.getVillageMessages().get(Lang.VILLAGE_REMOVE).sendPrefixed(viewer);
 	}
 }

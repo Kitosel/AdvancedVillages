@@ -80,17 +80,18 @@ public final class TutorialGUI extends Gui {
 
 	private GuiItemConfig item(String path, int slot, Material material,
 						   String name, List<String> lore) {
-		return this.plugin.getGuiSettings().item(
-				GUIS.TUTORIAL, path, slot, material, name, lore);
+		return this.plugin.getGuiSettings().item(GUIS.TUTORIAL, path, slot, material, name, lore);
 	}
 
 	private void sendInfo(Player player) {
-		for (String line : this.plugin.getGuiSettings().list(GUIS.TUTORIAL, "info.lines", List.of(
+		List<String> info = this.plugin.getGuiSettings().list(GUIS.TUTORIAL, "info.lines", List.of(
 				"&8!&7------------------------------------&8!",
 				"&7This wizard configures the most important options.",
 				"&7You can edit every setting later in the config files.",
 				"&7Some changes require a complete server restart.",
 				"&8!&7------------------------------------&8!"
-		))) player.sendMessage(line);
+		), false);
+		for (String line : info)
+			player.sendMessage(line);
 	}
 }

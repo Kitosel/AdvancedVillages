@@ -1,7 +1,7 @@
 package pl.kiosel.villages.manager.teleport;
 
 import org.bukkit.Location;
-import org.bukkit.scheduler.BukkitTask;
+import pl.kiosel.rosacore.scheduler.RosaTask;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.data.village.Village;
 
@@ -18,7 +18,7 @@ final class TeleportSession {
 	private final boolean animatedTitle;
 	private final Lang title;
 	private final Lang subtitle;
-	private BukkitTask task;
+	private RosaTask task;
 
 	TeleportSession(TeleportManager.TeleportType type, Location destination, Village village,
 	                long delaySeconds, long cooldownSeconds, boolean cancelOnMove,
@@ -81,7 +81,7 @@ final class TeleportSession {
 		return this.subtitle;
 	}
 
-	void setTask(BukkitTask task) {
+	void setTask(RosaTask task) {
 		this.task = task;
 	}
 

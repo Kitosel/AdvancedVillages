@@ -57,7 +57,7 @@ public final class DiplomacyStorage {
 		return new LoadedDiplomacy(alliances, wars);
 	}
 
-	public void save(Collection<VillageAlliance> alliances, Collection<VillageWar.Snapshot> wars,
+	public void save(Collection<VillageAlliance> alliances, Collection<VillageWar.WarSnapshot> wars,
 	                 Collection<UUID> removedAllianceIds, Collection<UUID> removedWarIds) {
 		this.plugin.getDataManager().withTransaction(session -> {
 			for (UUID id : removedAllianceIds) session.delete(ALLIANCES, "id", id);
@@ -65,12 +65,12 @@ public final class DiplomacyStorage {
 
 			for (VillageAlliance alliance : alliances) {
 				session.upsert(ALLIANCES, DatabaseValues.create()
-						.set("id", alliance.getId())
-						.set("first_uuid", alliance.getFirstVillageId())
-						.set("second_uuid", alliance.getSecondVillageId())
-						.set("created_at", alliance.getCreatedAt()), "id");
+						.set("id", alliance.id())
+						.set("first_uuid", alliance.firstVillageId())
+						.set("second_uuid", alliance.secondVillageId())
+						.set("created_at", alliance.createdAt()), "id");
 			}
-			for (VillageWar.Snapshot war : wars) {
+			for (VillageWar.WarSnapshot war : wars) {
 				session.upsert(WARS, DatabaseValues.create()
 						.set("id", war.getId())
 						.set("attacker_uuid", war.getAttackerVillageId())

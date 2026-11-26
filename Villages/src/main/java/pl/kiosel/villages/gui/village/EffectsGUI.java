@@ -6,7 +6,7 @@ import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.config.gui.GuiItemConfig;
 import pl.kiosel.villages.data.user.VillagePermission;
@@ -28,20 +28,20 @@ public final class EffectsGUI extends VillageMenu {
 		addEffect("regeneration", 19, 28, Material.FEATHER, village::isRegeneration,
 				village::isRegenerationActive,
 				() -> village.setRegenerationActive(!village.isRegenerationActive()),
-				() -> village.setRegeneration(true), Settings.EFFECTS_REGENERATION_COST.getDouble(),
-				Settings.EFFECTS_REGENERATION_AMPLIFIER.getInt(), "&cRegeneration", "effect-regeneration");
+				() -> village.setRegeneration(true), VillageSettings.EFFECTS_REGENERATION_COST.getDouble(),
+				VillageSettings.EFFECTS_REGENERATION_AMPLIFIER.getInt(), "&cRegeneration", "effect-regeneration");
 		addEffect("speed", 21, 30, Material.RABBIT_FOOT, village::isSpeed,
 				village::isSpeedActive, () -> village.setSpeedActive(!village.isSpeedActive()),
-				() -> village.setSpeed(true), Settings.EFFECTS_SPEED_COST.getDouble(),
-				Settings.EFFECTS_SPEED_AMPLIFIER.getInt(), "&bSpeed", "effect-speed");
+				() -> village.setSpeed(true), VillageSettings.EFFECTS_SPEED_COST.getDouble(),
+				VillageSettings.EFFECTS_SPEED_AMPLIFIER.getInt(), "&bSpeed", "effect-speed");
 		addEffect("jump", 23, 32, Material.SLIME_BALL, village::isJump,
 				village::isJumpActive, () -> village.setJumpActive(!village.isJumpActive()),
-				() -> village.setJump(true), Settings.EFFECTS_JUMP_BOOST_COST.getDouble(),
-				Settings.EFFECTS_JUMP_BOOST_AMPLIFIER.getInt(), "&aJump boost", "effect-jump");
+				() -> village.setJump(true), VillageSettings.EFFECTS_JUMP_BOOST_COST.getDouble(),
+				VillageSettings.EFFECTS_JUMP_BOOST_AMPLIFIER.getInt(), "&aJump boost", "effect-jump");
 		addEffect("haste", 25, 34, Material.GOLDEN_PICKAXE, village::isHaste,
 				village::isHasteActive, () -> village.setHasteActive(!village.isHasteActive()),
-				() -> village.setHaste(true), Settings.EFFECTS_HASTE_COST.getDouble(),
-				Settings.EFFECTS_HASTE_AMPLIFIER.getInt(), "&eHaste", "effect-haste");
+				() -> village.setHaste(true), VillageSettings.EFFECTS_HASTE_COST.getDouble(),
+				VillageSettings.EFFECTS_HASTE_AMPLIFIER.getInt(), "&eHaste", "effect-haste");
 	}
 
 	private void addEffect(String id, int toggleSlot, int purchaseSlot, Material material,

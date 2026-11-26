@@ -128,11 +128,6 @@ public final class VillageQuestManager {
 		if (player == null || amount <= 0 || !this.isEnabled()) {
 			return;
 		}
-		if (!Bukkit.isPrimaryThread()) {
-			Bukkit.getScheduler().runTask(this.plugin,
-					() -> this.record(player, type, target, amount));
-			return;
-		}
 		this.plugin.getUserManager().findByPlayer(player).ifPresent(user -> {
 			Village village = user.getPresentVillage();
 			if (village != null) {
@@ -144,11 +139,6 @@ public final class VillageQuestManager {
 	public void record(Village village, QuestType type, String target, int amount) {
 		QuestSettings currentSettings = this.settings;
 		if (village == null || type == null || amount <= 0 || !this.isEnabled()) {
-			return;
-		}
-		if (!Bukkit.isPrimaryThread()) {
-			Bukkit.getScheduler().runTask(this.plugin,
-					() -> this.record(village, type, target, amount));
 			return;
 		}
 
@@ -240,25 +230,25 @@ public final class VillageQuestManager {
 
 	private void grantReward(Village village, QuestDefinition definition) {
 		QuestReward reward = definition.getReward();
-		int bankReward = this.plugin.getDevelopmentManager().applyQuestBankReward(village, reward.getBank());
+		int bankReward = this.plugin.getDevelopmentManager().applyQuestBankReward(village, reward.bank());
 		if (bankReward > 0) {
 			long updatedBank = (long) village.getBank() + bankReward;
 			village.setBank((int) Math.min(Integer.MAX_VALUE, updatedBank));
 		}
 
 		for (User member : village.getMembers()) {
-			if (reward.getPoints() > 0) {
-				long updatedPoints = (long) member.getRank().getPoints() + reward.getPoints();
+			if (reward.points() > 0) {
+				long updatedPoints = (long) member.getRank().getPoints() + reward.points();
 				member.getRank().setPoints((int) Math.min(Integer.MAX_VALUE, updatedPoints));
 			}
 			Player player = Bukkit.getPlayer(member.getUUID());
 			if (player == null || !player.isOnline()) {
 				continue;
 			}
-			if (reward.getExperience() > 0) {
+			if (reward.experience() > 0) {
 				this.questExperienceRecipients.add(player.getUniqueId());
 				try {
-					player.giveExp(reward.getExperience());
+					player.giveExp(reward.experience());
 				} finally {
 					this.questExperienceRecipients.remove(player.getUniqueId());
 				}
@@ -268,8 +258,8 @@ public final class VillageQuestManager {
 					Lang.QUESTS_COMPLETED,
 					"quest", this.questName(definition),
 					"bank", bankReward,
-					"experience", reward.getExperience(),
-					"points", reward.getPoints()
+					"experience", reward.experience(),
+					"points", reward.points()
 			);
 			ZSound.ENTITY_PLAYER_LEVELUP.play(player, 0.5f, 1f);
 		}

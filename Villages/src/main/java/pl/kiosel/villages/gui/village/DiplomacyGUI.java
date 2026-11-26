@@ -59,8 +59,8 @@ public final class DiplomacyGUI extends VillageMenu {
 	private void addRequests(List<ItemStack> entries) {
 		Instant now = Instant.now();
 		for (AllianceRequest request : plugin.getDiplomacyManager().getRequests(village)) {
-			boolean incoming = request.getTargetVillageId().equals(village.getUUID());
-			UUID otherId = incoming ? request.getSenderVillageId() : request.getTargetVillageId();
+			boolean incoming = request.targetVillageId().equals(village.getUUID());
+			UUID otherId = incoming ? request.senderVillageId() : request.targetVillageId();
 			Village other = plugin.getVillageManager().findByUuid(otherId).orElse(null);
 			if (other == null) continue;
 			String id = incoming ? "request-incoming" : "request-outgoing";
@@ -69,7 +69,7 @@ public final class DiplomacyGUI extends VillageMenu {
 			GuiItemConfig item = configured(id, incoming ? Material.PAPER : Material.MAP,
 					name, List.of("&7Expires in: &f%time%"));
 			if (!item.isEnabled()) continue;
-			Duration remaining = Duration.between(now, request.getExpiresAt());
+			Duration remaining = Duration.between(now, request.expiresAt());
 			if (remaining.isNegative()) remaining = Duration.ZERO;
 			entries.add(item.createItem(
 					replace(replace(item.getName(), "village", other.getName()),
@@ -84,7 +84,7 @@ public final class DiplomacyGUI extends VillageMenu {
 		for (VillageWar war : plugin.getDiplomacyManager().getWars(village)) {
 			Village enemy = plugin.getDiplomacyManager().getOtherVillage(war, village);
 			if (enemy == null) continue;
-			VillageWar.Snapshot snapshot = war.snapshot();
+			VillageWar.WarSnapshot snapshot = war.snapshot();
 			WarState state = war.getState(now);
 			boolean attacker = snapshot.getAttackerVillageId().equals(village.getUUID());
 			Duration remaining = remaining(snapshot, state, now);
@@ -138,7 +138,7 @@ public final class DiplomacyGUI extends VillageMenu {
 				"diplomacy." + id, 13, material, name, lore);
 	}
 
-	private Duration remaining(VillageWar.Snapshot war, WarState state, Instant now) {
+	private Duration remaining(VillageWar.WarSnapshot war, WarState state, Instant now) {
 		Instant until = state == WarState.PREPARING ? war.getStartsAt()
 				: state == WarState.ACTIVE ? war.getScheduledEndsAt() : war.getCooldownUntil();
 		if (until == null) return Duration.ZERO;

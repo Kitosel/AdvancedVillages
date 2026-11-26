@@ -54,7 +54,7 @@ public final class MemberSettingsGUI extends VillageMenu {
 				"&7Left click: next role", "&7Right click: previous role", " ", "%permissions%"));
 		if (roleButton.isEnabled()) {
 			List<String> lore = renderRoleLore(roleButton.getLore(), role);
-			String name = roleButton.getName().replace("%role%", role.getName());
+			String name = roleButton.getName().replace("%role%", role.name());
 			setButton(roleButton.getSlot(), roleButton.createItem(name, lore, roleButton.isGlow()),
 					ClickType.LEFT, event -> changeRole(member, 1));
 			setButton(roleButton.getSlot(), roleButton.createItem(name, lore, roleButton.isGlow()),
@@ -87,7 +87,7 @@ public final class MemberSettingsGUI extends VillageMenu {
 
 		for (String line : template) {
 			if (!line.contains("%permissions%")) {
-				rendered.add(line.replace("%role%", role.getName()));
+				rendered.add(line.replace("%role%", role.name()));
 				continue;
 			}
 			if (permissions.isEmpty()) {
@@ -111,10 +111,10 @@ public final class MemberSettingsGUI extends VillageMenu {
 		if (!plugin.getRoleManager().changeRole(village, viewer, member, role)) return;
 		plugin.getLogManager().record(village, VillageLogType.MEMBER_ROLE, viewer,
 				"member", member.getName(),
-				"role", role.getId());
+				"role", role.id());
 		plugin.getVillageMessages().get(Lang.VILLAGE_ROLE_CHANGED)
 				.with("player", member.getName())
-				.with("role", role.getName())
+				.with("role", role.name())
 				.sendPrefixed(viewer);
 		playToggleSound();
 		plugin.getGuiManager().showGUI(viewer,

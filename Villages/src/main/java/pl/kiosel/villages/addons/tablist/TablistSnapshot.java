@@ -17,7 +17,7 @@ public final class TablistSnapshot {
 	@Getter private final int cellPing;
 	@Getter private final int updateInterval;
 	private final boolean relationshipColors;
-	private final Map<Integer, String> cells;
+	@Getter private final Map<Integer, String> cells;
 	@Getter private final List<TablistFrame> frames;
 	@Getter private final boolean animated;
 	private final TabListSkin[] textures;

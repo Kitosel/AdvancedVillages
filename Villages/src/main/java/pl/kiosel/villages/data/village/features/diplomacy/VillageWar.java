@@ -100,8 +100,8 @@ public final class VillageWar {
 		return this.endedAt != null && this.cooldownUntil != null && this.cooldownUntil.isAfter(now);
 	}
 
-	public synchronized Snapshot snapshot() {
-		return new Snapshot(this.id, this.attackerVillageId, this.defenderVillageId,
+	public synchronized WarSnapshot snapshot() {
+		return new WarSnapshot(this.id, this.attackerVillageId, this.defenderVillageId,
 				this.declaredAt, this.startsAt, this.scheduledEndsAt,
 				this.attackerScore, this.defenderScore, this.endedAt,
 				this.cooldownUntil, this.winnerVillageId, this.endReason);
@@ -112,7 +112,7 @@ public final class VillageWar {
 	}
 
 	@Getter
-	public static final class Snapshot {
+	public static final class WarSnapshot {
 		private final UUID id;
 		private final UUID attackerVillageId;
 		private final UUID defenderVillageId;
@@ -126,10 +126,10 @@ public final class VillageWar {
 		private final UUID winnerVillageId;
 		private final WarEndReason endReason;
 
-		private Snapshot(UUID id, UUID attackerVillageId, UUID defenderVillageId,
-		                 Instant declaredAt, Instant startsAt, Instant scheduledEndsAt,
-		                 int attackerScore, int defenderScore, Instant endedAt,
-		                 Instant cooldownUntil, UUID winnerVillageId, WarEndReason endReason) {
+		private WarSnapshot(UUID id, UUID attackerVillageId, UUID defenderVillageId,
+							Instant declaredAt, Instant startsAt, Instant scheduledEndsAt,
+							int attackerScore, int defenderScore, Instant endedAt,
+							Instant cooldownUntil, UUID winnerVillageId, WarEndReason endReason) {
 			this.id = id;
 			this.attackerVillageId = attackerVillageId;
 			this.defenderVillageId = defenderVillageId;

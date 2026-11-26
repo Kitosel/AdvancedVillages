@@ -15,6 +15,7 @@ import pl.kiosel.rosacore.dependencies.metrics.bukkit.Metrics;
 import pl.kiosel.rosacore.dependencies.metrics.charts.SingleLineChart;
 import pl.kiosel.rosacore.hook.economy.EconomyHook;
 import pl.kiosel.rosacore.hook.economy.EconomyManager;
+import pl.kiosel.rosacore.scoreboard.RosaScoreboardManager;
 import pl.kiosel.rosacore.utils.ReflectionUtils;
 import pl.kiosel.rosacore.version.MajorVersion;
 import pl.kiosel.villages.addons.antylogout.CombatConfig;
@@ -70,7 +71,7 @@ import pl.kiosel.villages.manager.*;
 import pl.kiosel.villages.manager.placeholder.PlaceholderManager;
 import pl.kiosel.villages.manager.teleport.TeleportManager;
 import pl.kiosel.villages.storage.DataHelper;
-import pl.kiosel.villages.storage.Dataloader;
+import pl.kiosel.villages.storage.DataLoader;
 import pl.kiosel.villages.storage.VillageDataManager;
 import pl.kiosel.villages.storage.VillageDatabaseSettings;
 import pl.kiosel.villages.storage.migrations.*;
@@ -91,13 +92,12 @@ public final class AdvancedVillages extends RosaPlugin {
 
 	@Getter private final RosaConfig coreConfig = this.configurationManager.get(VillageConfigFile.CONFIG);
 	@Getter private final RosaConfig databaseConfig = this.configurationManager.get(VillageConfigFile.DATABASE);
-	@Getter private final RosaConfig levelsFile = this.configurationManager.get(VillageConfigFile.LEVELS);
 	@Getter private final RosaConfig commandFile = this.configurationManager.get(VillageConfigFile.COMMANDS);
 
 	@Getter private final RosaConfig guiCommonConfig = this.configurationManager.get(VillageConfigFile.GUI_COMMON);
 	@Getter private final RosaConfig guiTutorialConfig = this.configurationManager.get(VillageConfigFile.GUI_SETTINGS);
 	@Getter private final RosaConfig guiVillageConfig = this.configurationManager.get(VillageConfigFile.GUI_VILLAGE);
-	//@Getter private final RosaConfig guiOutpostConfig = this.configurationManager.get(VillageConfigFile.GUI_OUTPOST);
+	@Getter private final RosaConfig guiOutpostConfig = this.configurationManager.get(VillageConfigFile.GUI_OUTPOST);
 
 	@Getter private final RosaConfig combatFile = this.configurationManager.get(VillageConfigFile.COMBAT);
 	@Getter private final RosaConfig buildEditorFile = this.configurationManager.get(VillageConfigFile.BUILD_EDITOR);
@@ -110,8 +110,11 @@ public final class AdvancedVillages extends RosaPlugin {
 	@Getter private final RosaConfig specializationFile = this.configurationManager.get(VillageConfigFile.SPECIALIZATION);
 	@Getter private final RosaConfig developmentFile = this.configurationManager.get(VillageConfigFile.DEVELOPMENT);
 	@Getter private final RosaConfig logFile = this.configurationManager.get(VillageConfigFile.LOGS);
+	@Getter private final RosaConfig rentFile = this.configurationManager.get(VillageConfigFile.RENT);
+	@Getter private final RosaConfig rankingFile = this.configurationManager.get(VillageConfigFile.RANKING);
+	@Getter private final RosaConfig diplomacyFile = this.configurationManager.get(VillageConfigFile.DIPLOMACY);
 	@Getter private final RosaConfig questFile = this.configurationManager.get(VillageConfigFile.QUESTS);
-	@Getter private RosaConfig outpostFile;
+	@Getter private final RosaConfig outpostFile = this.configurationManager.get(VillageConfigFile.OUTPOSTS);
 
 	@Getter	private EconomyHook economy;
 
@@ -124,6 +127,7 @@ public final class AdvancedVillages extends RosaPlugin {
     @Getter private UpgradeManager upgradeManager;
 	@Getter private TeleportManager teleportManager;
 	@Getter private ScoreboardManager scoreboardManager;
+	@Getter private RosaScoreboardManager rosaScoreboardManager;
 	@Getter private DataHelper dataHelper;
 	@Getter private LevelManager levelManager;
 	@Getter private OutpostLevelManager outpostLevelManager;
@@ -154,7 +158,7 @@ public final class AdvancedVillages extends RosaPlugin {
 	@Getter private VillageManager villageManager;
 	@Getter private VillageRankManager villageRankManager;
 
-	@Getter private Dataloader dataloader;
+	@Getter private DataLoader dataloader;
 	@Getter private VillageDataManager dataManager;
 	private VillageDataTaskHandler villageDataTaskHandler;
 	private WorldEditTurretListener worldEditTurretListener;
@@ -177,6 +181,8 @@ public final class AdvancedVillages extends RosaPlugin {
 
 	private Metrics metrics;
 	private RosaSettings settings;
+	private RosaSettings villageSettings;
+	@Getter private FirstTimeLaunch firstTimeLaunch;
 
 	@Override
 	public void onPluginLoad() {
@@ -192,6 +198,7 @@ public final class AdvancedVillages extends RosaPlugin {
 			return;
 		}
 		instance = this;
+		this.firstTimeLaunch = new FirstTimeLaunch(this);
 
 		this.getPluginSettings()
 				.setDev(true)
@@ -199,12 +206,7 @@ public final class AdvancedVillages extends RosaPlugin {
 				.usingNms()
 				.useNBT()
 				.useGui();
-		setDev(true);
 
-		if (isDev()) {
-			this.configurationManager.registerDeveloperConfigurations();
-			this.outpostFile = this.configurationManager.get(VillageConfigFile.OUTPOSTS);
-		}
 		setAsciColor(ZColor.GOLD);
 	}
 
@@ -212,6 +214,7 @@ public final class AdvancedVillages extends RosaPlugin {
 	public void onPluginEnable() {
 		getDebug().debug("Setup main config");
 		this.settings = loadSettings(coreConfig, Settings.SCHEMA);
+		this.villageSettings = loadSettings(villageFile, VillageSettings.SCHEMA);
 		this.saveLang();
 
 		if (!this.configurationManager.loadAll())
@@ -227,13 +230,11 @@ public final class AdvancedVillages extends RosaPlugin {
 			emergencyStop();
 			return;
 		}
-		if (isDev()) {
-			this.outpostLevelManager = new OutpostLevelManager(this);
-			if (!this.outpostLevelManager.loadLevels()) {
-				getRosaLogger().severe("No valid outpost level configuration is available. Disabling the plugin.");
-				emergencyStop();
-				return;
-			}
+		this.outpostLevelManager = new OutpostLevelManager(this);
+		if (!this.outpostLevelManager.loadLevels()) {
+			getRosaLogger().severe("No valid outpost level configuration is available. Disabling the plugin.");
+			emergencyStop();
+			return;
 		}
 
 		if (Settings.UPDATE_CHECKER.getBoolean()) {
@@ -258,19 +259,18 @@ public final class AdvancedVillages extends RosaPlugin {
 		if (!this.databaseConfig.load().isSuccess())
 			throw new IllegalStateException("Could not load database.yml");
 
-		DatabaseMigration[] migrations = isDev()
-				? new DatabaseMigration[]{new _1_InitialMigration(), new _2_FeaturesMigration(),
-						new _3_QuestLogsMigration(), new _4_DiplomacyMigration(), new _5_OutpostsMigration()}
-				: new DatabaseMigration[]{new _1_InitialMigration(), new _2_FeaturesMigration(),
-						new _3_QuestLogsMigration()};
+		DatabaseMigration[] migrations = new DatabaseMigration[] {
+				new _1_InitialMigration(), new _2_FeaturesMigration(),
+				new _3_QuestLogsMigration(), new _4_DiplomacyMigration(),
+				new _5_OutpostsMigration()
+		};
 		DatabaseManager database = createDatabase(
 						VillageDatabaseSettings.read(this, this.databaseConfig),
 						getName().toLowerCase() + '_',
 						migrations);
 
 		this.dataManager = new VillageDataManager(database);
-		if (isDev())
-			this.outpostManager = new OutpostManager(this);
+		this.outpostManager = new OutpostManager(this);
 
 		QuestConfiguration questConfig = new QuestConfiguration(this);
 		RankingConfiguration rankingConfig = new RankingConfiguration(this);
@@ -306,6 +306,7 @@ public final class AdvancedVillages extends RosaPlugin {
 		this.roleManager = new RoleManager(this);
 		this.villageGui = new VillageGUIManager(this);
 
+		this.rosaScoreboardManager = new RosaScoreboardManager(this);
 		this.scoreboardManager = new ScoreboardManager(this);
 		this.scoreboardManager.reload();
 
@@ -313,7 +314,7 @@ public final class AdvancedVillages extends RosaPlugin {
 		this.registerPlaceholders();
 
 		this.integrationManager = new IntegrationManager(this);
-		this.integrationManager.enable();
+		this.integrationManager.register();
 
 		this.tablistManager = new TablistManager(
 				this,
@@ -340,6 +341,8 @@ public final class AdvancedVillages extends RosaPlugin {
 	public void onPluginDisable() {
 		if (metrics !=null)
 			metrics.shutdown();
+
+		firstTimeLaunch.saveIfNotified();
 
 		runShutdownStep("canceling pending teleports", () -> {
 			if (this.teleportManager != null)
@@ -370,6 +373,7 @@ public final class AdvancedVillages extends RosaPlugin {
 			if (this.villageDataTaskHandler != null)
 				this.villageDataTaskHandler.shutdown();
 
+			getRosaScheduler().cancelAll();
 			getServer().getScheduler().cancelTasks(this);
 		});
 		runShutdownStep("clearing runtime views", () -> {
@@ -382,7 +386,7 @@ public final class AdvancedVillages extends RosaPlugin {
 		});
 		runShutdownStep("saving data", () -> {
 			if (this.dataReady && this.dataloader != null)
-				this.dataloader.save(false);
+				this.dataloader.save(true);
 		});
 		runShutdownStep("clearing villages", () -> {
 			if (this.outpostManager != null)
@@ -394,9 +398,10 @@ public final class AdvancedVillages extends RosaPlugin {
 			if (isPlaceholder())
 				this.placeholder.unregister();
 		});
-		runShutdownStep("unregistering integrations", () ->
-				this.integrationManager.disable()
-		);
+		runShutdownStep("unregistering integrations", () -> {
+			if (this.integrationManager != null)
+				this.integrationManager.disable();
+		});
 		runShutdownStep("unregistering WorldEdit protection", () -> {
 			if (this.worldEditTurretListener != null)
 				this.worldEditTurretListener.unregister();
@@ -416,7 +421,7 @@ public final class AdvancedVillages extends RosaPlugin {
 	@Override
 	public synchronized void onDataLoad() {
 		if (!Bukkit.isPrimaryThread()) {
-			getServer().getScheduler().runTask(this, this::onDataLoad);
+			getRosaScheduler().runGlobal(this::onDataLoad);
 			return;
 		}
 		if (this.dataReady) {
@@ -431,11 +436,12 @@ public final class AdvancedVillages extends RosaPlugin {
 
 			this.dataHelper = new DataHelper(this);
 
-			this.dataloader = new Dataloader(this);
+			this.dataloader = new DataLoader(this);
 			this.dataloader.load();
 			this.dataReady = true;
 
 			this.registerRuntimeHandlers();
+			this.integrationManager.handleDataReady();
 			this.villageDataTaskHandler = new VillageDataTaskHandler(this);
 			this.villageDataTaskHandler.startHandler();
 			this.villageAnimationManager.start();
@@ -474,6 +480,8 @@ public final class AdvancedVillages extends RosaPlugin {
 
 		this.scoreboardManager.reload();
 		this.tablistConfig.reload();
+		if (this.integrationManager != null)
+			this.integrationManager.handleConfigReload();
 		this.teleportManager.reload();
 
 		this.levelManager.loadLevels();
@@ -481,8 +489,7 @@ public final class AdvancedVillages extends RosaPlugin {
 			this.outpostLevelManager.loadLevels();
 
 		this.updateWorldEditState();
-		if (this.upgradeManager != null)
-			this.upgradeManager.refreshWorldEditIntegration();
+		this.upgradeManager.refreshWorldEditIntegration();
 
 		if (this.worldedit)
 			this.saveSchematics();
@@ -501,6 +508,7 @@ public final class AdvancedVillages extends RosaPlugin {
 		this.lastConfigReloadSuccessful = false;
 		if (this.configurationManager.reloadMainConfig()) {
 			this.settings.reload();
+			this.villageSettings.reload();
 			this.onConfigReload();
 		}
 	}
@@ -560,16 +568,14 @@ public final class AdvancedVillages extends RosaPlugin {
 				new QuestListener(this),
 				new SpecializationListener(this),
 				new DiplomacyListener(this),
+				//outpost
+				this.outpostManager == null ? null : new PlaceOutpostListener(this),
+				this.outpostManager == null ? null : new OutpostProtectionListener(this),
 				//utils
 				new CombatListener(this),
 				this.villageBuildEditorManager == null ? null : new BuildEditorListener(this),
 				getHookManager().getWorldEdit().isEnabled() ? new CombatRegionListener(this) : null
 		);
-		if (isDev())
-			registerListeners(
-					this.outpostManager == null ? null : new PlaceOutpostListener(this),
-					this.outpostManager == null ? null : new OutpostProtectionListener(this)
-			);
 		this.runtimeHandlersRegistered = true;
 	}
 
@@ -668,8 +674,9 @@ public final class AdvancedVillages extends RosaPlugin {
 		getDebug().debug("Scoreboard: " + Settings.ADDONS_SCOREBOARD_ENABLE.getBoolean());
 		getDebug().debug("Tablist: " + Settings.ADDONS_TABLIST_ENABLE.getBoolean());
 		getDebug().debug("Spawn: " + Settings.ADDONS_SPAWN_ENABLE.getBoolean());
+		getDebug().debug("Village features: ");
 		getDebug().debug("Quests: " + this.questFile.getBoolean("enabled"));
-		getDebug().debug("Diplomacy: " + this.diplomacyConfig.snapshot().isEnabled());
+		getDebug().debug("Diplomacy: " + this.diplomacyConfig.snapshot().enabled());
 		getDebug().debug("Development: " + this.developmentFile.getBoolean("enabled"));
 		getDebug().debug("Upkeep: " + this.upkeepManager.isEnabled());
 		getDebug().debug("Village-animations: " + this.animationFile.getBoolean("enabled"));
@@ -707,8 +714,7 @@ public final class AdvancedVillages extends RosaPlugin {
 					Files.copy(in, outFile.toPath());
 					getDebug().debug("Saved schematic: " + fileName);
 				} catch (IOException e) {
-					getDebug().debug("Fail while saving schematic: " + fileName);
-					getDebug().debug(e);
+					getDebug().debug("Fail while saving schematic: " + fileName, e);
 				}
 			}
 		}

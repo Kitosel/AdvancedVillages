@@ -82,7 +82,7 @@ public class RoleManager {
 
 		if (loaded.isEmpty()) {
 			VillageRole member = fallbackMember();
-			loaded.put(member.getId(), member);
+			loaded.put(member.id(), member);
 			this.plugin.getRosaLogger().warning("No valid roles in village.yml; using the built-in member role");
 		}
 
@@ -93,8 +93,8 @@ public class RoleManager {
 		}
 
 		List<VillageRole> ordered = new ArrayList<>(loaded.values());
-		ordered.sort(Comparator.comparingInt(VillageRole::getPriority)
-				.thenComparing(VillageRole::getId));
+		ordered.sort(Comparator.comparingInt(VillageRole::priority)
+				.thenComparing(VillageRole::id));
 		this.roles = Collections.unmodifiableMap(loaded);
 		this.orderedRoles = Collections.unmodifiableList(ordered);
 		this.defaultRoleId = configuredDefault;
@@ -102,7 +102,7 @@ public class RoleManager {
 		if (this.plugin.getUserManager() != null) {
 			for (User user : this.plugin.getUserManager().getUsers()) {
 				user.getRoleId().flatMap(this::getRole)
-						.ifPresent(role -> user.assignRole(role.getId(), role.getPermissions()));
+						.ifPresent(role -> user.assignRole(role.id(), role.permissions()));
 			}
 		}
 	}
@@ -141,10 +141,10 @@ public class RoleManager {
 
 	public Set<VillagePermission> getPermissions(Village village, VillageRole role) {
 		if (role == null) return Collections.emptySet();
-		if (village == null || role == OWNER_ROLE) return role.getPermissions();
+		if (village == null || role == OWNER_ROLE) return role.permissions();
 		Map<String, Set<VillagePermission>> villagePermissions = this.permissionOverrides.get(village.getUUID());
-		if (villagePermissions == null) return role.getPermissions();
-		return villagePermissions.getOrDefault(role.getId(), role.getPermissions());
+		if (villagePermissions == null) return role.permissions();
+		return villagePermissions.getOrDefault(role.id(), role.permissions());
 	}
 
 	public Set<VillagePermission> getPermissions(Village village, User user) {
@@ -157,7 +157,7 @@ public class RoleManager {
 			return Optional.empty();
 		}
 
-		VillageRole configured = this.roles.get(role.getId());
+		VillageRole configured = this.roles.get(role.id());
 		if (configured == null) return Optional.empty();
 
 		Set<VillagePermission> updated = EnumSet.noneOf(VillagePermission.class);
@@ -172,13 +172,13 @@ public class RoleManager {
 		}
 
 		try {
-			this.storage.save(village.getUUID(), configured.getId(), this.toString(updated));
+			this.storage.save(village.getUUID(), configured.id(), this.toString(updated));
 			this.permissionOverrides.computeIfAbsent(village.getUUID(), ignored -> new ConcurrentHashMap<>())
-					.put(configured.getId(), immutablePermissions(updated));
+					.put(configured.id(), immutablePermissions(updated));
 			return Optional.of(enabled);
 		} catch (RuntimeException exception) {
 			this.plugin.getRosaLogger().log(Level.SEVERE,
-					"Could not save permissions for role " + configured.getId()
+					"Could not save permissions for role " + configured.id()
 							+ " in village " + village.getUUID(), exception);
 			return Optional.empty();
 		}
@@ -189,15 +189,15 @@ public class RoleManager {
 			return false;
 		}
 
-		VillageRole configured = this.roles.get(role.getId());
+		VillageRole configured = this.roles.get(role.id());
 		if (configured == null) return false;
 
 		try {
 			UUID villageId = village.getUUID();
-			this.storage.delete(villageId, configured.getId());
+			this.storage.delete(villageId, configured.id());
 			Map<String, Set<VillagePermission>> overrides = this.permissionOverrides.get(villageId);
 			if (overrides != null) {
-				overrides.remove(configured.getId());
+				overrides.remove(configured.id());
 				if (overrides.isEmpty()) {
 					this.permissionOverrides.remove(villageId, overrides);
 				}
@@ -205,7 +205,7 @@ public class RoleManager {
 			return true;
 		} catch (RuntimeException exception) {
 			this.plugin.getRosaLogger().log(Level.SEVERE,
-					"Could not reset permissions for role " + configured.getId()
+					"Could not reset permissions for role " + configured.id()
 							+ " in village " + village.getUUID(), exception);
 			return false;
 		}
@@ -242,16 +242,16 @@ public class RoleManager {
 
 	public void assignRole(User user, VillageRole role) {
 		if (user == null || role == null || role == OWNER_ROLE || user.isOwner()) return;
-		VillageRole configured = this.roles.get(role.getId());
-		if (configured == null) throw new IllegalArgumentException("Unknown village role: " + role.getId());
-		user.assignRole(configured.getId(), configured.getPermissions());
+		VillageRole configured = this.roles.get(role.id());
+		if (configured == null) throw new IllegalArgumentException("Unknown village role: " + role.id());
+		user.assignRole(configured.id(), configured.permissions());
 	}
 
 	public boolean changeRole(Village village, Player actor, User member, VillageRole role) {
 		if (village == null || actor == null || member == null || role == null
 				|| !village.isMember(member) || village.isOwner(member)) return false;
 		VillageRole previous = this.getRole(member);
-		if (previous.getId().equals(role.getId())) return false;
+		if (previous.id().equals(role.id())) return false;
 		VillageMemberRoleChangeEvent event = new VillageMemberRoleChangeEvent(
 				village, actor, member, previous, role);
 		this.plugin.getServer().getPluginManager().callEvent(event);
@@ -266,7 +266,7 @@ public class RoleManager {
 		String currentId = user == null ? null : user.getRoleId().orElse(null);
 		int current = -1;
 		for (int index = 0; index < available.size(); index++) {
-			if (available.get(index).getId().equals(currentId)) {
+			if (available.get(index).id().equals(currentId)) {
 				current = index;
 				break;
 			}
@@ -305,7 +305,7 @@ public class RoleManager {
 	public void addPermission(User user, VillagePermission permission) {
 		if (user == null || permission == null) return;
 		Set<VillagePermission> permissions = EnumSet.noneOf(VillagePermission.class);
-		permissions.addAll(this.getRole(user).getPermissions());
+		permissions.addAll(this.getRole(user).permissions());
 		permissions.add(permission);
 		user.setPermissions(permissions);
 	}
@@ -313,7 +313,7 @@ public class RoleManager {
 	public void removePermission(User user, VillagePermission permission) {
 		if (user == null || permission == null) return;
 		Set<VillagePermission> permissions = EnumSet.noneOf(VillagePermission.class);
-		permissions.addAll(this.getRole(user).getPermissions());
+		permissions.addAll(this.getRole(user).permissions());
 		permissions.remove(permission);
 		user.setPermissions(permissions);
 	}
@@ -331,7 +331,7 @@ public class RoleManager {
 			String id = normalize(raw.substring(ROLE_PREFIX.length()), false);
 			VillageRole role = this.roles.get(id);
 			if (role != null) {
-				user.assignRole(role.getId(), role.getPermissions());
+				user.assignRole(role.id(), role.permissions());
 				return;
 			}
 			this.plugin.getRosaLogger().warning("Unknown saved village role '" + id + "' for " + user.getName());
@@ -341,8 +341,8 @@ public class RoleManager {
 
 		Set<VillagePermission> legacy = this.fromString(raw);
 		for (VillageRole role : this.orderedRoles) {
-			if (role.getPermissions().equals(legacy)) {
-				user.assignRole(role.getId(), role.getPermissions());
+			if (role.permissions().equals(legacy)) {
+				user.assignRole(role.id(), role.permissions());
 				return;
 			}
 		}

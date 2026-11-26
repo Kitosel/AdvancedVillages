@@ -7,8 +7,11 @@ import pl.kiosel.rosacore.compatibility.ZMaterial;
 import pl.kiosel.rosacore.utils.PlayerUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
 import pl.kiosel.villages.config.VillageMessages;
+import pl.kiosel.villages.config.VillageSettings;
+import pl.kiosel.villages.data.outpost.Outpost;
+import pl.kiosel.villages.data.outpost.OutpostUpgrade;
+import pl.kiosel.villages.data.outpost.turets.*;
 import pl.kiosel.villages.data.village.Upgrade;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.level.Level;
@@ -25,12 +28,13 @@ import java.util.Map;
 public class UpgradeManager {
 
     private final AdvancedVillages plugin;
-    private final Map<Upgrade, Turret> turretMap = new HashMap<>();
+	private final Map<Upgrade, Turret> villageTurrets = new HashMap<>();
+	private final Map<OutpostUpgrade, Turret> outpostTurrets = new HashMap<>();
 	private WorldEditTurret worldEditTurret;
 
     public UpgradeManager(AdvancedVillages plugin) {
         this.plugin = plugin;
-        setTurret();
+		this.setTurret();
 		this.refreshWorldEditIntegration();
     }
 
@@ -41,13 +45,19 @@ public class UpgradeManager {
 	}
 
     private void setTurret() {
-        turretMap.put(Upgrade.IRON, new TurretSetOak());
-        turretMap.put(Upgrade.GOLD, new TurretSetBrick());
-        turretMap.put(Upgrade.EMERALD, new TurretSetNether());
-        turretMap.put(Upgrade.DIAMOND, new TurretSetPrismarine());
-        turretMap.put(Upgrade.NETHERITE, new TurretSetEnd());
-		turretMap.put(Upgrade.RESET, new TurretReset());
-		turretMap.put(Upgrade.WORLDEDIT, new TurretSetWE());
+        villageTurrets.put(Upgrade.IRON, new TurretSetOak());
+        villageTurrets.put(Upgrade.GOLD, new TurretSetBrick());
+        villageTurrets.put(Upgrade.EMERALD, new TurretSetNether());
+        villageTurrets.put(Upgrade.DIAMOND, new TurretSetPrismarine());
+        villageTurrets.put(Upgrade.NETHERITE, new TurretSetEnd());
+		villageTurrets.put(Upgrade.RESET, new TurretReset());
+		villageTurrets.put(Upgrade.WORLDEDIT, new TurretSetWE());
+
+		outpostTurrets.put(OutpostUpgrade.IRON, new TurretSetWhite());
+		outpostTurrets.put(OutpostUpgrade.GOLD, new TurretSetRed());
+		outpostTurrets.put(OutpostUpgrade.EMERALD, new TurretSetGreen());
+		outpostTurrets.put(OutpostUpgrade.RESET, new TurretResetOutpost());
+		outpostTurrets.put(OutpostUpgrade.WORLDEDIT, new TurretSetWEOutpost());
     }
 
 	public boolean canUpgrade(Player player, Level level) {
@@ -56,9 +66,9 @@ public class UpgradeManager {
 		List<ItemStack> costMaterial = level.getItemMaterials();
 		VillageMessages messages = plugin.getVillageMessages();
 
-		boolean ecoEnabled = Settings.VILLAGE_UPGRADE_ECO.getBoolean();
-		boolean xpEnabled = Settings.VILLAGE_UPGRADE_XP.getBoolean();
-		boolean itemsEnabled = Settings.VILLAGE_UPGRADE_ITEMS.getBoolean();
+		boolean ecoEnabled = VillageSettings.VILLAGE_UPGRADE_ECO.getBoolean();
+		boolean xpEnabled = VillageSettings.VILLAGE_UPGRADE_XP.getBoolean();
+		boolean itemsEnabled = VillageSettings.VILLAGE_UPGRADE_ITEMS.getBoolean();
 
 		boolean hasMoney = !ecoEnabled || plugin.getEconomy().hasBalance(player, costEco);
 		boolean hasXp = !xpEnabled || PlayerUtils.getTotalExperience(player) >= costXp;
@@ -113,36 +123,65 @@ public class UpgradeManager {
 		return true;
 	}
 
-    public void upgrade(Village village) {
-        upgrade(village, Upgrade.getByLevel(1));
-    }
+	public void createTurret(Village village) {
+		upgrade(village, Upgrade.getByLevel(1));
+	}
 
-    public void upgrade(Village village, Upgrade upgrade) {
-        Location location = village.getLocation().orElseThrow();
+	public void createOutpost(Outpost outpost) {
+		//upgrade(village, Upgrade.getByLevel(1));
+	}
+
+	public void upgrade(Village village, Upgrade upgrade) {
+		Location location = village.getLocation().orElseThrow();
 		if (!canPasteLevel(upgrade.getLevel())) {
 			plugin.getRosaLogger().warning("Cannot paste village level " + upgrade.getLevel() + ": compatible turret build is missing.");
 			return;
 		}
-        reset(village);
+		reset(village);
 
 		if (this.canUseWorldEdit()) {
 			worldEditTurret.pasteVillage(location, upgrade.getLevel());
-			plugin.getServer().getScheduler().runTaskLater(plugin, () ->
-					turretMap.get(Upgrade.WORLDEDIT).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ()),
-			1);
+			plugin.getRosaScheduler().runGlobalLater(() ->
+							villageTurrets.get(Upgrade.WORLDEDIT).setTurret(location.getWorld(),
+									location.getBlockX(), location.getBlockY(), location.getBlockZ()),
+					1);
 		} else {
-			turretMap.get(Upgrade.WORLDEDIT).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
-			turretMap.get(upgrade).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+			villageTurrets.get(Upgrade.WORLDEDIT).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+			villageTurrets.get(upgrade).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
 		}
-    }
+	}
 
-    public void reset(Village village) {
-        ((TurretReset) turretMap.get(Upgrade.RESET)).setAir(village.getLocation().orElseThrow());
-    }
+	public void upgrade(Outpost outpost, OutpostUpgrade upgrade) {
+		Location location = outpost.getLocation().orElseThrow();
+		if (!canPasteLevel(upgrade.getLevel())) {
+			plugin.getRosaLogger().warning("Cannot paste outpost level " + upgrade.getLevel() + ": compatible turret build is missing.");
+			return;
+		}
+		reset(outpost);
 
-    public void remove(Village village) {
-        ((TurretReset) turretMap.get(Upgrade.RESET)).removeVillage(village.getLocation().orElseThrow());
-    }
+		if (this.canUseWorldEdit()) {
+			worldEditTurret.pasteVillage(location, upgrade.getLevel());
+			plugin.getRosaScheduler().runGlobalLater(() ->
+							outpostTurrets.get(OutpostUpgrade.WORLDEDIT).setTurret(location.getWorld(),
+									location.getBlockX(), location.getBlockY(), location.getBlockZ()),
+					1);
+		} else {
+			outpostTurrets.get(OutpostUpgrade.WORLDEDIT).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+			outpostTurrets.get(upgrade).setTurret(location.getWorld(), location.getBlockX(), location.getBlockY(), location.getBlockZ());
+		}
+	}
+
+	public void reset(Outpost outpost) {
+		((TurretResetOutpost) outpostTurrets.get(OutpostUpgrade.RESET)).setAir(outpost.getLocation().orElseThrow());
+	}
+
+	public void reset(Village village) {
+		((TurretReset) villageTurrets.get(Upgrade.RESET)).setAir(village.getLocation().orElseThrow());
+	}
+
+	public void remove(Village village) {
+		((TurretReset) villageTurrets.get(Upgrade.RESET)).removeVillage(village.getLocation().orElseThrow());
+	}
 
 	public boolean upgradeVillage(Village village) {
 		Level nextLevel = plugin.getLevelManager().getLevel(village.getLevel().getLevel() + 1);
@@ -151,8 +190,9 @@ public class UpgradeManager {
 		}
 		village.setLevel(nextLevel);
 		village.getRegion().orElseThrow().setSize(nextLevel.getSize());
+
 		plugin.getVillageAnimationManager().playLevelUpgrade(village);
-		plugin.getServer().getScheduler().runTaskLater(plugin, () -> upgrade(village, village.getLevel().getLevel()), 4L);
+		plugin.getRosaScheduler().runAtLater(village.getLocation().orElseThrow(), () -> upgrade(village, village.getLevel().getLevel()), 4L);
 		return true;
 	}
 
@@ -161,7 +201,7 @@ public class UpgradeManager {
 			return new File(plugin.getDataFolder(), "schematics/Turret" + level + ".schem").isFile();
 		}
 		Upgrade upgrade = Upgrade.getByLevel(level);
-		return upgrade.getLevel() == level && turretMap.containsKey(upgrade);
+		return upgrade.getLevel() == level && villageTurrets.containsKey(upgrade);
 	}
 
 	public void upgrade(Village village, int level) {

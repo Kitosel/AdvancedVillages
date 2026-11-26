@@ -13,30 +13,33 @@ public final class RentConfiguration {
 	private volatile RentSettings settings;
 
 	public RentConfiguration(AdvancedVillages plugin) {
-		this.file = plugin.getVillageFile();
+		this.file = plugin.getRentFile();
 		this.reload();
 	}
 
 	public synchronized void reload() {
 		Duration interval = TimeUtils.duration(
-				this.file.getString("rent.payment-interval", "24h"), Duration.ofHours(24), false);
+				this.file.getString("payment-interval", "24h"), Duration.ofHours(24), false);
+
 		Duration paymentWindow = TimeUtils.duration(
-				this.file.getString("rent.manual-payment-window", "1h"), Duration.ofHours(1), false);
+				this.file.getString("manual-payment-window", "1h"), Duration.ofHours(1), false);
+
 		Duration maximumWindow = interval.minusMillis(1L);
 		if (maximumWindow.isNegative()) maximumWindow = Duration.ZERO;
 		if (paymentWindow.compareTo(maximumWindow) > 0) paymentWindow = maximumWindow;
+
 		this.settings = new RentSettings(
-				this.file.getBoolean("rent.enabled", true),
+				this.file.getBoolean("enabled", true),
 				interval,
 				paymentWindow,
-				this.file.getBoolean("rent.notify-of-payment", true),
-				positive("rent.cost.base", 100),
-				positive("rent.cost.per-level", 50),
-				positive("rent.cost.per-member", 25),
-				NumberUtils.clamp(this.file.getInt("rent.cost.region-block-unit", 100), 1, 1_000_000),
-				positive("rent.cost.per-region-unit", 2),
-				NumberUtils.clamp(this.file.getInt("rent.penalty.missed-payments", 3), 1, 100),
-				NumberUtils.clamp(this.file.getInt("rent.penalty.lives", 1), 0, 100)
+				this.file.getBoolean("notify-of-payment", true),
+				positive("cost.base", 100),
+				positive("cost.per-level", 50),
+				positive("cost.per-member", 25),
+				NumberUtils.clamp(this.file.getInt("cost.region-block-unit", 100), 1, 1_000_000),
+				positive("cost.per-region-unit", 2),
+				NumberUtils.clamp(this.file.getInt("penalty.missed-payments", 3), 1, 100),
+				NumberUtils.clamp(this.file.getInt("penalty.lives", 1), 0, 100)
 		);
 	}
 

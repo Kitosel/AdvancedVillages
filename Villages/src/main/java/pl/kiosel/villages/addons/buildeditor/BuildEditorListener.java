@@ -9,6 +9,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.player.*;
 import pl.kiosel.rosacore.listener.RosaListener;
+import pl.kiosel.rosacore.location.LocationUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
 
@@ -29,7 +30,7 @@ public final class BuildEditorListener extends RosaListener {
         BuildEditorSession ownSession = manager.getSession(player.getUniqueId());
 
         if (ownSession != null) {
-            Location origin = ownSession.getOrigin();
+            Location origin = ownSession.origin();
             Location to = event.getTo();
 
             if (to == null || !Objects.equals(to.getWorld(), origin.getWorld())) {
@@ -58,7 +59,9 @@ public final class BuildEditorListener extends RosaListener {
         Player player = event.getPlayer();
         Location location = event.getBlock().getLocation();
         BuildEditorSession ownSession = manager.getSession(player.getUniqueId());
-        if (ownSession != null && isSameBlock(ownSession.getOrigin(), location)) {
+
+        if (ownSession != null &&
+                LocationUtils.isLocationMatching(ownSession.origin(), location)) {
             event.setCancelled(true);
             manager.sendLocalized(player, Lang.BUILD_EDITOR_CORE_PROTECTED);
             return;
@@ -112,7 +115,7 @@ public final class BuildEditorListener extends RosaListener {
     private boolean canModify(Player player, Location location) {
         BuildEditorSession ownSession = manager.getSession(player.getUniqueId());
         if (ownSession != null) {
-            if (!ownSession.getBounds().contains(location)) {
+            if (!ownSession.bounds().contains(location)) {
                 manager.sendLocalized(player, Lang.BUILD_EDITOR_OUTSIDE_BOUNDS);
                 return true;
             }
@@ -125,12 +128,5 @@ public final class BuildEditorListener extends RosaListener {
             return true;
         }
         return false;
-    }
-
-    private boolean isSameBlock(Location first, Location second) {
-        return first.getWorld() != null && first.getWorld().equals(second.getWorld())
-                && first.getBlockX() == second.getBlockX()
-                && first.getBlockY() == second.getBlockY()
-                && first.getBlockZ() == second.getBlockZ();
     }
 }

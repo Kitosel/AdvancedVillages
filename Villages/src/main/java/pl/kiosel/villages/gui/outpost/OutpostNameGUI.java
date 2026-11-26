@@ -6,13 +6,15 @@ import pl.kiosel.rosacore.gui.AnvilGui;
 import pl.kiosel.rosacore.gui.GuiManager;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.data.outpost.Outpost;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.gui.Item;
-import pl.kiosel.villages.manager.VillageUtils;
+import pl.kiosel.villages.manager.ValidateManager;
+
+import java.util.logging.Level;
 
 public class OutpostNameGUI extends AnvilGui {
 
@@ -28,24 +30,29 @@ public class OutpostNameGUI extends AnvilGui {
 		this.outpost = outpost;
 		this.viewer = player;
 
-		setTitle(plugin.getGuiSettings().text(GUIS.OUTPOST, "outpost.title", "Name a outpost"));
-		setInput(Item.create(Material.NAME_TAG, plugin.getGuiSettings().text(GUIS.OUTPOST, "outpost.input-name", "*NAME*")));
-		setOutputPrompt(plugin.getGuiSettings().text(GUIS.OUTPOST, "outpost.output-prompt", "Name your outpost"));
-		setAction(event -> submit());
+		setTitle(plugin.getGuiSettings().title("gui-outpost-name", "Name a outpost"));
+		setInput(Item.create(Material.NAME_TAG, plugin.getGuiSettings().text(GUIS.OUTPOST, "new-outpost.input-name", "*NAME*")));
+		setOutputPrompt(plugin.getGuiSettings().text(GUIS.OUTPOST, "new-outpost.output-prompt", "Name your outpost"));
+
+		setAction(event -> {
+			if (submit())
+				event.getGui().close();
+		});
 		playSoundOnClick(true);
 	}
 
 	@Override
 	protected void onClose(GuiManager manager, Player player) {
-		this.plugin.getVillageMessages().get(Lang.TAG_NO_SET_VILLAGE).sendPrefixed(player);
+		if (outpost.getName().contains("OutpostTempName"))
+			this.plugin.getVillageMessages().get(Lang.TAG_NO_SET_VILLAGE).sendPrefixed(player);
 	}
 
-	private void submit() {
+	private boolean submit() {
 		String input = getInputText();
 		String tag = input == null ? "" : input.trim();
-		int maxLength = Settings.VILLAGE_MAX_TAG_LENGTH.getInt();
+		int maxLength = VillageSettings.VILLAGE_MAX_TAG_LENGTH.getInt();
 
-		VillageUtils.ValidTag valid = VillageUtils.validate(tag, maxLength);
+		ValidateManager.ValidTag valid = ValidateManager.validateVillageTag(tag, maxLength);
 		switch (valid) {
 			case OCCUPIED:
 				setInputText(message(Lang.TAG_TRY_AGAIN));
@@ -64,12 +71,35 @@ public class OutpostNameGUI extends AnvilGui {
 				break;
 			case VALID:
 				outpost.setName(tag);
-				plugin.getLogManager().record(village, VillageLogType.OUTPOST_CREATED, viewer,
-						"setting", "name", "value", tag);
-				plugin.getVillageMessages().get(Lang.TAG_NEW_VILLAGE)
-						.with("tag", tag).sendPrefixed(viewer);
-				exit();
-				break;
+				if (createOutpost()) {
+					plugin.getLogManager().record(village, VillageLogType.OUTPOST_CREATED, viewer,
+							"setting", "name", "value", tag);
+					exit();
+				} else {
+					close();
+				}
+				return true;
+		}
+		return false;
+	}
+
+	private boolean createOutpost() {
+		try {
+			plugin.getOutpostManager().add(outpost);
+			plugin.getRosaScheduler().runGlobal(() -> {
+				try {
+					plugin.getOutpostManager().paste(outpost);
+				} catch (RuntimeException exception) {
+					plugin.getRosaLogger().log(Level.SEVERE,
+							"Could not paste outpost " + outpost.getUuid(), exception);
+				}
+			});
+			plugin.getVillageMessages().get(Lang.OUTPOST_CREATED).with("outpost", outpost.getName()).sendPrefixed(viewer);
+			return true;
+		} catch (RuntimeException exception) {
+			plugin.getRosaLogger().log(Level.SEVERE, "Could not create outpost", exception);
+			plugin.getVillageMessages().sendPrefixed(viewer, Lang.OUTPOST_CREATE_FAILED);
+			return false;
 		}
 	}
 

@@ -32,7 +32,7 @@ public final class DatabaseVillageSerializer {
         try {
             id = resultSet.getString("uuid");
             name = resultSet.getString("name");
-			String os = resultSet.getString("owner");
+			String owner = resultSet.getString("owner");
 			String loc = resultSet.getString("location");
 			String tp = resultSet.getString("tp");
             String membersString = resultSet.getString("members");
@@ -60,7 +60,7 @@ public final class DatabaseVillageSerializer {
                 return;
             }
 
-            if (os == null) {
+            if (owner == null) {
 				plugin.getRosaLogger().severe("Cannot deserialize village: " + name + ", caused by: owner is null");
                 return;
             }
@@ -70,7 +70,7 @@ public final class DatabaseVillageSerializer {
                 uuid = UUID.fromString(id);
             }
 
-            Optional<User> ownerOption = userManager.findByName(os);
+            Optional<User> ownerOption = userManager.findByName(owner);
             if (ownerOption.isEmpty()) {
 				plugin.getRosaLogger().severe("Cannot deserialize village! Caused by: owner (user instance) doesn't exist");
                 return;

@@ -23,9 +23,8 @@ public class CraftingEditGUI extends Gui {
 				event -> openRecipe(plugin, event.getPlayer(), CraftingManager.RecipeType.DESTROYER));
 		setButton(2, 7, plugin.getApi().createHearth(),
 				event -> openRecipe(plugin, event.getPlayer(), CraftingManager.RecipeType.HEARTH));
-		if (plugin.isDev())
-			setButton(2, 9, plugin.getApi().createOutpostBlock(),
-				event -> openRecipe(plugin, event.getPlayer(), CraftingManager.RecipeType.OUTPOST));
+		setButton(2, 9, plugin.getApi().createOutpostBlock(),
+			event -> openRecipe(plugin, event.getPlayer(), CraftingManager.RecipeType.OUTPOST));
 
 		setButton(3, 9, Item.blank(Item.Blank.EXIT), (event) -> event.getPlayer().closeInventory());
 	}

@@ -67,7 +67,7 @@ public final class CombatSettings {
 		return argumentSeparator < 0 ? normalized : normalized.substring(0, argumentSeparator);
 	}
 
-	private static Set<String> normalize(Set<String> values, boolean commands) {
+	private Set<String> normalize(Set<String> values, boolean commands) {
 		Set<String> normalized = new LinkedHashSet<>();
 		for (String value : values) {
 			String entry = commands

@@ -1,5 +1,6 @@
 package pl.kiosel.villages.config.validation;
 
+import org.bukkit.configuration.ConfigurationSection;
 import pl.kiosel.rosacore.compatibility.ZMaterial;
 import pl.kiosel.rosacore.config.ConfigValidator;
 import pl.kiosel.rosacore.config.ConfigView;
@@ -26,7 +27,8 @@ public final class LevelsConfigValidator implements ConfigValidator {
     @Override
     public void validate(ConfigView config, ValidationContext context) {
         Set<Integer> levels = new HashSet<>();
-        for (String path : config.getKeys(false)) {
+        ConfigurationSection section = config.getConfigurationSection("levels");
+        for (String path : section.getKeys(false)) {
             if (path.equals("config-version")) continue;
 
             Matcher match = LEVEL.matcher(path);

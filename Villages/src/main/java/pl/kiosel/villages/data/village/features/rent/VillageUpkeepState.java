@@ -41,8 +41,8 @@ public final class VillageUpkeepState {
 		return this.version.get() != this.persistedVersion;
 	}
 
-	public synchronized Snapshot snapshot() {
-		return new Snapshot(this.villageId, this.nextPayment, this.automaticPayment, this.missedPayments, this.version.get());
+	public synchronized RentSnapshot snapshot() {
+		return new RentSnapshot(this.villageId, this.nextPayment, this.automaticPayment, this.missedPayments, this.version.get());
 	}
 
 	public void markUnchanged(long expectedVersion) {
@@ -50,14 +50,14 @@ public final class VillageUpkeepState {
 	}
 
 	@Getter
-	public static final class Snapshot {
+	public static final class RentSnapshot {
 		private final UUID villageId;
 		private final Instant nextPayment;
 		private final boolean automaticPayment;
 		private final int missedPayments;
 		private final long version;
 
-		private Snapshot(UUID villageId, Instant nextPayment, boolean automaticPayment, int missedPayments, long version) {
+		private RentSnapshot(UUID villageId, Instant nextPayment, boolean automaticPayment, int missedPayments, long version) {
 			this.villageId = villageId;
 			this.nextPayment = nextPayment;
 			this.automaticPayment = automaticPayment;

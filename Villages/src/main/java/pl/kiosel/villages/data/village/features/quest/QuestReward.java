@@ -1,13 +1,6 @@
 package pl.kiosel.villages.data.village.features.quest;
 
-import lombok.Getter;
-
-@Getter
-public final class QuestReward {
-
-	private final int bank;
-	private final int experience;
-	private final int points;
+public record QuestReward(int bank, int experience, int points) {
 
 	public QuestReward(int bank, int experience, int points) {
 		this.bank = Math.max(0, bank);

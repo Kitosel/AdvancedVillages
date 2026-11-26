@@ -8,8 +8,6 @@ import java.util.LinkedHashSet;
 
 public final class CombatConfig {
 
-	private static final String DEFAULT_BYPASS_PERMISSION = "advancedvillages.antylogout.bypass";
-
 	private final RosaConfig file;
 	private volatile CombatSettings settings;
 
@@ -19,9 +17,10 @@ public final class CombatConfig {
 	}
 
 	public synchronized void reload() {
-		String bypassPermission = this.file.getString("combat-bypass-permission", DEFAULT_BYPASS_PERMISSION);
+		String bypassPermission = this.file.getString("combat-bypass-permission",
+				"advancedvillages.antylogout.bypass");
 		if (bypassPermission == null || bypassPermission.trim().isEmpty()) {
-			bypassPermission = DEFAULT_BYPASS_PERMISSION;
+			bypassPermission = "advancedvillages.antylogout.bypass";
 		}
 
 		this.settings = new CombatSettings(

@@ -117,13 +117,13 @@ public final class Outpost extends AbstractMutableEntity {
 		return this.name;
 	}
 
-	private static String requireName(String name) {
+	private String requireName(String name) {
 		if (name == null || name.isBlank()) throw new IllegalArgumentException("Outpost name cannot be blank");
 		return name.trim();
 	}
 
 	@Nullable
-	private static Location cloneLocation(@Nullable Location location) {
+	private Location cloneLocation(@Nullable Location location) {
 		return location == null ? null : location.clone();
 	}
 }

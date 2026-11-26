@@ -8,18 +8,18 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockPlaceEvent;
-import pl.kiosel.rosacore.material.ItemTag;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.OutpostCreateEvent;
 import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.data.outpost.Outpost;
 import pl.kiosel.villages.data.outpost.OutpostManager;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.user.VillagePermission;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.level.Level;
+import pl.kiosel.villages.gui.outpost.OutpostNameGUI;
 
 public class PlaceOutpostListener extends VillageListener {
 
@@ -36,15 +36,13 @@ public class PlaceOutpostListener extends VillageListener {
 		Block block = event.getBlock();
 
 		if (!isSameType(block.getType(), Material.LODESTONE)) return;
-		boolean outpostBlock = ItemTag.has(event.getItemInHand(), "outpostBlock");
-		if (!outpostBlock) return;
+		if (!hasTag(event.getItemInHand(), "outpostBlock")) return;
 
 		User user = getUser(player);
 		if (user == null) return;
 
 		event.setCancelled(true);
-		if (!plugin.isDev() || plugin.getOutpostManager() == null || plugin.getOutpostLevelManager() == null
-				|| !plugin.getOutpostFile().getBoolean("enabled", true)) {
+		if (!plugin.getOutpostManager().isEnabled()) {
 			sendLocalized(player, Lang.OUTPOST_DISABLED);
 			return;
 		}
@@ -76,7 +74,7 @@ public class PlaceOutpostListener extends VillageListener {
 			return;
 		}
 
-		int minDistance = Math.max(0, plugin.getOutpostFile().getInt("minimum-distance-from-outpost", 125));
+		int minDistance = Math.max(0, plugin.getOutpostFile().getInt("minimum-distance-from-village", 125));
 		if (plugin.getVillageUtils().isVillageNearby(block.getLocation(), minDistance)) {
 			sendLocalized(player, Lang.OUTPOST_NEAR_VILLAGE, "distance", minDistance);
 			return;
@@ -87,7 +85,7 @@ public class PlaceOutpostListener extends VillageListener {
 			return;
 		}
 
-		int spawnMinDistance = Settings.VILLAGE_SPAWN_MINIMAL_DISTANCE.getInt();
+		int spawnMinDistance = VillageSettings.VILLAGE_SPAWN_MINIMAL_DISTANCE.getInt();
 		if (plugin.getVillageUtils().isSpawnNearby(block.getLocation(), spawnMinDistance)) {
 			sendLocalized(player, Lang.VILLAGE_SPAWN, "distance", spawnMinDistance);
 			return;
@@ -99,30 +97,13 @@ public class PlaceOutpostListener extends VillageListener {
 		}
 
 		Level level = plugin.getOutpostLevelManager().getLowestLevel();
-		Outpost outpost = new Outpost(village, village.getName() + " Outpost " + (manager.count(village) + 1), block.getLocation(), level);
+		Outpost outpost = new Outpost(village, "OutpostTempName " + (manager.count(village) + 1), block.getLocation(), level);
 
 		OutpostCreateEvent outpostCreateEvent = new OutpostCreateEvent(outpost, player);
-		plugin.getServer().getPluginManager().callEvent(outpostCreateEvent);
-		if (outpostCreateEvent.isCancelled()) {
-			return;
-		}
+		callEvent(outpostCreateEvent);
+		if (outpostCreateEvent.isCancelled()) return;
 
-		try {
-			manager.add(outpost);
-			event.setCancelled(false);
-			plugin.getServer().getScheduler().runTask(plugin, () -> {
-				try {
-					manager.paste(outpost);
-				} catch (RuntimeException exception) {
-					plugin.getRosaLogger().log(java.util.logging.Level.SEVERE,
-							"Could not paste outpost " + outpost.getUuid(), exception);
-				}
-			});
-			sendLocalized(player, Lang.OUTPOST_CREATED, "outpost", outpost.getName());
-		} catch (RuntimeException exception) {
-			plugin.getRosaLogger().log(java.util.logging.Level.SEVERE, "Could not create outpost", exception);
-			sendLocalized(player, Lang.OUTPOST_CREATE_FAILED);
-		}
+		plugin.getGuiManager().openGUI(player, new OutpostNameGUI(plugin, village, outpost, player));
 	}
 
 	private boolean isBuildAreaClear(Location center) {

@@ -3,7 +3,7 @@ package pl.kiosel.villages.data.village.features.development;
 import org.bukkit.entity.Player;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
@@ -65,11 +65,11 @@ public final class VillageDevelopmentManager {
 	}
 
 	public boolean isEnabled() {
-		return this.settings.isEnabled();
+		return this.settings.enabled();
 	}
 
 	public Collection<DevelopmentNode> getNodes() {
-		return this.isEnabled() ? List.copyOf(this.settings.getNodes().values()) : Collections.emptyList();
+		return this.isEnabled() ? List.copyOf(this.settings.nodes().values()) : Collections.emptyList();
 	}
 
 	public DevelopmentNode getNode(String nodeId) {
@@ -85,10 +85,10 @@ public final class VillageDevelopmentManager {
 
 	public boolean requirementsMet(Village village, DevelopmentNode node) {
 		VillageDevelopmentState state = this.states.get(village.getUUID());
-		if (node.getRequirements().isEmpty()) return true;
+		if (node.requirements().isEmpty()) return true;
 
 		if (state == null) return false;
-		for (String requirement : node.getRequirements())
+		for (String requirement : node.requirements())
 			if (!state.isUnlocked(requirement)) return false;
 
 		return true;
@@ -96,7 +96,7 @@ public final class VillageDevelopmentManager {
 
 	public List<String> getMissingRequirements(Village village, DevelopmentNode node) {
 		List<String> missing = new ArrayList<>();
-		for (String requirement : node.getRequirements()) {
+		for (String requirement : node.requirements()) {
 			if (!this.isUnlocked(village, requirement)) missing.add(requirement);
 		}
 		return missing;
@@ -112,18 +112,18 @@ public final class VillageDevelopmentManager {
 		VillageDevelopmentState state = this.states.computeIfAbsent(village.getUUID(), VillageDevelopmentState::new);
 		if (state.isUnlocked(nodeId)) return DevelopmentPurchaseResult.ALREADY_UNLOCKED;
 
-		if (village.getLevel().getLevel() < node.getRequiredVillageLevel()) {
+		if (village.getLevel().getLevel() < node.requiredVillageLevel()) {
 			return DevelopmentPurchaseResult.LEVEL_REQUIRED;
 		}
 		if (!this.requirementsMet(village, node)) {
 			return DevelopmentPurchaseResult.PREREQUISITE_REQUIRED;
 		}
-		if (village.getBank() < node.getCost()) return DevelopmentPurchaseResult.NOT_ENOUGH_BANK;
+		if (village.getBank() < node.cost()) return DevelopmentPurchaseResult.NOT_ENOUGH_BANK;
 
-		village.removeBank(node.getCost());
+		village.removeBank(node.cost());
 		state.unlock(nodeId);
 		this.plugin.getLogManager().record(village, VillageLogType.DEVELOPMENT_UNLOCKED, actor,
-				"node", nodeId, "cost", node.getCost());
+				"node", nodeId, "cost", node.cost());
 		village.broadcast(this.plugin.getVillageMessages().prefixedText(
 				Lang.DEVELOPMENT_UNLOCKED_BROADCAST,
 				"player", actor == null ? "" : actor.getName(),
@@ -134,7 +134,7 @@ public final class VillageDevelopmentManager {
 
 	public String getNodeName(DevelopmentNode node) {
 		return this.plugin.getGuiSettings().text(GUIS.DEVELOPMENT,
-				"development.nodes." + node.getId() + ".name", node.getId());
+				"development.nodes." + node.id() + ".name", node.id());
 	}
 
 	public int getBonus(Village village, DevelopmentBonus bonus) {
@@ -145,13 +145,13 @@ public final class VillageDevelopmentManager {
 		long total = 0;
 		for (String nodeId : unlocked) {
 			DevelopmentNode node = this.settings.getNode(nodeId);
-			if (node != null) total += node.getBonuses().getOrDefault(bonus, 0);
+			if (node != null) total += node.bonuses().getOrDefault(bonus, 0);
 		}
 		return (int) Math.min(10_000, total);
 	}
 
 	public int getMaxMembers(Village village) {
-		long total = (long) Settings.VILLAGE_MAX_MEMBERS.getInt()
+		long total = (long) VillageSettings.VILLAGE_MAX_MEMBERS.getInt()
 				+ this.getBonus(village, DevelopmentBonus.MAX_MEMBERS);
 		return (int) Math.max(1, Math.min(MAX_MEMBER_LIMIT, total));
 	}

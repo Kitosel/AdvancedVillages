@@ -13,15 +13,14 @@ import pl.kiosel.villages.data.village.level.Level;
 import pl.kiosel.villages.data.village.level.LevelManager;
 
 import java.util.List;
-import java.util.Optional;
 
-public final class DeserializationUtils {
+final class DeserializationUtils {
 
 	private DeserializationUtils() {
 	}
 
-	static Optional<User> deserializeUser(UserManager userManager, UserData data) {
-		if (userManager == null || data == null) return Optional.empty();
+	static void deserializeUser(UserManager userManager, UserData data) {
+		if (userManager == null || data == null) return;
 		User user = userManager.create(
 				data.uuid(),
 				data.name(),
@@ -37,11 +36,10 @@ public final class DeserializationUtils {
 				user, data.specialization(), data.specializationChangedAt());
 
 		user.markUnchanged();
-		return Optional.of(user);
 	}
 
-	static Optional<Village> deserializeVillage(VillageManager villageManager, VillageData data) {
-		if (villageManager == null || data == null) return Optional.empty();
+	static void deserializeVillage(VillageManager villageManager, VillageData data) {
+		if (villageManager == null || data == null) return;
 		AdvancedVillages plugin = AdvancedVillages.getInstance();
 		plugin.getDebug().debug("Loading deserialization " + data.name());
 
@@ -84,7 +82,6 @@ public final class DeserializationUtils {
 		village.setAnimationsEnabled(data.animationsEnabled());
 		village.deserializationUpdate();
 		village.markUnchanged();
-		return Optional.of(village);
 	}
 
 	private static Level resolveLevel(LevelManager manager, int storedLevel, String villageName, AdvancedVillages plugin) {

@@ -51,12 +51,23 @@ public class LevelManager {
 
 	public synchronized boolean loadLevels() {
 		plugin.getDebug().debug("Loading levels from file");
-		ConfigView config = plugin.getLevelsFile().snapshot();
+		ConfigView config = plugin.getVillageFile().snapshot();
 		NavigableMap<Integer, Level> loadedLevels = new TreeMap<>();
-		for (String levelName : config.getKeys(false)) {
-			ConfigurationSection levels = config.getConfigurationSection(levelName);
-			if (levels == null || !levelName.toLowerCase().startsWith("level-")) {
-				plugin.getRosaLogger().warning("Ignoring invalid levels.yml section: " + levelName);
+
+		ConfigurationSection levels = config.getConfigurationSection("levels");
+		if (levels == null) {
+			plugin.getRosaLogger().severe("village.yml must contain a levels section");
+			return false;
+		}
+
+		for (String levelName : levels.getKeys(false)) {
+			if (!levelName.toLowerCase().startsWith("level-")) {
+				plugin.getRosaLogger().warning("Ignoring invalid village.yml level section: " + levelName);
+				continue;
+			}
+			ConfigurationSection levelConfig = levels.getConfigurationSection(levelName);
+			if (levelConfig == null) {
+				plugin.getRosaLogger().warning("Ignoring invalid village.yml level section: " + levelName);
 				continue;
 			}
 
@@ -66,12 +77,12 @@ public class LevelManager {
 					plugin.getRosaLogger().warning("Ignoring level outside supported range 1-" + LevelManager.MAX_LEVEL + ": " + levelName);
 					continue;
 				}
-				int costExperience = Math.max(0, levels.getInt("Cost-xp"));
-				int costEconomy = Math.max(0, levels.getInt("Cost-eco"));
-				int size = Math.max(1, levels.getInt("Size"));
+				int costExperience = Math.max(0, levelConfig.getInt("Cost-xp"));
+				int costEconomy = Math.max(0, levelConfig.getInt("Cost-eco"));
+				int size = Math.max(1, levelConfig.getInt("Size"));
 
 				Map<ZMaterial, Integer> materials = new LinkedHashMap<>();
-				for (String materialEntry : levels.getStringList("Cost-item")) {
+				for (String materialEntry : levelConfig.getStringList("Cost-item")) {
 					String[] parts = materialEntry.split(":", 2);
 					ZMaterial material = parts.length == 2
 							? ZMaterial.match(parts[0].trim()).orElse(null) : null;
@@ -92,14 +103,14 @@ public class LevelManager {
 		}
 
 		if (!loadedLevels.containsKey(1)) {
-			plugin.getRosaLogger().severe("levels.yml must contain a valid level-1 section");
+			plugin.getRosaLogger().severe("level sections in village.yml must contain a valid level-1 section");
 			return false;
 		}
 
 		int highestLevel = loadedLevels.lastKey();
 		for (int level = 1; level <= highestLevel; level++) {
 			if (!loadedLevels.containsKey(level)) {
-				plugin.getRosaLogger().severe("levels.yml is missing level-" + level + "; keeping the previous level configuration");
+				plugin.getRosaLogger().severe("level sections in village.yml is missing level-" + level + "; keeping the previous level configuration");
 				return false;
 			}
 		}
@@ -118,6 +129,6 @@ public class LevelManager {
 	}
 
 	public boolean reloadLevels() {
-		return plugin.getConfigurationManager().reload(VillageConfigFile.LEVELS) && this.loadLevels();
+		return plugin.getConfigurationManager().reload(VillageConfigFile.VILLAGE) && this.loadLevels();
 	}
 }

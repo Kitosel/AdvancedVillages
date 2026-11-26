@@ -2,18 +2,21 @@ package pl.kiosel.villages.config;
 
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.title.Title;
 import pl.kiosel.rosacore.message.MessagePlaceholders;
 import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.gui.GUIS;
+import pl.kiosel.villages.data.outpost.Outpost;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.manager.VillageUtils;
 
 import java.time.Duration;
-import java.util.*;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import java.util.Objects;
 
 public final class VillageMessages {
 
@@ -91,12 +94,12 @@ public final class VillageMessages {
 		return this.format(key, placeholders).getPrefixedMessage();
 	}
 
-	public void send(CommandSender sender, Lang key, Object... placeholders) {
-		this.format(key, placeholders).sendMessage(sender);
+	public void send(Player sender, Lang key, Object... placeholders) {
+		this.format(key, placeholders).with(playerPlaceholders(sender)).sendMessage(sender);
 	}
 
-	public void sendPrefixed(CommandSender sender, Lang key, Object... placeholders) {
-		this.format(key, placeholders).sendPrefixed(sender);
+	public void sendPrefixed(Player sender, Lang key, Object... placeholders) {
+		this.format(key, placeholders).with(playerPlaceholders(sender)).sendPrefixed(sender);
 	}
 
 	public MessagePlaceholders villagePlaceholders(Village village) {
@@ -133,6 +136,16 @@ public final class VillageMessages {
 		);
 	}
 
+	public MessagePlaceholders outpostPlaceholders(Outpost outpost) {
+		if (outpost == null) return MessagePlaceholders.of("null", "null");
+
+		return MessagePlaceholders.pairs(
+				"outpost_name", outpost.getName(),
+				"outpost_level", outpost.getLevel().getLevel(),
+				"outpost_id", outpost.getID()
+		);
+	}
+
 	public MessagePlaceholders playerPlaceholders(OfflinePlayer player) {
 		String lastOnline = TimeUtils.getStringDate(player.getLastPlayed());
 		String nowOnline = get(Lang.PLAYER_ONLINE).toString();
@@ -145,25 +158,31 @@ public final class VillageMessages {
 				"player_name", player.getName(),
 				"player_uuid", player.getUniqueId().toString(),
 				"player_last_online", player.isOnline() ? nowOnline : lastOnline,
+				"player_online", player.isOnline(),
 				"player_money", balance,
 				"player_balance", balance
 		);
 		if (player instanceof Player player2) {
-			placeholders.with("player_ping", player2.getPing())
-					.with("player_world", player2.getWorld().getName());
+			placeholders
+					.with("player_displayname", player2.getDisplayName())
+					.with("player_ping", player2.getPing())
+					.with("player_world", player2.getWorld().getName())
+					.with("player_health", player2.getHealth())
+					.with("player_gamemode", player2.getGameMode().name());
 		}
 		return placeholders;
 	}
 
 	public MessagePlaceholders generalPlaceholders() {
 		return MessagePlaceholders.pairs(
-				"max_lives", Settings.VILLAGE_MAX_LIVES.getInt(),
-				"default_lives", Settings.VILLAGE_DEFAULT_LIVES.getInt(),
+				"max_lives", VillageSettings.VILLAGE_MAX_LIVES.getInt(),
+				"default_lives", VillageSettings.VILLAGE_DEFAULT_LIVES.getInt(),
 				"separator", get(Lang.SEPARATOR).toText()
 		);
 	}
 
-	// TODO make some server placeholders and add to somethinh
+	// TODO make some server placeholders and add to somethinh,
+	//  replace tablist/scoreboard placeholders for this placeholders?
 	public MessagePlaceholders serverPlaceholders() {
 		return MessagePlaceholders.pairs(
 				"server_name", Bukkit.getServer().getName(),
@@ -191,20 +210,13 @@ public final class VillageMessages {
 	}
 
 	public List<String> getMissingKeys() {
-		// List<String> missing = new ArrayList<>();
-		// for (Lang key : Lang.values()) {
-		// 	if (key.getPath().equals(this.get(key).toText())) {
-		// 		missing.add(key.getPath());
-		// 	}
-		// }
-		// return Collections.unmodifiableList(missing);
 		return Arrays.stream(Lang.values())
 				.filter(key -> key.getPath().equals(this.get(key).toText()))
 				.map(Lang::getPath)
 				.toList();
 	}
 
-	private static int toTicks(Duration duration) {
+	private int toTicks(Duration duration) {
 		return Math.toIntExact(Math.max(0L, duration.toMillis() / 50L));
 	}
 }

@@ -1,12 +1,11 @@
 package pl.kiosel.villages.storage;
 
-import pl.kiosel.rosacore.database.DatabaseManager;
 import pl.kiosel.rosacore.database.DatabaseTable;
 import pl.kiosel.rosacore.database.DatabaseValues;
 import pl.kiosel.rosacore.location.LocationUtils;
 import pl.kiosel.rosacore.utils.TextUtils;
 import pl.kiosel.villages.AdvancedVillages;
-import pl.kiosel.villages.data.VEntity;
+import pl.kiosel.villages.data.MutableEntity;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.user.VillageSpecialization;
 import pl.kiosel.villages.data.village.Village;
@@ -20,8 +19,7 @@ public class DataHelper {
 	}
 
 	public void insertUser(User user) {
-		DatabaseManager database = database();
-		database.upsert(DatabaseTable.named("users"), DatabaseValues.create()
+		this.plugin.getDataManager().getDatabase().upsert(DatabaseTable.named("users"), DatabaseValues.create()
 				.set("uuid", user.getUUID())
 				.set("name", user.getName())
 				.set("points", user.getRank().getPoints())
@@ -38,9 +36,8 @@ public class DataHelper {
 	public void insertVillage(Village village) {
 		if (village == null) return;
 
-		String members = TextUtils.join(VEntity.names(village.getMembers()));
-		DatabaseManager database = database();
-		database.upsert(DatabaseTable.named("villages"), DatabaseValues.create()
+		String members = TextUtils.join(MutableEntity.names(village.getMembers()));
+		this.plugin.getDataManager().getDatabase().upsert(DatabaseTable.named("villages"), DatabaseValues.create()
 				.set("uuid", village.getUUID())
 				.set("name", village.getName())
 				.set("owner", village.getOwner().getName())
@@ -60,9 +57,5 @@ public class DataHelper {
 				.set("tag", village.getTag()), "uuid");
 
 		this.plugin.getDebug().debug("Saved village: " + village.getName());
-	}
-
-	private DatabaseManager database() {
-		return this.plugin.getDataManager().getDatabase();
 	}
 }

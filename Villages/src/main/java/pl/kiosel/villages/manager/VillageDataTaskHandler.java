@@ -15,11 +15,11 @@ public class VillageDataTaskHandler {
 
 	public synchronized void startHandler() {
 		plugin.getDebug().debug("Starting task handler");
-		long dataInterval = plugin.getDatabaseConfig().getLong("Saving-interval", 60L) * 20L;
 
 		if (isRunning()) {
 			shutdown();
 		}
+		long dataInterval = plugin.getDatabaseConfig().getLong("Saving-interval", 60L) * 20L;
 
 		DataSaveTask dataSaveTask = new DataSaveTask(plugin, false);
 		this.dataTask = plugin.getRosaScheduler().runAsyncTimer(dataSaveTask, dataInterval, dataInterval);

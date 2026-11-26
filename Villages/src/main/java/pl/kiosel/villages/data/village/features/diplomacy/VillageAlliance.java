@@ -1,17 +1,9 @@
 package pl.kiosel.villages.data.village.features.diplomacy;
 
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.UUID;
 
-@Getter
-public final class VillageAlliance {
-
-	private final UUID id;
-	private final UUID firstVillageId;
-	private final UUID secondVillageId;
-	private final Instant createdAt;
+public record VillageAlliance(UUID id, UUID firstVillageId, UUID secondVillageId, Instant createdAt) {
 
 	public VillageAlliance(UUID id, UUID firstVillageId, UUID secondVillageId, Instant createdAt) {
 		this.id = id == null ? UUID.randomUUID() : id;

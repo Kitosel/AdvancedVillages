@@ -1,6 +1,5 @@
 package pl.kiosel.villages.api.events;
 
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -9,6 +8,7 @@ import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.config.VillageMessage;
 import pl.kiosel.villages.data.user.User;
+import pl.kiosel.villages.data.village.Village;
 
 public abstract class VillageListener extends RosaListener {
 
@@ -32,15 +32,21 @@ public abstract class VillageListener extends RosaListener {
 		return null;
 	}
 
-	public VillageMessage getMessage(String node) {
+	public VillageMessage getMessage(Lang node) {
 		return plugin.getVillageMessages().get(node);
 	}
 
-	public void sendLocalized(CommandSender sender, Lang node) {
+	public VillageMessage getVillageMessage(Lang node, Village village) {
+		return plugin.getVillageMessages().get(node)
+				.with(plugin.getVillageMessages().villagePlaceholders(village))
+				.with(plugin.getVillageMessages().generalPlaceholders());
+	}
+
+	public void sendLocalized(Player sender, Lang node) {
 		plugin.getVillageMessages().sendPrefixed(sender, node);
 	}
 
-	public void sendLocalized(CommandSender sender, Lang node, Object... placeholder) {
+	public void sendLocalized(Player sender, Lang node, Object... placeholder) {
 		plugin.getVillageMessages().sendPrefixed(sender, node, placeholder);
 	}
 }

@@ -38,7 +38,6 @@ import java.util.stream.Collectors;
 
 public final class VillageBuildEditorManager {
 
-    public static final int MAX_LEVEL = LevelManager.MAX_LEVEL;
     private static final DateTimeFormatter BACKUP_DATE = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
 
     private final AdvancedVillages plugin;
@@ -75,9 +74,8 @@ public final class VillageBuildEditorManager {
     }
 
     public void openLevelSettings(Player player, int level) {
-        if (checkRequirements(player)) {
-            return;
-        }
+        if (checkRequirements(player)) return;
+
         if (!plugin.getLevelManager().isLevel(level)) {
             sendLocalized(player, Lang.BUILD_EDITOR_LEVEL_MISSING, "level", level);
             return;
@@ -87,36 +85,36 @@ public final class VillageBuildEditorManager {
 
 	public void openOutpostLevelSettings(Player player, int level) {
 		if (checkRequirements(player)) return;
+
 		if (plugin.getOutpostLevelManager() == null || !plugin.getOutpostLevelManager().isLevel(level)) {
 			sendLocalized(player, Lang.BUILD_EDITOR_LEVEL_MISSING, "level", level);
 			return;
 		}
-		plugin.getGuiManager().showGUI(player,
-				new LevelSettingsMenu(plugin, player, this, level, BuildEditorType.OUTPOST));
+		plugin.getGuiManager().showGUI(player, new LevelSettingsMenu(plugin, player, this, level, BuildEditorType.OUTPOST));
 	}
 
     public int getNextAvailableLevel() {
-        for (int level = 1; level <= MAX_LEVEL; level++) {
+        for (int level = 1; level <= LevelManager.MAX_LEVEL; level++) {
             if (!plugin.getLevelManager().isLevel(level)) {
                 return level;
             }
         }
-        return MAX_LEVEL + 1;
+        return LevelManager.MAX_LEVEL + 1;
     }
 
 	public int getNextAvailableOutpostLevel() {
 		if (plugin.getOutpostLevelManager() == null) return 1;
-		for (int level = 1; level <= pl.kiosel.villages.data.village.level.OutpostLevelManager.MAX_LEVEL; level++) {
+		for (int level = 1; level <= OutpostLevelManager.MAX_LEVEL; level++) {
 			if (!plugin.getOutpostLevelManager().isLevel(level)) return level;
 		}
-		return pl.kiosel.villages.data.village.level.OutpostLevelManager.MAX_LEVEL + 1;
+		return OutpostLevelManager.MAX_LEVEL + 1;
 	}
 
     public void startSession(Player player, int level) {
         if (checkRequirements(player)) {
             return;
         }
-        if (level < 1 || level > MAX_LEVEL || !plugin.getLevelManager().isLevel(level)) {
+        if (level < 1 || level > LevelManager.MAX_LEVEL || !plugin.getLevelManager().isLevel(level)) {
             sendLocalized(player, Lang.BUILD_EDITOR_LEVEL_MISSING, "level", level);
             return;
         }
@@ -165,10 +163,8 @@ public final class VillageBuildEditorManager {
     }
 
     public void startNewLevel(Player player, int level) {
-        if (checkRequirements(player)) {
-            return;
-        }
-        if (level < 1 || level > MAX_LEVEL || level != getNextAvailableLevel()) {
+        if (checkRequirements(player)) return;
+        if (level < 1 || level > LevelManager.MAX_LEVEL || level != getNextAvailableLevel()) {
             sendLocalized(player, Lang.BUILD_EDITOR_MAX_LEVEL);
             return;
         }
@@ -323,26 +319,26 @@ public final class VillageBuildEditorManager {
             return;
         }
 
-		session.getOrigin().getBlock().setType(
-				session.getType() == BuildEditorType.OUTPOST ? Material.LODESTONE : Material.NOTE_BLOCK, false);
-		File target = session.getType() == BuildEditorType.OUTPOST
-				? getOutpostSchematicFile(session.getLevel()) : getSchematicFile(session.getLevel());
+		session.origin().getBlock().setType(
+				session.type() == BuildEditorType.OUTPOST ? Material.LODESTONE : Material.NOTE_BLOCK, false);
+		File target = session.type() == BuildEditorType.OUTPOST
+				? getOutpostSchematicFile(session.level()) : getSchematicFile(session.level());
         File temp = new File(target.getParentFile(), target.getName() + ".tmp");
 
         try {
 			writeSchematic(session, temp);
             backupAndReplace(target.toPath(), temp.toPath());
-            boolean newLevel = session.isNewLevel();
+            boolean newLevel = session.newLevel();
             finishSession(session, player, true);
-            sendLocalized(player, Lang.BUILD_EDITOR_SAVED, "level", session.getLevel());
+            sendLocalized(player, Lang.BUILD_EDITOR_SAVED, "level", session.level());
 
             if (newLevel) {
-				beginCreationWizard(player, session.getLevel(), session.getType());
+				beginCreationWizard(player, session.level(), session.type());
             } else {
                 sendLocalized(player, Lang.BUILD_EDITOR_SAVED_HELP);
             }
 		} catch (IOException exception) {
-            plugin.getRosaLogger().severe("Failed to save editing level " + session.getLevel() + ": " + exception.getMessage());
+            plugin.getRosaLogger().severe("Failed to save editing level " + session.level() + ": " + exception.getMessage());
             sendLocalized(player, Lang.BUILD_EDITOR_SAVE_FAILED);
         }
     }
@@ -401,7 +397,7 @@ public final class VillageBuildEditorManager {
 
     void handleChatInput(Player player, String rawInput) {
         if (!Bukkit.isPrimaryThread()) {
-            Bukkit.getScheduler().runTask(plugin, () -> handleChatInput(player, rawInput));
+            plugin.getRosaScheduler().runGlobal(() -> handleChatInput(player, rawInput));
             return;
         }
         LevelSetupConversation conversation = conversations.get(player.getUniqueId());
@@ -531,8 +527,8 @@ public final class VillageBuildEditorManager {
     }
 
 	private boolean saveLevel(int level, LevelDraft draft, BuildEditorType type) {
-		RosaConfig levels = type == BuildEditorType.OUTPOST ? plugin.getOutpostFile() : plugin.getLevelsFile();
-		String path = type == BuildEditorType.OUTPOST ? "levels." + level : "Level-" + level;
+		RosaConfig levels = type == BuildEditorType.OUTPOST ? plugin.getOutpostFile() : plugin.getVillageFile();
+		String path = "levels.Level-" + level;
         List<String> materials = draft.getMaterials().entrySet().stream()
                 .map(entry -> entry.getKey().name() + ":" + entry.getValue())
                 .collect(Collectors.toList());
@@ -583,7 +579,7 @@ public final class VillageBuildEditorManager {
 
     BuildEditorSession findSessionAt(Location location) {
         for (BuildEditorSession session : sessions.values()) {
-            if (session.getCleanupBounds().contains(location)) {
+            if (session.cleanupBounds().contains(location)) {
                 return session;
             }
         }
@@ -600,7 +596,7 @@ public final class VillageBuildEditorManager {
             boundaryTask = null;
         }
         for (BuildEditorSession session : new ArrayList<>(sessions.values())) {
-            Player player = Bukkit.getPlayer(session.getPlayerId());
+            Player player = Bukkit.getPlayer(session.playerId());
             finishSession(session, player, player != null && player.isOnline());
         }
         sessions.clear();
@@ -634,13 +630,13 @@ public final class VillageBuildEditorManager {
     }
 
 	private void writeSchematic(BuildEditorSession session, File file) throws IOException {
-		BuildEditorBounds bounds = session.getBounds();
+		BuildEditorBounds bounds = session.bounds();
 		World world = bounds.getWorld();
 		plugin.getHookManager().getWorldEdit().saveSchematic(
 				file,
 				new Location(world, bounds.getMinX(), bounds.getMinY(), bounds.getMinZ()),
 				new Location(world, bounds.getMaxX(), bounds.getMaxY(), bounds.getMaxZ()),
-				session.getOrigin(),
+				session.origin(),
 				false,
 				false
 		);
@@ -727,7 +723,7 @@ public final class VillageBuildEditorManager {
             return false;
         }
         for (BuildEditorSession session : sessions.values()) {
-            if (bounds.intersects(session.getCleanupBounds())) {
+            if (bounds.intersects(session.cleanupBounds())) {
                 return false;
             }
         }
@@ -775,22 +771,22 @@ public final class VillageBuildEditorManager {
 	}
 
     private void finishSession(BuildEditorSession session, Player player, boolean teleportBack) {
-        sessions.remove(session.getPlayerId());
+        sessions.remove(session.playerId());
 
         if (player != null) {
             try {
-                if (teleportBack && session.getReturnLocation().getWorld() != null) {
-                    player.teleport(session.getReturnLocation());
+                if (teleportBack && session.returnLocation().getWorld() != null) {
+                    player.teleport(session.returnLocation());
                 }
             } finally {
-                session.getPlayerState().restore(player);
+                session.playerState().restore(player);
             }
         }
 
         try {
-            clearArea(session.getCleanupBounds());
+            clearArea(session.cleanupBounds());
         } catch (RuntimeException exception) {
-            plugin.getRosaLogger().log(java.util.logging.Level.SEVERE, "Failed to clear build editor area for " + session.getPlayerId(), exception);
+            plugin.getRosaLogger().log(java.util.logging.Level.SEVERE, "Failed to clear build editor area for " + session.playerId(), exception);
         }
     }
 
@@ -840,11 +836,11 @@ public final class VillageBuildEditorManager {
         double step = Math.max(0.5, config.getDouble("boundary.step", 1.0));
 
         for (BuildEditorSession session : sessions.values()) {
-            Player player = Bukkit.getPlayer(session.getPlayerId());
-            if (player == null || !player.isOnline() || !session.getBounds().getWorld().equals(player.getWorld()))
+            Player player = Bukkit.getPlayer(session.playerId());
+            if (player == null || !player.isOnline() || !session.bounds().getWorld().equals(player.getWorld()))
                 continue;
             
-            drawBounds(player, session.getBounds(), particle, step);
+            drawBounds(player, session.bounds(), particle, step);
         }
     }
 

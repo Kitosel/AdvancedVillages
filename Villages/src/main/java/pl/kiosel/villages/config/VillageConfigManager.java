@@ -85,7 +85,7 @@ public final class VillageConfigManager {
 
 	private ConfigValidator validator(VillageConfigFile file) {
 		switch (file) {
-			case LEVELS:
+			case VILLAGE:
 				return new LevelsConfigValidator(this.plugin);
 			case GUI_COMMON:
 				return new LayoutConfigValidator();

@@ -2,6 +2,7 @@ package pl.kiosel.villages.commands;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -19,9 +20,7 @@ import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.manager.VillageNameGenerator;
 
 import java.io.File;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 public class CommandTest extends RosaCommand {
 
@@ -73,7 +72,7 @@ public class CommandTest extends RosaCommand {
 					break;
 				case "worldedit_test":
 					File file = new File(plugin.getDataFolder(), "schematics/Turret" + "1" + ".schem");
-					Bukkit.getScheduler().runTask(plugin, () -> {
+					plugin.getRosaScheduler().runGlobal(() -> {
 						try {
 							plugin.getHookManager().getWorldEdit().pasteSchematic(file, player.getLocation());
 						} catch (java.io.IOException exception) {
@@ -123,6 +122,19 @@ public class CommandTest extends RosaCommand {
 					plugin.getRosaScheduler().runForEntityLater(player,
 							() -> plugin.getGuiManager().openGUI(player, new TutorialGUI(plugin, false)),
 							() -> {}, 4 * 20L);
+					break;
+				case "fakeblock":
+					plugin.getNMS().getFakeBlockFactory().createForPlayer(player, player.getLocation().add(1, 1, 1), Material.EMERALD_BLOCK);
+					break;
+				case "fakeblocks":
+					Location location1 = player.getLocation().clone();
+					Map<Location, Material> map = new HashMap<>();
+
+					map.put(location1.add(1, 0, 1), Material.EMERALD_BLOCK);
+					map.put(location1.add(1, 1, 1), Material.DIAMOND_BLOCK);
+					map.put(location1.add(1, 2, 1), Material.IRON_BLOCK);
+
+					plugin.getNMS().getFakeBlockFactory().createForPlayer(player, map);
 					break;
 			}
 		}
@@ -207,7 +219,7 @@ public class CommandTest extends RosaCommand {
 			return complete(args[0], List.of(
 					"villages", "adv_title", "adv_actionbar", "test1", "worldedit_test",
 					"addpermission", "villagemembers", "getPermissions", "memory_test",
-					"local", "tutorial", "dev", "setOutpost"
+					"local", "tutorial", "dev", "setOutpost", "fakeblock", "fakeblocks"
 			));
 		}
 		if (args.length == 2) {

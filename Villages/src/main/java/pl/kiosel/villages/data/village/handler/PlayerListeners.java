@@ -21,7 +21,7 @@ import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.PlayerEnterVillageEvent;
 import pl.kiosel.villages.api.events.PlayerExitVillageEvent;
 import pl.kiosel.villages.api.events.VillageListener;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Effects;
 import pl.kiosel.villages.data.village.Village;
@@ -222,22 +222,22 @@ public class PlayerListeners extends VillageListener {
 		if (village.isRegenerationActive()) {
 			player.addPotionEffect(
 					new PotionEffect(Effects.REGENERATION.getPotion().getPotionEffectType().orElseThrow(), 40,
-							toBukkitAmplifier(Settings.EFFECTS_REGENERATION_AMPLIFIER.getInt())));
+							toBukkitAmplifier(VillageSettings.EFFECTS_REGENERATION_AMPLIFIER.getInt())));
 		}
 		if (village.isSpeedActive()) {
 			player.addPotionEffect(
 					new PotionEffect(Effects.SPEED.getPotion().getPotionEffectType().orElseThrow(), 40,
-							toBukkitAmplifier(Settings.EFFECTS_SPEED_AMPLIFIER.getInt())));
+							toBukkitAmplifier(VillageSettings.EFFECTS_SPEED_AMPLIFIER.getInt())));
 		}
 		if (village.isJumpActive()) {
 			player.addPotionEffect(
 					new PotionEffect(Effects.JUMP_BOOST.getPotion().getPotionEffectType().orElseThrow(), 40,
-							toBukkitAmplifier(Settings.EFFECTS_JUMP_BOOST_AMPLIFIER.getInt())));
+							toBukkitAmplifier(VillageSettings.EFFECTS_JUMP_BOOST_AMPLIFIER.getInt())));
 		}
 		if (village.isHasteActive()) {
 			player.addPotionEffect(
 					new PotionEffect(Effects.HASTE.getPotion().getPotionEffectType().orElseThrow(), 40,
-							toBukkitAmplifier(Settings.EFFECTS_HASTE_AMPLIFIER.getInt())));
+							toBukkitAmplifier(VillageSettings.EFFECTS_HASTE_AMPLIFIER.getInt())));
 		}
 	}
 

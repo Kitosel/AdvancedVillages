@@ -107,7 +107,7 @@ public final class DevelopmentConfigValidator implements ConfigValidator {
 	private int highestConfiguredLevel() {
 		if (this.plugin == null) return LevelManager.MAX_LEVEL;
 		int highest = 0;
-		for (String key : this.plugin.getLevelsFile().getKeys(false)) {
+		for (String key : this.plugin.getVillageFile().getKeys("levels",false)) {
 			var matcher = LEVEL.matcher(key);
 			if (!matcher.matches()) continue;
 			try {

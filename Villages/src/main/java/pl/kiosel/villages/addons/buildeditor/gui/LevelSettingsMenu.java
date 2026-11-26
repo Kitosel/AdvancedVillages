@@ -5,8 +5,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.villages.AdvancedVillages;
-import pl.kiosel.villages.addons.buildeditor.LevelEditorField;
 import pl.kiosel.villages.addons.buildeditor.BuildEditorType;
+import pl.kiosel.villages.addons.buildeditor.LevelEditorField;
 import pl.kiosel.villages.addons.buildeditor.VillageBuildEditorManager;
 import pl.kiosel.villages.data.village.level.Level;
 import pl.kiosel.villages.gui.Item;
@@ -68,7 +68,7 @@ public final class LevelSettingsMenu extends Gui {
 
 	private String formatMaterials(Level level) {
 		if (level.getMaterials().isEmpty()) {
-			return "brak";
+			return "none";
 		}
 		return level.getMaterials().entrySet().stream()
 				.map(entry -> entry.getKey().name() + ":" + entry.getValue())

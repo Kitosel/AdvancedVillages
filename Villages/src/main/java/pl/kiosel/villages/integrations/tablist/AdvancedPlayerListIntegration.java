@@ -4,6 +4,7 @@ import org.bukkit.entity.Player;
 import pl.kiosel.playerlist.api.*;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.data.user.User;
+import pl.kiosel.villages.integrations.IntegrationManager;
 import pl.kiosel.villages.integrations.TabListIntegration;
 
 import java.io.IOException;
@@ -20,6 +21,16 @@ public final class AdvancedPlayerListIntegration implements TabListIntegration {
 
 	public AdvancedPlayerListIntegration(AdvancedVillages plugin) {
 		this.plugin = plugin;
+	}
+
+	@Override
+	public String getPluginName() {
+		return getType().getName();
+	}
+
+	@Override
+	public IntegrationManager.Tablists getType() {
+		return IntegrationManager.Tablists.ADVANCEDPLAYERLIST;
 	}
 
 	@Override

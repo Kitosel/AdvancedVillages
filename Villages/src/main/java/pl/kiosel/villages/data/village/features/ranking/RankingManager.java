@@ -61,7 +61,7 @@ public final class RankingManager {
 	}
 
 	public boolean isEnabled() {
-		return this.plugin.isDev() && this.settings.isEnabled();
+		return this.settings.isEnabled();
 	}
 
 	public int getStartingPoints() {

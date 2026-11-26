@@ -1,6 +1,7 @@
 # Cosmetic effects for village creation, upgrades and removal.
 # The per-village switch is available in the village settings GUI.
 # https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Sound.html
+# https://hub.spigotmc.org/javadocs/bukkit/org/bukkit/Particle.html#enum-constant-summary
 enabled: true
 
 creation:
@@ -132,11 +133,12 @@ central-block:
 removal:
   enabled: true
   duration-ticks: 50
-  beep-interval-ticks: 5
-  beep-sound: BLOCK_NOTE_BLOCK_HAT
-  beep-volume: 1.0
-  beep-pitch-start: 0.65
-  beep-pitch-rise: 0.8
+  beep:
+    interval-ticks: 5
+    sound: BLOCK_NOTE_BLOCK_HAT
+    volume: 1.0
+    pitch-start: 0.65
+    pitch-rise: 0.8
   knockback-radius: 4.5
   knockback-strength: 0.75
   knockback-y: 0.4

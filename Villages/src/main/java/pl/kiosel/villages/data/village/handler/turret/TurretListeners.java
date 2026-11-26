@@ -19,7 +19,7 @@ import pl.kiosel.rosacore.utils.PlayerUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
@@ -64,14 +64,15 @@ public class TurretListeners extends VillageListener {
 
 			if (village.isMember(user)) {
 				event.setCancelled(true);
+
 				if (ItemTag.has(hand, "villageHearth")) {
-					event.setCancelled(true);
-					if (Settings.VILLAGE_MAX_LIVES.getInt() <= village.getLives()) {
+					if (VillageSettings.VILLAGE_MAX_LIVES.getInt() <= village.getLives()) {
 						plugin.getVillageMessages().get(Lang.VILLAGE_MAX_LIVES).sendPrefixed(player);
 						player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1.0f, 0.0f);
 						return;
 					}
 					plugin.getLogManager().record(village, VillageLogType.VILLAGE_HEARTH_ADD, player);
+
 					debug("Player " + player.getName() + " added live to a village " + village.getName());
 					village.setLives(village.getLives() + 1);
 

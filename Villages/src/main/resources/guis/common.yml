@@ -19,14 +19,16 @@ gui-tag: "Name your village"
 gui-member-settings: "Village - &7Member Settings"
 gui-remove-member: "&cRemove member"
 gui-delete-village: "&7Do you want to delete village?"
+
 # Outpost titles
 gui-outpost: "Outpost - &6%outpost_name%"
 gui-outpost-name: "Name new Outpost"
-gui-outpost-upgrade: "Outpost - &bUbgrade"
-gui-outpost-settings: "Outops - &cSettings"
+gui-outpost-upgrade: "Outpost - &bUpgrade"
+gui-outpost-settings: "Outpost - &cSettings"
 
 # Tutorial/Settings title
-gui-tutorial: "&6AdvancedVillages setup"
+gui-plugin-settings: "&6AdvancedVillages &7settings"
+gui-tutorial: "&6AdvancedVillages &7setup"
 
 # Crafting title
 gui-crafting: "&8Crafting"
@@ -58,13 +60,16 @@ layout:
   delete-member: { rows: 3, back-slot: 4 }
   member-settings: { rows: 3, back-slot: 8 }
 
+  outpost: { rows: 3, back-slot: 8 }
+
   # CRAFTING GUI
   crafting: { rows: 1, back-slot: 1 }
   crafting-recipe: { rows: 1, back-slot: 1 }
   crafting-editor: { rows: 1, back-slot: 1 }
 
   # TUTORIAL GUI
-  tutorial: { rows: 3, back-slot: 4 }
+  tutorial: { rows: 3, back-slot: 22 }
+  plugin-settings: { rows: 3, back-slot: 22 }
 
 #
 # SHARED GUI ELEMENTS

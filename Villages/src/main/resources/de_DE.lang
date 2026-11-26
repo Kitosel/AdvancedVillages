@@ -32,6 +32,9 @@ general:
   new-version: "&7Neue Plugin-Version verfügbar &e%version% &b%download%"
   download: "Zum Herunterladen hier klicken"
 
+  first-start: "&7Die Ersteinrichtung des Plugins ist noch nicht abgeschlossen."
+  first-start-click: "&7Klicke auf diese Nachricht, um das Plugin einzurichten."
+
 # Befehle
 crafting:
   recipe-saved: '&aDas Rezept &f%recipe% &awurde gespeichert.'
@@ -94,17 +97,17 @@ command:
     already-dying: '&cDieses Dorf hat keine Leben mehr'
     upgrade-failed: '&cDas Dorf konnte nicht verbessert werden. Prüfe die Serverkonsole'
     integration:
-      unavailable: '&cAdvancedPlayerList ist nicht installiert oder seine API ist nicht verfügbar.'
+      unavailable: '&cFür dieses Tablisten-Plugin ist keine aktive Integration verfügbar.'
       installed: '&aDas AdvancedVillages-Tablistenprofil wurde installiert und aktiviert.'
       restored: '&7Das vorherige Tablistenprofil wurde wiederhergestellt: &a%profile%&7.'
-      status: '&7AdvancedPlayerList-Integration — installiert: &f%installed%&7, aktiv: &f%active%&7, ausgewähltes Profil: &f%profile%'
-      error: '&cFehler bei der AdvancedPlayerList-Integration: &7%error%'
+      status: '&7Tablisten-Integration — installiert: &f%installed%&7, aktiv: &f%active%&7, ausgewähltes Layout: &f%profile%'
+      error: '&cFehler bei der Tablisten-Integration: &7%error%'
     usage:
       root: '&c/%command% %admin% <%reload%|%give%|%manage%|%debug%|%integration%>'
       debug: '&c/%command% %admin% %debug% [Besitzer]'
       give: '&c/%command% %admin% %give% <%village_block%|%destroyer%>'
       manage: '&c/%command% %admin% %manage% <Besitzer> <%upgrade%|%lives%|%protection%|%remove%>'
-      integration: '&c/%command% %admin% %integration% %tablist% AdvancedPlayerList <%install%|%restore%|%status%>'
+      integration: '&c/%command% %admin% %integration% %tablist% <AdvancedPlayerList|TAB> <%install%|%restore%|%status%>'
       action: '&c/%command% %admin% %manage% <Besitzer> %action% <%add%|%remove%>'
       number: '&c/%command% %admin% %manage% <Besitzer> %action% <%add%|%remove%> <Zahl>'
       duration: '&c/%command% %admin% %manage% <Besitzer> %action% <%add%|%remove%> <Zahl> <Zeiteinheit>'
@@ -302,7 +305,7 @@ build-editor:
   new-level-started: '&aFür Stufe %level% wurde ein leerer 5x5x10-Bereich mit Steinfundament erstellt'
   setup-canceled: '&cDie Stufenkonfiguration wurde abgebrochen'
   invalid-input: '&cUngültiger Wert. Versuche es erneut'
-  level-config-save-failed: '&clevels.yml konnte nicht gespeichert werden. Prüfe die Serverkonsole'
+  level-config-save-failed: '&cvillage.yml konnte nicht gespeichert werden. Prüfe die Serverkonsole'
   setup-complete: '&aStufe %level% wurde erstellt und ist jetzt aktiv'
   level-updated: '&aDie Einstellungen für Stufe %level% wurden gespeichert'
   setup-started: '&eLege jetzt die Upgrade-Anforderungen für Stufe %level% fest'

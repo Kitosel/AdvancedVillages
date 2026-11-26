@@ -283,7 +283,7 @@ upgrade:
     name: "&cMaximum level"
     lore:
       - "&7The village has reached the "
-      - "&7highest level set in levels.yml."
+      - "&7highest level set in village.yml."
 #
 # BANK
 #
@@ -351,6 +351,7 @@ logs:
     upkeep-paid: { material: GOLD_INGOT, name: "&aUpkeep paid" }
     upkeep-missed: { material: REDSTONE, name: "&cUpkeep missed" }
     upkeep-penalty: { material: WITHER_SKELETON_SKULL, name: "&4Upkeep penalty" }
+    outpost-created: { material: LODESTONE, name: "&aOutpost created" }
 #
 # VILLAGE QUESTS
 # Quest mechanics, targets and rewards are configured in village/quests.yml.

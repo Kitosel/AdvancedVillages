@@ -148,6 +148,6 @@ public final class TablistManager {
 	}
 
 	private boolean isExternallyManaged() {
-		return this.plugin.getIntegrationManager().getTabListIntegration() != null;
+		return !this.plugin.getIntegrationManager().getTabListIntegration().isEmpty();
 	}
 }

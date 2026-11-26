@@ -44,9 +44,9 @@ public final class VillageLogManager {
 		List<VillageLogEntry> loaded = new ArrayList<>();
 		this.storage.load(cutoff, loadLimit, loaded::add);
 
-		loaded.sort(Comparator.comparing(VillageLogEntry::getCreatedAt));
+		loaded.sort(Comparator.comparing(VillageLogEntry::createdAt));
 		loaded.forEach(entry -> {
-			if (this.plugin.getVillageManager().findByUuid(entry.getVillageId()).isPresent()) {
+			if (this.plugin.getVillageManager().findByUuid(entry.villageId()).isPresent()) {
 				this.cache(entry);
 			}
 		});
@@ -137,13 +137,13 @@ public final class VillageLogManager {
 
 		UUID villageId = village.getUUID();
 		this.entries.remove(villageId);
-		this.pending.removeIf(entry -> villageId.equals(entry.getVillageId()));
+		this.pending.removeIf(entry -> villageId.equals(entry.villageId()));
 		this.storage.delete(villageId);
 	}
 
 	private void cache(VillageLogEntry entry) {
 		ConcurrentLinkedDeque<VillageLogEntry> villageEntries = this.entries.computeIfAbsent(
-				entry.getVillageId(), ignored -> new ConcurrentLinkedDeque<>()
+				entry.villageId(), ignored -> new ConcurrentLinkedDeque<>()
 		);
 		villageEntries.addFirst(entry);
 		this.trim(villageEntries);
@@ -151,13 +151,13 @@ public final class VillageLogManager {
 
 	private void cacheOrMerge(VillageLogEntry entry) {
 		ConcurrentLinkedDeque<VillageLogEntry> villageEntries = this.entries.computeIfAbsent(
-				entry.getVillageId(), ignored -> new ConcurrentLinkedDeque<>()
+				entry.villageId(), ignored -> new ConcurrentLinkedDeque<>()
 		);
 		synchronized (villageEntries) {
 			int windowSeconds = this.settings.antiSpamWindowSeconds();
 			if (windowSeconds > 0) {
 				for (VillageLogEntry previous : villageEntries) {
-					if (entry.getCreatedAt().isAfter(previous.getCreatedAt().plusSeconds(windowSeconds))) {
+					if (entry.createdAt().isAfter(previous.createdAt().plusSeconds(windowSeconds))) {
 						break;
 					}
 					VillageLogEntry merged = this.merge(previous, entry);
@@ -177,18 +177,18 @@ public final class VillageLogManager {
 
 	private VillageLogEntry merge(VillageLogEntry previous, VillageLogEntry current) {
 		if (previous == null
-				|| previous.getType() != current.getType()
-				|| !Objects.equals(previous.getActorId(), current.getActorId())) {
+				|| previous.type() != current.type()
+				|| !Objects.equals(previous.actorId(), current.actorId())) {
 			return null;
 		}
 
-		Map<String, String> details = new LinkedHashMap<>(current.getDetails());
-		switch (current.getType()) {
+		Map<String, String> details = new LinkedHashMap<>(current.details());
+		switch (current.type()) {
 			case BANK_DEPOSIT:
 			case BANK_WITHDRAW:
 				details.put("amount", Long.toString(NumberUtils.safeAdd(
-						NumberUtils.parseLongOrZero(previous.getDetails().get("amount")),
-						NumberUtils.parseLongOrZero(current.getDetails().get("amount"))
+						NumberUtils.parseLongOrZero(previous.details().get("amount")),
+						NumberUtils.parseLongOrZero(current.details().get("amount"))
 				)));
 				break;
 			case SETTING_CHANGED:
@@ -210,10 +210,10 @@ public final class VillageLogManager {
 		}
 
 		details.put("count", Long.toString(NumberUtils.safeAdd(
-				Math.max(1L, NumberUtils.parseLongOrZero(previous.getDetails().get("count"))), 1L)));
+				Math.max(1L, NumberUtils.parseLongOrZero(previous.details().get("count"))), 1L)));
 		return new VillageLogEntry(
-				previous.getId(), current.getVillageId(), current.getType(),
-				current.getActorId(), current.getActorName(), current.getCreatedAt(), details
+				previous.id(), current.villageId(), current.type(),
+				current.actorId(), current.actorName(), current.createdAt(), details
 		);
 	}
 
@@ -241,6 +241,6 @@ public final class VillageLogManager {
 	}
 
 	private boolean sameDetail(VillageLogEntry first, VillageLogEntry second, String key) {
-		return Objects.equals(first.getDetails().get(key), second.getDetails().get(key));
+		return Objects.equals(first.details().get(key), second.details().get(key));
 	}
 }

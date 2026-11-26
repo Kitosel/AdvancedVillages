@@ -16,10 +16,8 @@ public final class EditorMenu extends Gui {
 
 		setButton(2, 4, Item.create(Material.NOTE_BLOCK, "Village Builds"), event ->
 				event.getManager().openGUI(player, new VillageEditMenu(plugin, player, manager, this)));
-		if (plugin.isDev()) {
-			setButton(2, 6, Item.create(Material.LODESTONE, "Outpost Builds"), event ->
+		setButton(2, 6, Item.create(Material.LODESTONE, "Outpost Builds"), event ->
 					event.getManager().openGUI(player, new OutpostEditMenu(plugin, player, manager, this)));
-		}
 
 		setButton(3, 9, Item.blank(Item.Blank.EXIT), event -> player.closeInventory());
 	}

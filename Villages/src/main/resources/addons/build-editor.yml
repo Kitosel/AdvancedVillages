@@ -1,4 +1,4 @@
-# Village Global Structures Editor. Requires WorldEdit and `settings.use-worldedit: true`.
+# Village Global Structures Editor. Requires WorldEdit and `settings.use-worldedit: true` in `config.yml`.
 # !---------------------------------!
 # Please use the Build Editor
 # instead of inserting a schematic

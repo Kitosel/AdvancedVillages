@@ -39,25 +39,25 @@ public final class DevelopmentGUI extends VillageMenu {
 
 		int index = 0;
 		for (DevelopmentNode node : plugin.getDevelopmentManager().getNodes()) {
-			GuiItemConfig item = configured("nodes." + node.getId(), defaultSlot(index++),
-					Material.PAPER, node.getId(), List.of());
+			GuiItemConfig item = configured("nodes." + node.id(), defaultSlot(index++),
+					Material.PAPER, node.id(), List.of());
 			if (!item.isEnabled()) continue;
-			boolean unlocked = plugin.getDevelopmentManager().isUnlocked(village, node.getId());
+			boolean unlocked = plugin.getDevelopmentManager().isUnlocked(village, node.id());
 			setButton(item.getSlot(), this.createNodeItem(node, item, unlocked),
 					event -> this.purchase(node));
 		}
 	}
 
 	private ItemStack createNodeItem(DevelopmentNode node, GuiItemConfig item, boolean unlocked) {
-		Object[] nodePlaceholders = {"id", node.getId(), "cost", node.getCost(),
-				"level", node.getRequiredVillageLevel()};
+		Object[] nodePlaceholders = {"id", node.id(), "cost", node.cost(),
+				"level", node.requiredVillageLevel()};
 		String name = replace(item.getName(), nodePlaceholders);
 		List<String> lore = item.getLore().stream()
 				.map(line -> replace(line, nodePlaceholders))
 				.collect(Collectors.toCollection(ArrayList::new));
 		if (!lore.isEmpty()) lore.add("");
 
-		boolean levelMet = village.getLevel().getLevel() >= node.getRequiredVillageLevel();
+		boolean levelMet = village.getLevel().getLevel() >= node.requiredVillageLevel();
 		boolean requirementsMet = plugin.getDevelopmentManager().requirementsMet(village, node);
 		String status = unlocked
 				? text("status.unlocked", "&aUnlocked")
@@ -65,12 +65,12 @@ public final class DevelopmentGUI extends VillageMenu {
 				? text("status.available", "&eClick to unlock")
 				: text("status.locked", "&cLocked");
 		lore.add(status);
-		lore.add(text("cost", "&7Cost: &6%cost%$", "cost", node.getCost()));
+		lore.add(text("cost", "&7Cost: &6%cost%$", "cost", node.cost()));
 		lore.add(text("level", "&7Required village level: &f%level%",
-				"level", node.getRequiredVillageLevel()));
+				"level", node.requiredVillageLevel()));
 
-		if (!node.getRequirements().isEmpty()) {
-			String requirements = node.getRequirements().stream()
+		if (!node.requirements().isEmpty()) {
+			String requirements = node.requirements().stream()
 					.map(plugin.getDevelopmentManager()::getNode)
 					.filter(java.util.Objects::nonNull)
 					.map(plugin.getDevelopmentManager()::getNodeName)
@@ -78,10 +78,10 @@ public final class DevelopmentGUI extends VillageMenu {
 			lore.add(text("requires", "&7Requires: &f%nodes%", "nodes", requirements));
 		}
 
-		if (!node.getBonuses().isEmpty()) {
+		if (!node.bonuses().isEmpty()) {
 			lore.add("");
 			lore.add(text("bonuses.title", "&dBonuses:"));
-			for (Map.Entry<DevelopmentBonus, Integer> bonus : node.getBonuses().entrySet()) {
+			for (Map.Entry<DevelopmentBonus, Integer> bonus : node.bonuses().entrySet()) {
 				lore.add(this.bonusLine(bonus.getKey(), bonus.getValue()));
 			}
 		}
@@ -143,7 +143,7 @@ public final class DevelopmentGUI extends VillageMenu {
 
 	private void purchase(DevelopmentNode node) {
 		if (!hasPermission(VillagePermission.DEVELOPMENT_BUY)) return;
-		DevelopmentPurchaseResult result = plugin.getDevelopmentManager().unlock(viewer, village, node.getId());
+		DevelopmentPurchaseResult result = plugin.getDevelopmentManager().unlock(viewer, village, node.id());
 		switch (result) {
 			case SUCCESS:
 				playSound(ZSound.ENTITY_PLAYER_LEVELUP, 1.0f, 1.2f);
@@ -154,14 +154,14 @@ public final class DevelopmentGUI extends VillageMenu {
 				return;
 			case LEVEL_REQUIRED:
 				villageMessages.sendPrefixed(viewer, Lang.DEVELOPMENT_LEVEL_REQUIRED,
-						"level", node.getRequiredVillageLevel());
+						"level", node.requiredVillageLevel());
 				return;
 			case PREREQUISITE_REQUIRED:
 				villageMessages.sendPrefixed(viewer, Lang.DEVELOPMENT_PREREQUISITE_REQUIRED);
 				return;
 			case NOT_ENOUGH_BANK:
 				villageMessages.sendPrefixed(viewer, Lang.DEVELOPMENT_NOT_ENOUGH_BANK,
-						"cost", node.getCost(), "bank", village.getBank());
+						"cost", node.cost(), "bank", village.getBank());
 				return;
 			default:
 				villageMessages.sendPrefixed(viewer, Lang.ADDON_DISABLED, "addon", "development");

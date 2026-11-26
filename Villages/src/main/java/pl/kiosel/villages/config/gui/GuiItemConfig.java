@@ -26,7 +26,7 @@ public final class GuiItemConfig {
 		this.material = material;
 		this.amount = amount;
 		this.name = name;
-		this.lore = List.copyOf(lore);
+		this.lore = lore == null ? null : List.copyOf(lore);
 		this.glow = glow;
 		this.enabled = enabled;
 	}

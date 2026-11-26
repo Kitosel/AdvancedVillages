@@ -1,6 +1,5 @@
 package pl.kiosel.villages.data.village.features.quest;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
@@ -28,7 +27,6 @@ import pl.kiosel.rosacore.listener.RosaListener;
 import pl.kiosel.villages.AdvancedVillages;
 
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
@@ -61,7 +59,7 @@ public final class QuestListener extends RosaListener {
 		if (this.placedBlocks.untrack(event.getBlock())) {
 			BlockPosition position = BlockPosition.of(event.getBlock());
 			this.ignoredBlockDrops.add(position);
-			Bukkit.getScheduler().runTask(this.plugin, () -> this.ignoredBlockDrops.remove(position));
+			plugin.getRosaScheduler().runGlobal(() -> this.ignoredBlockDrops.remove(position));
 			return;
 		}
 		this.questManager.record(event.getPlayer(), QuestType.BREAK_BLOCK,
@@ -202,40 +200,25 @@ public final class QuestListener extends RosaListener {
 		return Math.min(possibleCrafts, craftsBySpace) * result.getAmount();
 	}
 
-	private static final class BlockPosition {
-		private final UUID worldId;
-		private final int x;
-		private final int y;
-		private final int z;
-
-		private BlockPosition(UUID worldId, int x, int y, int z) {
-			this.worldId = worldId;
-			this.x = x;
-			this.y = y;
-			this.z = z;
-		}
+	private record BlockPosition(UUID worldId, int x, int y, int z) {
 
 		private static BlockPosition of(Block block) {
-			return new BlockPosition(block.getWorld().getUID(),
-					block.getX(), block.getY(), block.getZ());
-		}
-
-		@Override
-		public boolean equals(Object object) {
-			if (this == object) {
-				return true;
+				return new BlockPosition(block.getWorld().getUID(),
+						block.getX(), block.getY(), block.getZ());
 			}
-			if (!(object instanceof BlockPosition)) {
-				return false;
-			}
-			BlockPosition other = (BlockPosition) object;
-			return this.x == other.x && this.y == other.y && this.z == other.z
-					&& this.worldId.equals(other.worldId);
-		}
 
-		@Override
-		public int hashCode() {
-			return Objects.hash(this.worldId, this.x, this.y, this.z);
-		}
+			@Override
+			public boolean equals(Object object) {
+				if (this == object) {
+					return true;
+				}
+				if (!(object instanceof BlockPosition)) {
+					return false;
+				}
+				BlockPosition other = (BlockPosition) object;
+				return this.x == other.x && this.y == other.y && this.z == other.z
+						&& this.worldId.equals(other.worldId);
+			}
+
 	}
 }

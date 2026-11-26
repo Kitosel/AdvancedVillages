@@ -3,6 +3,7 @@ package pl.kiosel.villages.addons.firststeps;
 import pl.kiosel.rosacore.config.ConfigSaveResult;
 import pl.kiosel.rosacore.config.RosaConfig;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.config.Settings;
 import pl.kiosel.villages.config.VillageConfigFile;
 
 import java.util.EnumMap;
@@ -59,7 +60,7 @@ public final class TutorialSession {
 			changed.add(setting);
 			setting.write(this.plugin, this.selected.get(setting), touchedFiles);
 		}
-		if (changed.isEmpty()) return true;
+		if (changed.isEmpty() && !this.onJoin) return true;
 
 		for (VillageConfigFile file : touchedFiles) {
 			RosaConfig config = this.plugin.getConfigurationManager().get(file);
@@ -75,11 +76,19 @@ public final class TutorialSession {
 		}
 
 		if (this.onJoin) {
-			this.plugin.getCoreConfig().set("first-steps-completed", true);
-			this.plugin.getCoreConfig().save();
+			String path = Settings.FIRST_STEPS.getPath();
+			this.plugin.getCoreConfig().set(path, true);
+			ConfigSaveResult result = this.plugin.getCoreConfig().save();
+			if (!result.isSuccess()) {
+				this.plugin.getRosaLogger().warning("Could not save first-run setup completion: " + result.getProblems());
+				if (result.getCause() != null)
+					this.plugin.getRosaLogger().log(Level.WARNING, "First-run completion save failure", result.getCause());
+				this.plugin.getCoreConfig().set(path, false);
+			}
 		}
 		this.plugin.reloadConfig();
 		if (!this.plugin.wasLastConfigReloadSuccessful()) return false;
+		if (this.onJoin && !Settings.FIRST_STEPS.getBoolean()) return false;
 		this.initial.clear();
 		this.initial.putAll(this.selected);
 		return true;

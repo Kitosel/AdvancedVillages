@@ -1,0 +1,3 @@
+new-outpost:
+  input-name: "*NAME*"
+  output-prompt: "Name your outpost"

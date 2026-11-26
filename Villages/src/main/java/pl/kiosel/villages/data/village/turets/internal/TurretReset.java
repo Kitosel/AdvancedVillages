@@ -3,8 +3,8 @@ package pl.kiosel.villages.data.village.turets.internal;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.data.village.turets.Turret;
-import pl.kiosel.villages.config.Settings;
 
 public class TurretReset extends Turret {
 
@@ -23,7 +23,7 @@ public class TurretReset extends Turret {
         int y = location.getBlockY();
         int z = location.getBlockZ();
 
-        if (Settings.VILLAGE_REMOVE_BEACONS.getBoolean()) {
+        if (VillageSettings.VILLAGE_REMOVE_BEACONS.getBoolean()) {
             set(world, x + 1, y - 2, z + 1);
             set(world, x + 1, y - 2, z - 1);
             set(world, x - 1, y - 2, z + 1);

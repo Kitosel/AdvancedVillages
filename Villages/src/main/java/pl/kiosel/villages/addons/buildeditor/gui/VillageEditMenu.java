@@ -7,6 +7,7 @@ import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.addons.buildeditor.VillageBuildEditorManager;
 import pl.kiosel.villages.data.village.Upgrade;
+import pl.kiosel.villages.data.village.level.LevelManager;
 import pl.kiosel.villages.gui.Item;
 
 import java.util.ArrayList;
@@ -24,7 +25,7 @@ public class VillageEditMenu extends Gui {
 		setDefaultItem(Item.blank(Item.Blank.BLACK));
 
 		for (Integer level : plugin.getLevelManager().getLevels().keySet()) {
-			if (level < 1 || level > VillageBuildEditorManager.MAX_LEVEL) {
+			if (level < 1 || level > LevelManager.MAX_LEVEL) {
 				continue;
 			}
 			int row = level <= 5 ? 2 : 3;
@@ -41,7 +42,7 @@ public class VillageEditMenu extends Gui {
 		}
 
 		int nextLevel = manager.getNextAvailableLevel();
-		if (nextLevel <= VillageBuildEditorManager.MAX_LEVEL) {
+		if (nextLevel <= LevelManager.MAX_LEVEL) {
 			boolean pendingSetup = manager.getSchematicFile(nextLevel).isFile();
 			setButton(4, 5, createNewLevelItem(nextLevel, pendingSetup, manager), event -> {
 				exit();

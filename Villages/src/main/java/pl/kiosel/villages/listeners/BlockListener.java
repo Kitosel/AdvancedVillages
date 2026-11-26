@@ -13,7 +13,7 @@ import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.VillageCreateEvent;
 import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.user.VillagePermission;
 import pl.kiosel.villages.data.village.Village;
@@ -23,7 +23,6 @@ import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.data.village.level.Level;
 import pl.kiosel.villages.manager.VillageUtils;
 
-import java.sql.SQLException;
 import java.time.Duration;
 import java.time.Instant;
 
@@ -37,13 +36,7 @@ public class BlockListener extends VillageListener {
 	public void onBlock(BlockPlaceEvent event) {
 		Block block = event.getBlock();
 		if (!isSameType(block.getType(), Material.NOTE_BLOCK)) return;
-		/*boolean villageBlockTag = ItemTag.has(event.getItemInHand(), "villageBlock");
-		boolean legacyVillageBlock = event.getItemInHand().hasItemMeta()
-				&& Objects.requireNonNull(event.getItemInHand().getItemMeta()).hasDisplayName()
-				&& event.getItemInHand().getItemMeta().hasLore()
-				&& event.getItemInHand().getItemMeta().getDisplayName().equalsIgnoreCase(
-						plugin.getVillageMessages().get(Lang.VILLAGE_BLOCK_NAME).toString());*/
-		if (!hasTag(event.getItemInHand(), "villageBlock") /*&& !legacyVillageBlock*/) return;
+		if (!hasTag(event.getItemInHand(), "villageBlock")) return;
 		Player player = event.getPlayer();
 
 		User user = getUser(player);
@@ -60,13 +53,13 @@ public class BlockListener extends VillageListener {
 			return;
 		}
 
-		int minDistance = Math.max(1, Settings.VILLAGE_MINIMAL_DISTANCE.getInt());
+		int minDistance = Math.max(1, VillageSettings.VILLAGE_MINIMAL_DISTANCE.getInt());
 		if (plugin.getVillageUtils().isVillageNearby(block.getLocation(), minDistance + 10)) {
 			sendLocalized(player, Lang.VILLAGE_NEARBY, "distance", minDistance);
 			return;
 		}
 
-		int spawnMinDistance = Math.max(1, Settings.VILLAGE_SPAWN_MINIMAL_DISTANCE.getInt());
+		int spawnMinDistance = Math.max(1, VillageSettings.VILLAGE_SPAWN_MINIMAL_DISTANCE.getInt());
 		if (plugin.getVillageUtils().isSpawnNearby(block.getLocation(), spawnMinDistance)) {
 			sendLocalized(player, Lang.VILLAGE_SPAWN, "distance", spawnMinDistance);
 			return;
@@ -81,8 +74,8 @@ public class BlockListener extends VillageListener {
 
 		if (!plugin.getUpgradeManager().canUpgrade(player, level)) return;
 
-		int lives = Math.max(1, Settings.VILLAGE_DEFAULT_LIVES.getInt());
-		if (lives > Settings.VILLAGE_MAX_LIVES.getInt()) {
+		int lives = Math.max(1, VillageSettings.VILLAGE_DEFAULT_LIVES.getInt());
+		if (lives > VillageSettings.VILLAGE_MAX_LIVES.getInt()) {
 			getLogger().info("The default health points are greater than the maximum health points configured in the config file ");
 		}
 
@@ -112,26 +105,22 @@ public class BlockListener extends VillageListener {
 		village.setPvP(true);
 		village.setProtection(Instant.now().plus(duration));
 
-		try {
-			plugin.getVillageUtils().createVillage(village);
-		} catch (SQLException e) {
-			throw new RuntimeException(e);
-		}
+		plugin.getVillageUtils().createVillage(village);
+
 		user.setPermissions(VillagePermission.OWNER);
 		plugin.getLogManager().record(village, VillageLogType.VILLAGE_CREATED, player);
 
-		getScheduler().runGlobal(() -> {
+		getScheduler().runAt(block.getLocation(), () -> {
 			plugin.getVillageAnimationManager().playCreation(village);
-			plugin.getUpgradeManager().upgrade(village);
+			plugin.getUpgradeManager().createTurret(village);
 			village.teleportHome(player);
 		});
 
-		VillageUtils.replaceWithM(village, plugin.getVillageMessages().text(Lang.CREATED))
-				.with("time", plugin.getVillageMessages().formatDuration(duration))
-				.sendMessage(player);
+		getVillageMessage(Lang.CREATED, village).with("time", plugin.getVillageMessages().formatDuration(duration)).sendMessage(player);
 	}
 
 	private boolean isBuildAreaClear(Location center) {
+		if (!VillageSettings.VILLAGE_CLEAR_AREA.get()) return true;
 		World world = center.getWorld();
 		if (world == null) return false;
 

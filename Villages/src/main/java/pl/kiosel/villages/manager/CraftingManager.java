@@ -48,7 +48,6 @@ public final class CraftingManager {
 	public void createRecipe() {
 		this.plugin.getDebug().debug("Creating recipes");
 		for (RecipeType type : RecipeType.values()) {
-			if (type == RecipeType.OUTPOST && !this.plugin.isDev()) continue;
 			CraftingRecipeData data = this.loadRecipe(type);
 			this.recipeData.put(type, data);
 			this.recipeBuilders.put(type, data.toRecipeBuilder(this.plugin));

@@ -17,7 +17,7 @@ public class PlaceholderVillage extends PlaceholderExpansion {
     }
 
     @Override
-    public @NotNull String getIdentifier() { return "AdvancedVillages"; }
+    public @NotNull String getIdentifier() { return "advancedvillages"; }
 
     @Override
     public @NotNull String getAuthor() { return "Kiosel"; }
@@ -44,12 +44,12 @@ public class PlaceholderVillage extends PlaceholderExpansion {
         }
 
 		switch (params) {
-			case "player-specialization":
+			case "specialization":
 				return user.getSpecialization()
 						.map(plugin.getSpecializationManager()::getDisplayName)
 						.orElse("");
 			case "role":
-				return plugin.getRoleManager().getRole(user).getName();
+				return plugin.getRoleManager().getRole(user).name();
 			case "owner":
 				return village.getOwner().getName();
             case "size":

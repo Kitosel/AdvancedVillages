@@ -35,7 +35,7 @@ public final class DiplomacyListener extends RosaListener {
 	public void onDamage(EntityDamageByEntityEvent event) {
 		if (!(event.getEntity() instanceof Player victim)
 				|| !this.manager.isEnabled()
-				|| !this.manager.getSettings().isPreventAlliedFriendlyFire()) {
+				|| !this.manager.getSettings().preventAlliedFriendlyFire()) {
 			return;
 		}
 		Player attacker = attacker(event.getDamager());
@@ -64,7 +64,7 @@ public final class DiplomacyListener extends RosaListener {
 		}
 	}
 
-	private static Player attacker(Entity damager) {
+	private Player attacker(Entity damager) {
 		if (damager instanceof Player player) return player;
 		if (damager instanceof Projectile projectile) {
 			ProjectileSource shooter = projectile.getShooter();

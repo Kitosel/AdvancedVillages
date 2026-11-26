@@ -46,19 +46,16 @@ public final class VillageGUI extends VillageMenu {
 		GuiItemConfig exit =
 				item("village-main.exit", 44, Material.ARROW, "&cExit", List.of());
 
-		setItem(settings, true, GUIS.SETTINGS);
-		setItem(members, true, GUIS.RESIDENT);
-		setItem(bank, plugin.getEconomy() != null, GUIS.BANK);
-		setItem(store, true, GUIS.STORE);
-		setItem(effects, true, GUIS.EFFECTS);
-		setItem(upgrade, true, GUIS.UPGRADE);
-		setItem(quests, plugin.getQuestManager().isEnabled(), GUIS.QUESTS);
-
-		if (plugin.isDev()) {
-			setItem(specialist, plugin.getSpecializationManager().isEnabled(), GUIS.SPECIALIZATIONS);
-			setItem(diplomacy, plugin.getDiplomacyManager().isEnabled(), GUIS.DIPLOMACY);
-			setItem(development, plugin.getDevelopmentManager().isEnabled(), GUIS.DEVELOPMENT);
-		}
+		setMenuItem(settings, true, GUIS.SETTINGS);
+		setMenuItem(members, true, GUIS.RESIDENT);
+		setMenuItem(bank, plugin.getEconomy() != null, GUIS.BANK);
+		setMenuItem(store, true, GUIS.STORE);
+		setMenuItem(effects, true, GUIS.EFFECTS);
+		setMenuItem(upgrade, true, GUIS.UPGRADE);
+		setMenuItem(quests, plugin.getQuestManager().isEnabled(), GUIS.QUESTS);
+		setMenuItem(specialist, plugin.getSpecializationManager().isEnabled(), GUIS.SPECIALIZATIONS);
+		setMenuItem(diplomacy, plugin.getDiplomacyManager().isEnabled(), GUIS.DIPLOMACY);
+		setMenuItem(development, plugin.getDevelopmentManager().isEnabled(), GUIS.DEVELOPMENT);
 
 		if (exit.isEnabled())
 			setButton(exit.getSlot(), exit.createItem(), event -> {
@@ -67,7 +64,7 @@ public final class VillageGUI extends VillageMenu {
 			});
 	}
 
-	private void setItem(GuiItemConfig item, boolean enabled, GUIS type) {
+	private void setMenuItem(GuiItemConfig item, boolean enabled, GUIS type) {
 		if (item == null) return;
 		if (!enabled) return;
 		if (!item.isEnabled()) return;

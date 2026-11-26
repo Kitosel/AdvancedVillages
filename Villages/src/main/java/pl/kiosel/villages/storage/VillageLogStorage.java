@@ -52,15 +52,15 @@ public final class VillageLogStorage {
 		this.plugin.getDataManager().withTransaction(session -> {
 			Set<String> touchedVillages = new LinkedHashSet<>();
 			for (VillageLogEntry entry : entries) {
-				touchedVillages.add(entry.getVillageId().toString());
+				touchedVillages.add(entry.villageId().toString());
 				session.upsert(TABLE, DatabaseValues.create()
-						.set("id", entry.getId())
-						.set("village_uuid", entry.getVillageId())
-						.set("type", entry.getType())
-						.set("actor_uuid", entry.getActorId())
-						.set("actor_name", entry.getActorName())
-						.set("created_at", entry.getCreatedAt())
-						.set("details", encodeDetails(entry.getDetails())), "id");
+						.set("id", entry.id())
+						.set("village_uuid", entry.villageId())
+						.set("type", entry.type())
+						.set("actor_uuid", entry.actorId())
+						.set("actor_name", entry.actorName())
+						.set("created_at", entry.createdAt())
+						.set("details", encodeDetails(entry.details())), "id");
 			}
 
 			long cutoff = Instant.now().minusSeconds(Math.max(1, retentionDays) * 86_400L).toEpochMilli();

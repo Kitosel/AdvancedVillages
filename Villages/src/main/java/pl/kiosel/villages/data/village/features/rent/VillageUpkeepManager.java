@@ -43,7 +43,7 @@ public final class VillageUpkeepManager implements Feature {
 		Instant now = Instant.now();
 		for (Village village : this.plugin.getVillageManager().getVillages()) {
 			this.states.computeIfAbsent(village.getUUID(), ignored ->
-					new VillageUpkeepState(village.getUUID(), now.plus(this.settings.getInterval()), 0));
+					new VillageUpkeepState(village.getUUID(), now.plus(this.settings.interval()), 0));
 		}
 	}
 
@@ -72,7 +72,7 @@ public final class VillageUpkeepManager implements Feature {
 
 	@Override
 	public boolean isEnabled() {
-		return this.settings.isEnabled() && plugin.getEconomy() != null;
+		return this.settings.enabled() && plugin.getEconomy() != null;
 	}
 
 	public boolean isAutomaticPayment(Village village) {
@@ -91,7 +91,7 @@ public final class VillageUpkeepManager implements Feature {
 
 		VillageUpkeepState state = this.state(village);
 		village.removeBank(cost);
-		this.completePayment(village, state, Instant.now().plus(this.settings.getInterval()), cost, actor,
+		this.completePayment(village, state, Instant.now().plus(this.settings.interval()), cost, actor,
 				Lang.UPKEEP_SOURCE_BANK);
 		return true;
 	}
@@ -105,20 +105,20 @@ public final class VillageUpkeepManager implements Feature {
 				|| !this.plugin.getEconomy().withdraw(actor, cost)) return false;
 
 		VillageUpkeepState state = this.state(village);
-		this.completePayment(village, state, Instant.now().plus(this.settings.getInterval()), cost, actor,
+		this.completePayment(village, state, Instant.now().plus(this.settings.interval()), cost, actor,
 				Lang.UPKEEP_SOURCE_BALANCE);
 		return true;
 	}
 
 	public boolean canPayNow(Village village) {
 		if (!this.isEnabled() || village == null) return false;
-		Instant paymentOpens = this.state(village).getNextPayment().minus(this.settings.getManualPaymentWindow());
+		Instant paymentOpens = this.state(village).getNextPayment().minus(this.settings.manualPaymentWindow());
 		return !Instant.now().isBefore(paymentOpens);
 	}
 
 	public Duration getManualPaymentAvailableIn(Village village) {
 		if (village == null) return Duration.ZERO;
-		Instant paymentOpens = this.state(village).getNextPayment().minus(this.settings.getManualPaymentWindow());
+		Instant paymentOpens = this.state(village).getNextPayment().minus(this.settings.manualPaymentWindow());
 		Duration remaining = Duration.between(Instant.now(), paymentOpens);
 		return remaining.isNegative() ? Duration.ZERO : remaining;
 	}
@@ -132,11 +132,11 @@ public final class VillageUpkeepManager implements Feature {
 		radius = Math.min(1_000_000L, Math.max(0L, radius));
 		long side = Math.max(1L, radius * 2L + 1L);
 		long area = side * side;
-		long regionUnits = (area + this.settings.getRegionBlockUnit() - 1L) / this.settings.getRegionBlockUnit();
-		long result = this.settings.getBaseCost()
-				+ level * this.settings.getCostPerLevel()
-				+ members * this.settings.getCostPerMember()
-				+ regionUnits * this.settings.getCostPerRegionUnit();
+		long regionUnits = (area + this.settings.regionBlockUnit() - 1L) / this.settings.regionBlockUnit();
+		long result = this.settings.baseCost()
+				+ level * this.settings.costPerLevel()
+				+ members * this.settings.costPerMember()
+				+ regionUnits * this.settings.costPerRegionUnit();
 		return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, result));
 	}
 
@@ -189,7 +189,7 @@ public final class VillageUpkeepManager implements Feature {
 		int missed = state.getMissedPayments();
 		if (state.isAutomaticPayment() && village.getBank() >= cost) {
 			village.removeBank(cost);
-			this.completePayment(village, state, now.plus(this.settings.getInterval()), cost, null,
+			this.completePayment(village, state, now.plus(this.settings.interval()), cost, null,
 					Lang.UPKEEP_SOURCE_BANK);
 			return;
 		} else {
@@ -199,8 +199,8 @@ public final class VillageUpkeepManager implements Feature {
 					"amount", cost, "missing", missing, "missed", missed);
 			village.broadcast(this.plugin.getVillageMessages().prefixedText(Lang.UPKEEP_MISSED,
 					"cost", cost, "missing", missing, "missed", missed));
-			if (this.settings.getLifePenalty() > 0 && missed >= this.settings.getMissedBeforePenalty()) {
-				int lost = Math.min(village.getLives(), this.settings.getLifePenalty());
+			if (this.settings.lifePenalty() > 0 && missed >= this.settings.missedBeforePenalty()) {
+				int lost = Math.min(village.getLives(), this.settings.lifePenalty());
 				village.updateLives(value -> value - lost);
 				missed = 0;
 				this.plugin.getLogManager().recordSystem(village, VillageLogType.UPKEEP_PENALTY,
@@ -209,7 +209,7 @@ public final class VillageUpkeepManager implements Feature {
 						"lives", lost));
 			}
 		}
-		state.update(now.plus(this.settings.getInterval()), missed);
+		state.update(now.plus(this.settings.interval()), missed);
 	}
 
 	private void completePayment(Village village, VillageUpkeepState state, Instant nextPayment,
@@ -230,6 +230,6 @@ public final class VillageUpkeepManager implements Feature {
 	private VillageUpkeepState state(Village village) {
 		if (village == null) throw new IllegalArgumentException("village cannot be null");
 		return this.states.computeIfAbsent(village.getUUID(), ignored ->
-				new VillageUpkeepState(village.getUUID(), Instant.now().plus(this.settings.getInterval()), 0));
+				new VillageUpkeepState(village.getUUID(), Instant.now().plus(this.settings.interval()), 0));
 	}
 }

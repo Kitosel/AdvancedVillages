@@ -1,14 +1,14 @@
 package pl.kiosel.villages.data;
 
 import pl.kiosel.villages.AdvancedVillages;
-import pl.kiosel.villages.storage.Dataloader;
+import pl.kiosel.villages.storage.DataLoader;
 
 import java.util.logging.Level;
 
 public class DataSaveTask implements Runnable {
 
 	private final AdvancedVillages plugin;
-	private final Dataloader dataModel;
+	private final DataLoader dataModel;
 	private final boolean fullSave;
 
 	public DataSaveTask(AdvancedVillages plugin, boolean fullSave) {

@@ -1,5 +1,5 @@
 # All built-in variables follow the simple format %name%.
-# Examples: %player_name%, %player_points%, %village_tag%, %village_upkeep-cost%, %playertop-points-1%.
+# Examples: %player_name%, %player_points%, %village_tag%, %village_upkeep-cost%, %playertop_points_1%.
 # The PlaceholderAPI also works and is executed after the AdvancedVillages variables.
 
 # How many ticks should the data be refreshed every (20 ticks = 1 second)?

@@ -30,11 +30,8 @@ public class InviteCommand extends AVSubCommand {
 	@Override
 	public VillagePermission getVillagePermission() { return VillagePermission.INVITE; }
 
-	private final AdvancedVillages plugin;
-
 	public InviteCommand(AdvancedVillages plugin) {
 		super(plugin, CommandLang.INVITE);
-		this.plugin = plugin;
 	}
 
 	@Override

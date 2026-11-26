@@ -1,6 +1,5 @@
 package pl.kiosel.villages.manager;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
@@ -36,13 +35,13 @@ public class VillageRemoveManager {
 	}
 
 	public void removeVillage(Village village, boolean animation) {
-		Location location = village.getLocation().get().clone();
+		Location location = village.getLocation().orElseThrow().clone();
 		long animationDuration = plugin.getVillageAnimationManager().playRemoval(village, animation);
 		plugin.getVillageManager().deleteVillage(village);
 
 		long delay = animationDuration > 0 ? animationDuration : 5L;
 
-		Bukkit.getScheduler().runTaskLater(plugin, () -> {
+		plugin.getRosaScheduler().runAtLater(location, () -> {
 			if (animationDuration == 0 && location.getWorld() != null) {
 				ZParticle.EXPLOSION.spawn(location, 2);
 			}

@@ -8,7 +8,7 @@ import pl.kiosel.rosacore.gui.GuiClickEvent;
 import pl.kiosel.rosacore.input.ChatInput;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.config.gui.GuiItemConfig;
 import pl.kiosel.villages.data.user.User;
@@ -17,7 +17,7 @@ import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.gui.VillageGUIManager;
 import pl.kiosel.villages.gui.VillageMenu;
-import pl.kiosel.villages.manager.VillageUtils;
+import pl.kiosel.villages.manager.ValidateManager;
 import pl.kiosel.villages.manager.teleport.TeleportManager;
 
 import java.util.List;
@@ -138,8 +138,8 @@ public final class SettingsGUI extends VillageMenu {
 
 	private void submit(Player player, String input) {
 		String tag = input == null ? "" : input.trim();
-		int maxLength = Settings.VILLAGE_MAX_TAG_LENGTH.getInt();
-		VillageUtils.ValidTag valid = VillageUtils.validate(tag, maxLength);
+		int maxLength = VillageSettings.VILLAGE_MAX_TAG_LENGTH.getInt();
+		ValidateManager.ValidTag valid = ValidateManager.validateVillageTag(tag, maxLength);
 		switch (valid) {
 			case OCCUPIED:
 				getVillageMessages().sendPrefixed(player, Lang.TAG_TRY_AGAIN);

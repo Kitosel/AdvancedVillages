@@ -46,8 +46,8 @@ public final class WarCommand extends AVSubCommand {
 	@Override
 	public boolean isAvailable(CommandSender sender) {
 		if (!diplomacyManager.isEnabled()
-				|| !diplomacyManager.getSettings().isWarsEnabled()) {
-			sendLocalized(sender, Lang.ADDON_DISABLED, "addon", "diplomacy/war");
+				|| !diplomacyManager.getSettings().warsEnabled()) {
+			sendLocalized((Player) sender, Lang.ADDON_DISABLED, "addon", "diplomacy/war");
 			return false;
 		}
 		return true;
@@ -147,7 +147,7 @@ public final class WarCommand extends AVSubCommand {
 			for (VillageWar war : wars) {
 				Village enemy = diplomacyManager.getOtherVillage(war, village);
 				if (enemy == null) continue;
-				VillageWar.Snapshot snapshot = war.snapshot();
+				VillageWar.WarSnapshot snapshot = war.snapshot();
 				boolean attacker = snapshot.getAttackerVillageId().equals(village.getUUID());
 				WarState state = war.getState(now);
 				Duration remaining;
@@ -194,7 +194,7 @@ public final class WarCommand extends AVSubCommand {
 			default: message = Lang.DIPLOMACY_UNAVAILABLE;
 		}
 		sendLocalized(player, message,
-				"cost", diplomacyManager.getSettings().getDeclarationCost());
+				"cost", diplomacyManager.getSettings().declarationCost());
 	}
 
 	private List<String> actions() {

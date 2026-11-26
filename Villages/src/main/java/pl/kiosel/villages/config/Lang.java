@@ -75,6 +75,8 @@ public enum Lang implements MessageKey {
 	OFF("general.off"),
 	UPDATE("general.new-version"),
 	DOWNLOAD("general.download"),
+	FIRST_START("general.first-start"),
+	FIRST_START_CLICK("general.first-start-click"),
 
 	TELEPORT("teleport.teleporting"),
 	TELEPORTED("teleport.teleported"),

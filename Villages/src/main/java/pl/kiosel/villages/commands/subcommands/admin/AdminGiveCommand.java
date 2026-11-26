@@ -52,18 +52,15 @@ public final class AdminGiveCommand extends AdminSubCommand {
 	@Override
 	public List<String> tabComplete(Player player, User user, String[] args) {
 		if (args.length != 2) return EMPTY;
-		List<String> list = new ArrayList<>(List.of(
+		return new ArrayList<>(List.of(
 				getCommand(CommandLang.ADMIN_GIVE_DESTROYER),
 				getCommand(CommandLang.ADMIN_GIVE_VILLAGE),
 				getCommand(CommandLang.ADMIN_GIVE_DESTROYER_HEARTH),
 				getCommand(CommandLang.ADMIN_GIVE_VILLAGE_HEARTH),
-				getCommand(CommandLang.ADMIN_GIVE_VILLAGE_HEARTH_PART)
+				getCommand(CommandLang.ADMIN_GIVE_VILLAGE_HEARTH_PART),
+				getCommand(CommandLang.ADMIN_GIVE_OUTPOST),
+				getCommand(CommandLang.ADMIN_GIVE_OUTPOST_CORE)
 		));
-		if (plugin.isDev()) {
-			list.add(getCommand(CommandLang.ADMIN_GIVE_OUTPOST));
-			list.add(getCommand(CommandLang.ADMIN_GIVE_OUTPOST_CORE));
-		}
-		return list;
 	}
 
 	private ItemStack createItem(String input) {
@@ -82,13 +79,11 @@ public final class AdminGiveCommand extends AdminSubCommand {
 		if (isCommand(input, CommandLang.ADMIN_GIVE_VILLAGE_HEARTH_PART)) {
 			return this.plugin.getApi().createHearthPart();
 		}
-		if (plugin.isDev()) {
-			if (isCommand(input, CommandLang.ADMIN_GIVE_OUTPOST)) {
-				return this.plugin.getApi().createOutpostBlock();
-			}
-			if (isCommand(input, CommandLang.ADMIN_GIVE_OUTPOST_CORE)) {
-				return this.plugin.getApi().createOutpostCore();
-			}
+		if (isCommand(input, CommandLang.ADMIN_GIVE_OUTPOST)) {
+			return this.plugin.getApi().createOutpostBlock();
+		}
+		if (isCommand(input, CommandLang.ADMIN_GIVE_OUTPOST_CORE)) {
+			return this.plugin.getApi().createOutpostCore();
 		}
 		return null;
 	}

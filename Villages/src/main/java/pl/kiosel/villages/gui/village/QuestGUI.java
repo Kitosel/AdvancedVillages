@@ -41,18 +41,18 @@ public final class QuestGUI extends VillageMenu {
 				Math.max(9, menuConfig.getSize() - 1));
 
 		for (VillageQuestView view : views) {
-			QuestDefinition definition = view.getDefinition();
+			QuestDefinition definition = view.definition();
 			GuiItemConfig visual = item("tasks." + definition.getId(), slot,
 					Material.PAPER, definition.getId(), List.of());
 			if (!visual.isEnabled()) continue;
 			int questSlot = slot++;
 			ItemStack item = this.createQuestItem(view, visual);
-			if (!view.isActive() && !view.isCompleted()) {
+			if (!view.active() && !view.completed()) {
 				setButton(questSlot, item, event -> {
 					if (!hasPermission(VillagePermission.QUEST_TOGGLE)) return;
-					if (plugin.getQuestManager().activate(event.getPlayer(), village, view.getDefinition())) {
+					if (plugin.getQuestManager().activate(event.getPlayer(), village, view.definition())) {
 						plugin.getLogManager().record(village, VillageLogType.QUEST_ACTIVATE, event.getPlayer());
-						villageMessages.sendPrefixed(event.getPlayer(), Lang.QUESTS_ACTIVATED, "quest", this.questName(view.getDefinition()));
+						villageMessages.sendPrefixed(event.getPlayer(), Lang.QUESTS_ACTIVATED, "quest", this.questName(view.definition()));
 						playSound(ZSound.ENTITY_EXPERIENCE_ORB_PICKUP, 1.0f, 1.0f);
 						reopen(GUIS.QUESTS);
 					}
@@ -64,7 +64,7 @@ public final class QuestGUI extends VillageMenu {
 	}
 
 	private ItemStack createQuestItem(VillageQuestView view, GuiItemConfig visual) {
-		QuestDefinition definition = view.getDefinition();
+		QuestDefinition definition = view.definition();
 		List<String> lore = new ArrayList<>();
 		lore.add(definition.getPeriod() == QuestPeriod.DAILY
 				? guiText("period.daily", "&eDaily quest")
@@ -74,26 +74,26 @@ public final class QuestGUI extends VillageMenu {
 			lore.addAll(visual.getLore());
 		}
 		lore.add("");
-		if (view.isCompleted()) {
+		if (view.completed()) {
 			lore.add(guiText("status.completed", "&aCompleted! &7(%progress%/%required%)",
-					"progress", view.getProgress(),
+					"progress", view.progress(),
 					"required", definition.getRequiredAmount()));
-			lore.add(this.progressBar(view.getProgress(), definition.getRequiredAmount()));
-		} else if (view.isActive()) {
+			lore.add(this.progressBar(view.progress(), definition.getRequiredAmount()));
+		} else if (view.active()) {
 			lore.add(guiText("status.active", "&aActive - progress is being collected"));
 			lore.add(guiText("status.progress", "&7Progress: &e%progress%&7/&e%required%",
-					"progress", view.getProgress(),
+					"progress", view.progress(),
 					"required", definition.getRequiredAmount()));
-			lore.add(this.progressBar(view.getProgress(), definition.getRequiredAmount()));
+			lore.add(this.progressBar(view.progress(), definition.getRequiredAmount()));
 		} else {
 			lore.add(guiText("status.inactive", "&cInactive - progress is not being collected"));
 			lore.add(guiText("status.activate", "&eClick to activate this quest for the village."));
 		}
 		lore.add(guiText("reset", "&7Resets in: &f%time%",
-				"time", villageMessages.formatDuration(view.getUntilReset())));
+				"time", villageMessages.formatDuration(view.untilReset())));
 		this.addRewards(lore, definition.getReward());
 
-		return visual.createItem(visual.getName(), lore, view.isCompleted() || visual.isGlow());
+		return visual.createItem(visual.getName(), lore, view.completed() || visual.isGlow());
 	}
 
 	private String questName(QuestDefinition definition) {
@@ -104,18 +104,18 @@ public final class QuestGUI extends VillageMenu {
 	private void addRewards(List<String> lore, QuestReward reward) {
 		lore.add("");
 		lore.add(guiText("rewards.title", "&6Rewards:"));
-		int bankReward = plugin.getDevelopmentManager().applyQuestBankReward(village, reward.getBank());
+		int bankReward = plugin.getDevelopmentManager().applyQuestBankReward(village, reward.bank());
 		if (bankReward > 0) {
 			lore.add(guiText("rewards.bank", "&7 • Village bank: &6%amount%$",
 					"amount", bankReward));
 		}
-		if (reward.getExperience() > 0) {
+		if (reward.experience() > 0) {
 			lore.add(guiText("rewards.experience", "&7 • Every online member: &e%amount% XP",
-					"amount", reward.getExperience()));
+					"amount", reward.experience()));
 		}
-		if (reward.getPoints() > 0) {
+		if (reward.points() > 0) {
 			lore.add(guiText("rewards.points", "&7 • Every member: &b%amount% points",
-					"amount", reward.getPoints()));
+					"amount", reward.points()));
 		}
 	}
 

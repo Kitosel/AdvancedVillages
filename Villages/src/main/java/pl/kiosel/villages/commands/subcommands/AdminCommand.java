@@ -27,10 +27,9 @@ public final class AdminCommand extends AdminSubCommand {
 				new AdminGiveCommand(plugin),
 				new AdminManageCommand(plugin),
 				new AdminDebugCommand(plugin),
-				new AdminIntegrationCommand(plugin)
+				new AdminIntegrationCommand(plugin),
+				new AdminSettingsCommand(plugin)
 		));
-		if (plugin.isDev())
-			refreshed.add(new AdminSettingsCommand(plugin));
 		setSubCommands(refreshed);
 	}
 
@@ -56,6 +55,6 @@ public final class AdminCommand extends AdminSubCommand {
 
 	@Override
 	protected void onUnknownSubCommand(CommandSender sender, String input) {
-		sendLocalized(sender, Lang.COMMAND_UNKNOWN, "input", input);
+		sendLocalized((Player) sender, Lang.COMMAND_UNKNOWN, "input", input);
 	}
 }

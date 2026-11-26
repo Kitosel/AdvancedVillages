@@ -1,13 +1,15 @@
 package pl.kiosel.villages.data.outpost;
 
+import lombok.Getter;
 import org.bukkit.Location;
 import pl.kiosel.rosacore.location.LocationUtils;
 import pl.kiosel.villages.AdvancedVillages;
-import pl.kiosel.villages.data.outpost.turets.TurretReset;
+import pl.kiosel.villages.data.outpost.turets.TurretResetOutpost;
 import pl.kiosel.villages.data.outpost.turets.TurretSetGreen;
 import pl.kiosel.villages.data.outpost.turets.TurretSetRed;
 import pl.kiosel.villages.data.outpost.turets.TurretSetWhite;
 import pl.kiosel.villages.data.village.Village;
+import pl.kiosel.villages.data.village.VillageManager;
 import pl.kiosel.villages.data.village.turets.Turret;
 import pl.kiosel.villages.data.village.turets.worldedit.WorldEditTurret;
 import pl.kiosel.villages.storage.OutpostStorage;
@@ -15,6 +17,7 @@ import pl.kiosel.villages.storage.OutpostStorage;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.function.Function;
 import java.util.logging.Level;
 
 public final class OutpostManager {
@@ -25,25 +28,31 @@ public final class OutpostManager {
 
 	private final AdvancedVillages plugin;
 	private final OutpostStorage storage;
-	private final ConcurrentMap<UUID, Outpost> outposts = new ConcurrentHashMap<>();
+	private final ConcurrentMap<UUID, Outpost> outpostsByUuid = new ConcurrentHashMap<>();
+	@Getter private final Collection<Outpost> outpostsView = Collections.unmodifiableCollection(this.outpostsByUuid.values());
+
 	private final Turret[] internalStructures = {
 			new TurretSetWhite(), new TurretSetRed(), new TurretSetGreen()
 	};
-	private final TurretReset reset = new TurretReset();
+	private final TurretResetOutpost reset = new TurretResetOutpost();
 
 	public OutpostManager(AdvancedVillages plugin) {
 		this.plugin = plugin;
 		this.storage = new OutpostStorage(plugin);
 	}
 
+	public boolean isEnabled() {
+		return plugin.getOutpostFile().getBoolean("enabled", true);
+	}
+
 	public void load() {
-		this.outposts.clear();
-		this.storage.load(outpost -> this.outposts.put(outpost.getUuid(), outpost));
-		this.plugin.getDebug().debug("Loaded outposts: " + this.outposts.size());
+		this.outpostsByUuid.clear();
+		this.storage.load(outpost -> this.outpostsByUuid.put(outpost.getUuid(), outpost));
+		this.plugin.getDebug().debug("Loaded outpostsByUuid: " + this.outpostsByUuid.size());
 	}
 
 	public void save(boolean ignoreUnchanged) {
-		for (Outpost outpost : this.outposts.values()) {
+		for (Outpost outpost : this.outpostsByUuid.values()) {
 			if (ignoreUnchanged && !outpost.wasChanged()) continue;
 			try {
 				this.storage.save(outpost);
@@ -56,72 +65,80 @@ public final class OutpostManager {
 
 	public void add(Outpost outpost) {
 		Objects.requireNonNull(outpost, "outpost");
-		Outpost existing = this.outposts.putIfAbsent(outpost.getUuid(), outpost);
+		Outpost existing = this.outpostsByUuid.putIfAbsent(outpost.getUuid(), outpost);
 		if (existing != null && existing != outpost) {
 			throw new IllegalArgumentException("An outpost with UUID " + outpost.getUuid() + " is already loaded");
 		}
 		try {
 			this.storage.save(outpost);
 		} catch (RuntimeException exception) {
-			this.outposts.remove(outpost.getUuid(), outpost);
+			this.outpostsByUuid.remove(outpost.getUuid(), outpost);
 			throw exception;
 		}
 	}
 
 	public void delete(Outpost outpost) {
 		if (outpost == null) return;
-		if (this.outposts.remove(outpost.getUuid(), outpost)) {
+		if (this.outpostsByUuid.remove(outpost.getUuid(), outpost)) {
 			this.storage.delete(outpost.getUuid());
 		}
 	}
 
 	public void deleteByVillage(Village village) {
 		if (village == null) return;
-		this.outposts.values().removeIf(outpost -> outpost.getVillage().equals(village));
+		this.outpostsByUuid.values().removeIf(outpost -> outpost.getVillage().equals(village));
 		this.storage.deleteByVillage(village.getUUID());
 	}
 
-	public Collection<Outpost> getOutposts() {
-		return Collections.unmodifiableCollection(new ArrayList<>(this.outposts.values()));
+	public Collection<Outpost> getOutpostsByUuid() {
+		return Collections.unmodifiableCollection(new ArrayList<>(this.outpostsByUuid.values()));
 	}
 
-	public List<Outpost> getOutposts(Village village) {
+	public List<Outpost> getOutpostsByVillage(Village village) {
 		if (village == null) return Collections.emptyList();
-		return this.outposts.values().stream()
+		return this.outpostsByUuid.values().stream()
 				.filter(outpost -> outpost.getVillage().equals(village))
 				.sorted(Comparator.comparing(Outpost::getBorn))
 				.toList();
 	}
 
 	public int count(Village village) {
-		return this.getOutposts(village).size();
+		return this.getOutpostsByVillage(village).size();
 	}
 
 	public Optional<Outpost> findByUuid(UUID uuid) {
-		return uuid == null ? Optional.empty() : Optional.ofNullable(this.outposts.get(uuid));
+		return uuid == null ? Optional.empty() : Optional.ofNullable(this.outpostsByUuid.get(uuid));
 	}
 
 	public Optional<Outpost> findAt(Location location) {
 		if (location == null) return Optional.empty();
-		return this.outposts.values().stream().filter(outpost -> outpost.contains(location)).findFirst();
+		return this.outpostsByUuid.values().stream().filter(outpost -> outpost.contains(location)).findFirst();
 	}
 
 	public Optional<Outpost> findCore(Location location) {
 		if (location == null) return Optional.empty();
-		return this.outposts.values().stream()
+		return this.outpostsByUuid.values().stream()
 				.filter(outpost -> outpost.getLocation().map(center -> LocationUtils.isLocationMatching(center, location)).orElse(false))
 				.findFirst();
 	}
 
 	public Optional<Outpost> findStructure(Location location) {
 		if (location == null) return Optional.empty();
-		return this.outposts.values().stream().filter(outpost -> outpost.containsStructure(location)).findFirst();
+		return this.outpostsByUuid.values().stream().filter(outpost -> outpost.containsStructure(location)).findFirst();
+	}
+
+	private Optional<Outpost> findByValue(String value, boolean ignoreCase, Function<Outpost, String> extractor) {
+		if (value == null || value.isBlank()) return Optional.empty();
+		return this.outpostsByUuid.values().stream()
+				.filter(Objects::nonNull)
+				.filter(outpost -> VillageManager.matches(extractor.apply(outpost), value, ignoreCase))
+				.findFirst();
 	}
 
 	public boolean isNearby(Location location, int minimumDistance) {
 		if (location == null || location.getWorld() == null) return false;
 		long distanceSquared = (long) Math.max(0, minimumDistance) * Math.max(0, minimumDistance);
-		return this.outposts.values().stream().anyMatch(outpost -> outpost.getLocation().map(center ->
+		return this.outpostsByUuid.values().stream().anyMatch(outpost -> outpost.getLocation().map(center ->
 				center.getWorld() != null && center.getWorld().equals(location.getWorld())
 						&& horizontalDistanceSquared(center, location) < distanceSquared).orElse(false));
 	}
@@ -168,7 +185,7 @@ public final class OutpostManager {
 	}
 
 	public void clear() {
-		this.outposts.clear();
+		this.outpostsByUuid.clear();
 	}
 
 	private long horizontalDistanceSquared(Location first, Location second) {

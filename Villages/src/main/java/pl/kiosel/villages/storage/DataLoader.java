@@ -11,13 +11,13 @@ import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.logging.Level;
 
-public class Dataloader {
+public class DataLoader {
 
 	@Getter private final String usersTable;
 	@Getter private final String villagesTable;
 	private final AdvancedVillages plugin;
 
-	public Dataloader(AdvancedVillages plugin) {
+	public DataLoader(AdvancedVillages plugin) {
 		this.plugin = plugin;
 
 		this.usersTable = plugin.getDataManager().getTablePrefix() + "users";
@@ -28,9 +28,7 @@ public class Dataloader {
 		this.loadUsers();
 		this.loadVillage();
 
-		if (this.plugin.getOutpostManager() != null)
-			this.plugin.getOutpostManager().load();
-
+		this.plugin.getOutpostManager().load();
 		this.plugin.getRoleManager().load();
 		this.plugin.getQuestManager().load();
 		this.plugin.getLogManager().load();
@@ -40,13 +38,19 @@ public class Dataloader {
 	}
 
 	public void loadUsers() {
+		plugin.getDebug().debug("Loading users");
 		this.plugin.getDataManager().withConnection(connection -> {
 			try (Statement statement = connection.createStatement();
 				 ResultSet result = statement.executeQuery("SELECT * FROM " + this.usersTable)) {
 				while (result.next()) {
 					String userName = result.getString("name");
+					String uuid = result.getString("uuid");
 					if (UserValidator.validateUsername(userName) != UserValidator.NameResult.VALID) {
 						plugin.getDebug().debug("Skipping loading of user '" + userName + "' - name is invalid");
+						continue;
+					}
+					if (!UserValidator.validateUUID(uuid)) {
+						plugin.getDebug().debug("Skipping loading of user '" + userName + "' - uuid is invalid");
 						continue;
 					}
 					DatabaseUserSerializer.deserialize(result);

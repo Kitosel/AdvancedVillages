@@ -16,7 +16,7 @@ import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.VillageAttackEvent;
 import pl.kiosel.villages.api.events.VillageListener;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.diplomacy.DiplomacyAttackResult;
@@ -84,7 +84,7 @@ public class AttackOnVillageListener extends VillageListener {
 					return;
 				}
 
-				if (!Settings.VILLAGE_ATTACK_WHEN_OFFLINE.getBoolean()
+				if (!VillageSettings.VILLAGE_ATTACK_WHEN_OFFLINE.getBoolean()
 						&& village.getOnlineMembers().isEmpty()) {
 					plugin.getVillageMessages().get(Lang.VILLAGE_PROTECTED_OFFLINE).sendPrefixed(player);
 					player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BLOCK_BIT, 1.0f, 0.0f);

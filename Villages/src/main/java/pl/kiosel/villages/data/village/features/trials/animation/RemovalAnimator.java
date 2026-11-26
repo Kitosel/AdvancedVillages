@@ -40,33 +40,33 @@ public final class RemovalAnimator {
         tnt.setVelocity(new Vector(0, 0.65, 0));
         ZParticle.SMOKE.spawn(center, 24, 0.3, 0.3, 0.3, 0.01);
 
-        new BukkitRunnable() {
-            private int tick;
+        plugin.getRosaScheduler().runGlobalTimer(new BukkitRunnable() {
+                    private int tick;
 
-            @Override
-            public void run() {
-                if (center.getWorld() == null) {
-                    cancel();
-                    return;
-                }
+                    @Override
+                    public void run() {
+                        if (center.getWorld() == null) {
+                            cancel();
+                            return;
+                        }
 
-                if (tick % settings.getBeepIntervalTicks() == 0) {
-                    float pitch = (float) (settings.getBeepPitchStart()
-                            + tick / (double) duration * settings.getBeepPitchRise());
-                    settings.getBeepSound().play(center, settings.getBeepVolume(), pitch);
-                    ZParticle.CRIT.spawn(center.clone().add(0, 0.8, 0),
-                            8, 0.2, 0.2, 0.2, 0.01);
-                }
+                        if (tick % settings.getBeepIntervalTicks() == 0) {
+                            float pitch = (float) (settings.getBeepPitchStart()
+                                    + tick / (double) duration * settings.getBeepPitchRise());
+                            settings.getBeepSound().play(center, settings.getBeepVolume(), pitch);
+                            ZParticle.CRIT.spawn(center.clone().add(0, 0.8, 0),
+                                    8, 0.2, 0.2, 0.2, 0.01);
+                        }
 
-                if (tick >= duration) {
-                    ZParticle.EXPLOSION.spawn(center, 3, 0.25, 0.25, 0.25, 0);
-                    pushPlayers(center);
-                    cancel();
-                    return;
-                }
-                tick++;
-            }
-        }.runTaskTimer(plugin, 0L, 1L);
+                        if (tick >= duration) {
+                            ZParticle.EXPLOSION.spawn(center, 3, 0.25, 0.25, 0.25, 0);
+                            pushPlayers(center);
+                            cancel();
+                            return;
+                        }
+                        tick++;
+                    }
+                }, 0L, 1L);
         return duration;
     }
 

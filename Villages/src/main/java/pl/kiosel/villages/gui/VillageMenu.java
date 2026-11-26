@@ -173,8 +173,7 @@ public abstract class VillageMenu extends PagedGui {
 	protected List<String> replacePlayer(List<String> strings, OfflinePlayer player) {
 		List<String> list = new ArrayList<>();
 		for (String line : strings) {
-			String replace = plugin.getMessages().newMessage(line).with(plugin.getVillageMessages().playerPlaceholders(player)).legacy();
-			list.add(replace);
+			list.add(plugin.getMessages().newMessage(line).with(plugin.getVillageMessages().playerPlaceholders(player)).legacy());
 		}
 		return list;
 	}

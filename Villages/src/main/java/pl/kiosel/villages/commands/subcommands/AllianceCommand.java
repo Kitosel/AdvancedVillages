@@ -48,8 +48,8 @@ public final class AllianceCommand extends AVSubCommand {
 	@Override
 	public boolean isAvailable(CommandSender sender) {
 		if (!diplomacyManager.isEnabled()
-				|| !diplomacyManager.getSettings().isAlliancesEnabled()) {
-			sendLocalized(sender, Lang.ADDON_DISABLED, "addon", "diplomacy/alliance");
+				|| !diplomacyManager.getSettings().alliancesEnabled()) {
+			sendLocalized((Player) sender, Lang.ADDON_DISABLED, "addon", "diplomacy/alliance");
 			return false;
 		}
 		return true;
@@ -145,18 +145,18 @@ public final class AllianceCommand extends AVSubCommand {
 		List<Village> pending = diplomacyManager.getPendingAllianceSenders(village);
 		plugin.getVillageMessages().send(player, Lang.SEPARATOR);
 		plugin.getVillageMessages().send(player, Lang.DIPLOMACY_ALLIANCE_LIST_HEADER,
-				"count", allies.size(), "max", diplomacyManager.getSettings().getMaximumAlliances());
+				"count", allies.size(), "max", diplomacyManager.getSettings().maximumAlliances());
 		if (allies.isEmpty()) {
 			plugin.getVillageMessages().send(player, Lang.DIPLOMACY_ALLIANCE_LIST_EMPTY);
 		} else {
 			for (Village ally : allies) {
-				VillageUtils.replaceWithM(ally, plugin.getVillageMessages().text(Lang.DIPLOMACY_ALLIANCE_LIST_ENTRY)).sendMessage(player);
+				VillageUtils.replaceWithMessage(ally, plugin.getVillageMessages().text(Lang.DIPLOMACY_ALLIANCE_LIST_ENTRY)).sendMessage(player);
 			}
 		}
 		if (!pending.isEmpty()) {
 			plugin.getVillageMessages().send(player, Lang.DIPLOMACY_ALLIANCE_PENDING_HEADER);
 			for (Village sender : pending) {
-				VillageUtils.replaceWithM(sender, plugin.getVillageMessages().text(Lang.DIPLOMACY_ALLIANCE_LIST_ENTRY)).sendMessage(player);
+				VillageUtils.replaceWithMessage(sender, plugin.getVillageMessages().text(Lang.DIPLOMACY_ALLIANCE_LIST_ENTRY)).sendMessage(player);
 			}
 		}
 		plugin.getVillageMessages().send(player, Lang.SEPARATOR);

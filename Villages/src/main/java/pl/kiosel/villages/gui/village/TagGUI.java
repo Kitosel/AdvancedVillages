@@ -7,12 +7,12 @@ import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.rosacore.gui.GuiManager;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.data.village.Village;
 import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.gui.Item;
-import pl.kiosel.villages.manager.VillageUtils;
+import pl.kiosel.villages.manager.ValidateManager;
 
 public final class TagGUI extends AnvilGui {
 
@@ -45,8 +45,8 @@ public final class TagGUI extends AnvilGui {
 	private void submit() {
 		String input = getInputText();
 		String tag = input == null ? "" : input.trim();
-		int maxLength = Settings.VILLAGE_MAX_TAG_LENGTH.getInt();
-		VillageUtils.ValidTag valid = VillageUtils.validate(tag, maxLength);
+		int maxLength = VillageSettings.VILLAGE_MAX_TAG_LENGTH.getInt();
+		ValidateManager.ValidTag valid = ValidateManager.validateVillageTag(tag, maxLength);
 		switch (valid) {
 			case OCCUPIED:
 				setInputText(message(Lang.TAG_TRY_AGAIN));

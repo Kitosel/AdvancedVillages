@@ -26,7 +26,7 @@ header:
   lines:
     - ''
     - '&6Advanced&bVillages'
-    - '&7Hi &6{villages_player-name}'
+    - '&7Hi &6{player_name}'
     - ''
 
 footer:

@@ -8,7 +8,7 @@ import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.api.events.VillageUpgradeEvent;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.Settings;
+import pl.kiosel.villages.config.VillageSettings;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.config.gui.GuiItemConfig;
 import pl.kiosel.villages.data.user.VillagePermission;
@@ -98,7 +98,7 @@ public final class UpgradeGUI extends VillageMenu {
 			exit();
 			return;
 		}
-		if (!village.isTag() && !Settings.VILLAGE_UPGRADE_NO_TAG.getBoolean()) {
+		if (!village.isTag() && !VillageSettings.VILLAGE_UPGRADE_NO_TAG.getBoolean()) {
 			getVillageMessages().get(Lang.VILLAGE_MUST_HAVE_TAG).sendPrefixed(viewer);
 			return;
 		}

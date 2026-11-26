@@ -16,18 +16,16 @@ public class CraftingGUI extends Gui {
 
 		setDefaultItem(Item.blank(Item.Blank.WHITE));
 
-		setButton(2, 3, plugin.getApi().createVillageBlock(),
+		setButton(2, 2, plugin.getApi().createVillageBlock(),
 				event -> openRecipe(plugin, event.getPlayer(), plugin.getCraftingManager().getVillage()));
-		setButton(2, 5, plugin.getApi().createDestroyer(),
+		setButton(2, 4, plugin.getApi().createDestroyer(),
 				event -> openRecipe(plugin, event.getPlayer(), plugin.getCraftingManager().getDestroyer()));
-		setButton(2, 7, plugin.getApi().createHearth(),
+		setButton(2, 6, plugin.getApi().createHearth(),
 				event -> openRecipe(plugin, event.getPlayer(), plugin.getCraftingManager().getHearth()));
+		setButton(2, 8, plugin.getApi().createOutpostBlock(),
+			event -> openRecipe(plugin, event.getPlayer(), plugin.getCraftingManager().getOutpost()));
 
-		if (plugin.isDev())
-			setButton(2, 9, plugin.getApi().createOutpostBlock(),
-				event -> openRecipe(plugin, event.getPlayer(), plugin.getCraftingManager().getOutpost()));
-
-		setButton(3, 9, Item.blank(Item.Blank.EXIT), (event) -> event.getPlayer().closeInventory());
+		setButton(3, 5, Item.blank(Item.Blank.EXIT), (event) -> event.getPlayer().closeInventory());
 	}
 
 	private void openRecipe(AdvancedVillages plugin, Player player, RecipeBuilder recipe) {

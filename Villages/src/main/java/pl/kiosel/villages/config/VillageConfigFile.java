@@ -6,7 +6,6 @@ public enum VillageConfigFile {
 
 	CONFIG("config.yml"),
 	DATABASE("database.yml", false),
-	LEVELS("levels.yml"),
 	COMMANDS("command.yml"),
 
 	BUILD_EDITOR("addons/build-editor.yml"),
@@ -18,15 +17,18 @@ public enum VillageConfigFile {
 	GUI_COMMON("guis/common.yml"),
 	GUI_SETTINGS("guis/settings.yml"),
 	GUI_VILLAGE("guis/village.yml"),
-	GUI_OUTPOST("guis/outpost.yml", true,true),
+	GUI_OUTPOST("guis/outpost.yml"),
 
 	VILLAGE("village/village.yml"),
 	ANIMATIONS("village/animation.yml"),
 	SPECIALIZATION("village/specializations.yml"),
 	QUESTS("village/quests.yml"),
 	LOGS("village/logs.yml"),
+	RENT("village/rent.yml"),
+	DIPLOMACY("village/diplomacy.yml"),
+	RANKING("village/ranking.yml"),
 	DEVELOPMENT("village/development.yml"),
-	OUTPOSTS("village/outposts.yml", true, true);
+	OUTPOSTS("village/outposts.yml");
 
 	@Getter private final String path;
 	@Getter private final boolean editable;

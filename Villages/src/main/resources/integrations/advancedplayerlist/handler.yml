@@ -9,22 +9,22 @@ avPlayerOverview:
     - ''
     - ' &c&lSTATISTICS'
     - ''
-    - ' &7Nick: &b{villages_player-name}'
+    - ' &7Nick: &b%player_name%'
     - ''
-    - ' &7Points: &b{villages_player-points}'
-    - ' &7Kills: &b{villages_player-kills}'
-    - ' &7Deaths: &b{villages_player-deaths}'
-    - ' &7Assists: &b{villages_player-assists}'
-    - ' &7KDR: &b{villages_player-kdr}'
+    - ' &7Points: &b%advancedvillages_player_points%'
+    - ' &7Kills: &b%advancedvillages_player_kills%'
+    - ' &7Deaths: &b%advancedvillages_player_deaths%'
+    - ' &7Assists: &b%advancedvillages_player_assists%'
+    - ' &7KDR: &b%advancedvillages_player_kdr%'
     - ''
     - ' &b&lINFORMATION'
     - ''
-    - ' &7Ping: &b{villages_player-ping}ms'
-    - ' &7TPS: &b{server_tps}'
+    - ' &7Ping: &b%player_ping%ms'
+    - ' &7TPS: &b%server_tps%'
     - ''
-    - ' &7Online: &b{villages_server-online}'
+    - ' &7Online: &b%advancedvillages_server_online%'
     - ''
-    - ' &7Time: &b{villages_time-hour}:{villages_time-minute}:{villages_time-second}'
+    - ' &7Time: &b%server_time_dd/MM/yyyy%'
     - ''
 
 avVillageOverview:
@@ -35,22 +35,22 @@ avVillageOverview:
     - ''
     - ' &c&lVILLAGE STATISTICS'
     - ''
-    - ' &7Village: &b{villages_village-tag}'
+    - ' &7Village: &b%advancedvillages_village_tag%'
     - ''
-    - ' &7Points: &b{villages_village-avg-points}'
-    - ' &7Kills: &b{villages_village-kills}'
-    - ' &7Deaths: &b{villages_village-deaths}'
-    - ' &7Assists: &b{villages_village-assists}'
-    - ' &7KDR: &b{villages_village-kdr}'
+    - ' &7Points: &b%advancedvillages_village_avg_points%'
+    - ' &7Kills: &b%advancedvillages_village_kills%'
+    - ' &7Deaths: &b%advancedvillages_village_deaths%'
+    - ' &7Assists: &b%advancedvillages_village_assists%'
+    - ' &7KDR: &b%advancedvillages_village_kdr%'
     - ''
-    - ' &7Lives: &b{villages_village-lives-symbol} &8(&b{villages_village-lives}&8)'
+    - ' &7Lives: &b%advancedvillages_village_lives-symbol% &8(&b%advancedvillages_village_lives%&8)'
     - ''
-    - ' &7Level: &b{villages_village-level}'
-    - ' &7Members: &b{villages_village-members-online}&7/{villages_village-members-all}'
-    - ' &7Allies: &a{villages_village-allies}'
-    - ' &7Wars: &c{villages_village-wars}'
+    - ' &7Level: &b%advancedvillages_village_level%'
+    - ' &7Members: &b%advancedvillages_village_members-online%&7/%advancedvillages_village_members_all%'
+    - ' &7Allies: &a%advancedvillages_village_allies%'
+    - ' &7Wars: &c%advancedvillages_village_wars%'
     - ''
-    - ' &7Protection: &b{villages_village-protection-time}'
+    - ' &7Protection: &b%advancedvillages_village_protection_time%'
     - ''
 
 avPlayerRanking:
@@ -68,64 +68,64 @@ avPlayerRanking:
         - text: ' &6&lTOP &8- &b&lPLAYER DEATHS'
           delay: 200
     - ''
-    - ' &7Players: &b{villages_server-player-count}'
+    - ' &7Players: &b%advancedvillages_server-player-count%'
     - ''
     - amount: 1
       text:
-        - { text: ' &b1. &7{villages_playertop-points-1}', delay: 200 }
-        - { text: ' &b1. &7{villages_playertop-kills-1}', delay: 200 }
-        - { text: ' &b1. &7{villages_playertop-deaths-1}', delay: 200 }
+        - { text: ' &b1. &7%advancedvillages_playertop_points_1%', delay: 200 }
+        - { text: ' &b1. &7%advancedvillages_playertop_kills_1%', delay: 200 }
+        - { text: ' &b1. &7%advancedvillages_playertop_deaths_1%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b2. &7{villages_playertop-points-2}', delay: 200 }
-        - { text: ' &b2. &7{villages_playertop-kills-2}', delay: 200 }
-        - { text: ' &b2. &7{villages_playertop-deaths-2}', delay: 200 }
+        - { text: ' &b2. &7%advancedvillages_playertop_points_2%', delay: 200 }
+        - { text: ' &b2. &7%advancedvillages_playertop_kills_2%', delay: 200 }
+        - { text: ' &b2. &7%advancedvillages_playertop_deaths_2%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b3. &7{villages_playertop-points-3}', delay: 200 }
-        - { text: ' &b3. &7{villages_playertop-kills-3}', delay: 200 }
-        - { text: ' &b3. &7{villages_playertop-deaths-3}', delay: 200 }
+        - { text: ' &b3. &7%advancedvillages_playertop_points_3%', delay: 200 }
+        - { text: ' &b3. &7%advancedvillages_playertop_kills_3%', delay: 200 }
+        - { text: ' &b3. &7%advancedvillages_playertop_deaths_3%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b4. &7{villages_playertop-points-4}', delay: 200 }
-        - { text: ' &b4. &7{villages_playertop-kills-4}', delay: 200 }
-        - { text: ' &b4. &7{villages_playertop-deaths-4}', delay: 200 }
+        - { text: ' &b4. &7%advancedvillages_playertop_points_4%', delay: 200 }
+        - { text: ' &b4. &7%advancedvillages_playertop_kills_4%', delay: 200 }
+        - { text: ' &b4. &7%advancedvillages_playertop_deaths_4%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b5. &7{villages_playertop-points-5}', delay: 200 }
-        - { text: ' &b5. &7{villages_playertop-kills-5}', delay: 200 }
-        - { text: ' &b5. &7{villages_playertop-deaths-5}', delay: 200 }
+        - { text: ' &b5. &7%advancedvillages_playertop_points_5%', delay: 200 }
+        - { text: ' &b5. &7%advancedvillages_playertop_kills_5%', delay: 200 }
+        - { text: ' &b5. &7%advancedvillages_playertop_deaths_5%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b6. &7{villages_playertop-points-6}', delay: 200 }
-        - { text: ' &b6. &7{villages_playertop-kills-6}', delay: 200 }
-        - { text: ' &b6. &7{villages_playertop-deaths-6}', delay: 200 }
+        - { text: ' &b6. &7%advancedvillages_playertop_points_6%', delay: 200 }
+        - { text: ' &b6. &7%advancedvillages_playertop_kills_6%', delay: 200 }
+        - { text: ' &b6. &7%advancedvillages_playertop_deaths_6%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b7. &7{villages_playertop-points-7}', delay: 200 }
-        - { text: ' &b7. &7{villages_playertop-kills-7}', delay: 200 }
-        - { text: ' &b7. &7{villages_playertop-deaths-7}', delay: 200 }
+        - { text: ' &b7. &7%advancedvillages_playertop_points_7%', delay: 200 }
+        - { text: ' &b7. &7%advancedvillages_playertop_kills_7%', delay: 200 }
+        - { text: ' &b7. &7%advancedvillages_playertop_deaths_7%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b8. &7{villages_playertop-points-8}', delay: 200 }
-        - { text: ' &b8. &7{villages_playertop-kills-8}', delay: 200 }
-        - { text: ' &b8. &7{villages_playertop-deaths-8}', delay: 200 }
+        - { text: ' &b8. &7%advancedvillages_playertop_points_8%', delay: 200 }
+        - { text: ' &b8. &7%advancedvillages_playertop_kills_8%', delay: 200 }
+        - { text: ' &b8. &7%advancedvillages_playertop_deaths_8%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b9. &7{villages_playertop-points-9}', delay: 200 }
-        - { text: ' &b9. &7{villages_playertop-kills-9}', delay: 200 }
-        - { text: ' &b9. &7{villages_playertop-deaths-9}', delay: 200 }
+        - { text: ' &b9. &7%advancedvillages_playertop_points_9%', delay: 200 }
+        - { text: ' &b9. &7%advancedvillages_playertop_kills_9%', delay: 200 }
+        - { text: ' &b9. &7%advancedvillages_playertop_deaths_9%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b10. &7{villages_playertop-points-10}', delay: 200 }
-        - { text: ' &b10. &7{villages_playertop-kills-10}', delay: 200 }
-        - { text: ' &b10. &7{villages_playertop-deaths-10}', delay: 200 }
+        - { text: ' &b10. &7%advancedvillages_playertop_points_10%', delay: 200 }
+        - { text: ' &b10. &7%advancedvillages_playertop_kills_10%', delay: 200 }
+        - { text: ' &b10. &7%advancedvillages_playertop_deaths_10%', delay: 200 }
     - ''
     - amount: 1
       text:
-        - { text: ' &7Your position: &b#{villages_player-position-points}', delay: 200 }
-        - { text: ' &7Your position: &b#{villages_player-position-kills}', delay: 200 }
-        - { text: ' &7Your position: &b#{villages_player-position-deaths}', delay: 200 }
+        - { text: ' &7Your position: &b#%advancedvillages_player_position_points%', delay: 200 }
+        - { text: ' &7Your position: &b#%advancedvillages_player_position_kills%', delay: 200 }
+        - { text: ' &7Your position: &b#%advancedvillages_player_position_deaths%', delay: 200 }
     - ''
     - ''
     - ''
@@ -145,64 +145,64 @@ avVillageRanking:
         - text: ' &d&lTOP &8- &b&lVILLAGE DEATHS'
           delay: 200
     - ''
-    - ' &7Villages: &b{villages_server-village-count}'
+    - ' &7Villages: &b%advancedvillages_server_village_count%'
     - ''
     - amount: 1
       text:
-        - { text: ' &b1. &7{villages_villagetop-avg_points-1}', delay: 200 }
-        - { text: ' &b1. &7{villages_villagetop-kills-1}', delay: 200 }
-        - { text: ' &b1. &7{villages_villagetop-deaths-1}', delay: 200 }
+        - { text: ' &b1. &7%advancedvillages_villagetop_avg_points_1%', delay: 200 }
+        - { text: ' &b1. &7%advancedvillages_villagetop_kills_1%', delay: 200 }
+        - { text: ' &b1. &7%advancedvillages_villagetop_deaths_1%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b2. &7{villages_villagetop-avg_points-2}', delay: 200 }
-        - { text: ' &b2. &7{villages_villagetop-kills-2}', delay: 200 }
-        - { text: ' &b2. &7{villages_villagetop-deaths-2}', delay: 200 }
+        - { text: ' &b2. &7%advancedvillages_villagetop_avg_points_2%', delay: 200 }
+        - { text: ' &b2. &7%advancedvillages_villagetop_kills-2%', delay: 200 }
+        - { text: ' &b2. &7%advancedvillages_villagetop_deaths_2%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b3. &7{villages_villagetop-avg_points-3}', delay: 200 }
-        - { text: ' &b3. &7{villages_villagetop-kills-3}', delay: 200 }
-        - { text: ' &b3. &7{villages_villagetop-deaths-3}', delay: 200 }
+        - { text: ' &b3. &7%advancedvillages_villagetop_avg_points_3%', delay: 200 }
+        - { text: ' &b3. &7%advancedvillages_villagetop_kills-3%', delay: 200 }
+        - { text: ' &b3. &7%advancedvillages_villagetop_deaths_3%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b4. &7{villages_villagetop-avg_points-4}', delay: 200 }
-        - { text: ' &b4. &7{villages_villagetop-kills-4}', delay: 200 }
-        - { text: ' &b4. &7{villages_villagetop-deaths-4}', delay: 200 }
+        - { text: ' &b4. &7%advancedvillages_villagetop_avg_points_4%', delay: 200 }
+        - { text: ' &b4. &7%advancedvillages_villagetop_kills-4%', delay: 200 }
+        - { text: ' &b4. &7%advancedvillages_villagetop_deaths_4%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b5. &7{villages_villagetop-avg_points-5}', delay: 200 }
-        - { text: ' &b5. &7{villages_villagetop-kills-5}', delay: 200 }
-        - { text: ' &b5. &7{villages_villagetop-deaths-5}', delay: 200 }
+        - { text: ' &b5. &7%advancedvillages_villagetop_avg_points_5%', delay: 200 }
+        - { text: ' &b5. &7%advancedvillages_villagetop_kills-5%', delay: 200 }
+        - { text: ' &b5. &7%advancedvillages_villagetop_deaths_5%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b6. &7{villages_villagetop-avg_points-6}', delay: 200 }
-        - { text: ' &b6. &7{villages_villagetop-kills-6}', delay: 200 }
-        - { text: ' &b6. &7{villages_villagetop-deaths-6}', delay: 200 }
+        - { text: ' &b6. &7%advancedvillages_villagetop_avg_points_6%', delay: 200 }
+        - { text: ' &b6. &7%advancedvillages_villagetop_kills-6%', delay: 200 }
+        - { text: ' &b6. &7%advancedvillages_villagetop_deaths_6%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b7. &7{villages_villagetop-avg_points-7}', delay: 200 }
-        - { text: ' &b7. &7{villages_villagetop-kills-7}', delay: 200 }
-        - { text: ' &b7. &7{villages_villagetop-deaths-7}', delay: 200 }
+        - { text: ' &b7. &7%advancedvillages_villagetop_avg_points_7%', delay: 200 }
+        - { text: ' &b7. &7%advancedvillages_villagetop_kills-7%', delay: 200 }
+        - { text: ' &b7. &7%advancedvillages_villagetop_deaths_7%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b8. &7{villages_villagetop-avg_points-8}', delay: 200 }
-        - { text: ' &b8. &7{villages_villagetop-kills-8}', delay: 200 }
-        - { text: ' &b8. &7{villages_villagetop-deaths-8}', delay: 200 }
+        - { text: ' &b8. &7%advancedvillages_villagetop_avg_points_8%', delay: 200 }
+        - { text: ' &b8. &7%advancedvillages_villagetop_kills-8%', delay: 200 }
+        - { text: ' &b8. &7%advancedvillages_villagetop_deaths_8%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b9. &7{villages_villagetop-avg_points-9}', delay: 200 }
-        - { text: ' &b9. &7{villages_villagetop-kills-9}', delay: 200 }
-        - { text: ' &b9. &7{villages_villagetop-deaths-9}', delay: 200 }
+        - { text: ' &b9. &7%advancedvillages_villagetop_avg_points_9%', delay: 200 }
+        - { text: ' &b9. &7%advancedvillages_villagetop_kills-9%', delay: 200 }
+        - { text: ' &b9. &7%advancedvillages_villagetop_deaths_9%', delay: 200 }
     - amount: 1
       text:
-        - { text: ' &b10. &7{villages_villagetop-avg_points-10}', delay: 200 }
-        - { text: ' &b10. &7{villages_villagetop-kills-10}', delay: 200 }
-        - { text: ' &b10. &7{villages_villagetop-deaths-10}', delay: 200 }
+        - { text: ' &b10. &7%advancedvillages_villagetop_avg_points_10%', delay: 200 }
+        - { text: ' &b10. &7%advancedvillages_villagetop_kills_10%', delay: 200 }
+        - { text: ' &b10. &7%advancedvillages_villagetop_deaths_10%', delay: 200 }
     - ''
     - amount: 1
       text:
-        - { text: ' &7Village position: &b#{villages_village-position-avg_points}', delay: 200 }
-        - { text: ' &7Village position: &b#{villages_village-position-kills}', delay: 200 }
-        - { text: ' &7Village position: &b#{villages_village-position-deaths}', delay: 200 }
+        - { text: ' &7Village position: &b#%advancedvillages_village_position-avg_points%', delay: 200 }
+        - { text: ' &7Village position: &b#%advancedvillages_village_position_kills%', delay: 200 }
+        - { text: ' &7Village position: &b#%advancedvillages_village_position_deaths%', delay: 200 }
     - ''
     - ''
     - ''

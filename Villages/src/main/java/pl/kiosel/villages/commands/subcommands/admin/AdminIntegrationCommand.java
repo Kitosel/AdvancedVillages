@@ -5,6 +5,7 @@ import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.CommandLang;
 import pl.kiosel.villages.config.Lang;
 import pl.kiosel.villages.data.user.User;
+import pl.kiosel.villages.integrations.IntegrationManager;
 import pl.kiosel.villages.integrations.TabListIntegration;
 
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ public class AdminIntegrationCommand extends AdminSubCommand {
 	public AdminIntegrationCommand(AdvancedVillages plugin) {
 		super(plugin, CommandLang.ADMIN_INTEGRATION);
 		this.tablistPlugins.add("AdvancedPlayerList");
+		this.tablistPlugins.add("TAB");
 	}
 
 	@Override
@@ -33,13 +35,15 @@ public class AdminIntegrationCommand extends AdminSubCommand {
 	public void run(Player player, User user, String[] args) {
 		if (args.length != 4
 				|| !isCommand(args[1], CommandLang.ADMIN_INTEGRATION_TABLIST)
-				|| !"AdvancedPlayerList".equalsIgnoreCase(args[2])) {
+				|| this.tablistPlugins.stream().noneMatch(name -> name.equalsIgnoreCase(args[2]))) {
 			sendAdminUsage(player, Lang.COMMAND_ADMIN_USAGE_INTEGRATION, null);
 			return;
 		}
 
-		TabListIntegration integration = plugin.getIntegrationManager().getTabListIntegration();
-		if (integration == null) {
+		String pluginIntegration = args[2];
+		IntegrationManager.Tablists tab = IntegrationManager.Tablists.valueOf(pluginIntegration);
+		TabListIntegration integration = plugin.getIntegrationManager().getTabListIntegration().get(tab);
+		if (integration == null || !integration.getPluginName().equalsIgnoreCase(pluginIntegration)) {
 			sendLocalized(player, Lang.COMMAND_ADMIN_INTEGRATION_UNAVAILABLE);
 			return;
 		}
@@ -64,7 +68,8 @@ public class AdminIntegrationCommand extends AdminSubCommand {
 			}
 			sendAdminUsage(player, Lang.COMMAND_ADMIN_USAGE_INTEGRATION, null);
 		} catch (RuntimeException exception) {
-			plugin.getRosaLogger().warning("AdvancedPlayerList integration command failed: " + exception.getMessage());
+			plugin.getRosaLogger().warning(integration.getPluginName()
+					+ " tablist integration command failed: " + exception.getMessage());
 			sendLocalized(player, Lang.COMMAND_ADMIN_INTEGRATION_ERROR, "error", exception.getMessage());
 		}
 	}

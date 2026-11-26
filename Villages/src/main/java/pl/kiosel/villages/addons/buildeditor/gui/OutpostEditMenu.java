@@ -6,6 +6,7 @@ import org.bukkit.inventory.ItemStack;
 import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.addons.buildeditor.VillageBuildEditorManager;
+import pl.kiosel.villages.data.village.level.OutpostLevelManager;
 import pl.kiosel.villages.gui.Item;
 
 import java.util.ArrayList;
@@ -21,7 +22,9 @@ public class OutpostEditMenu extends Gui {
 
 		if (plugin.getOutpostLevelManager() != null) {
 			for (Integer level : plugin.getOutpostLevelManager().getLevels().keySet()) {
-				if (level < 1 || level > 5) continue;
+				if (level < 1 || level > OutpostLevelManager.MAX_LEVEL) {
+					continue;
+				}
 				int column = level + 2;
 				boolean schematic = manager.getOutpostSchematicFile(level).isFile();
 

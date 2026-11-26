@@ -1,15 +1,14 @@
 package pl.kiosel.villages.manager;
 
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitRunnable;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.Component;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.ClickEvent;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.HoverEvent;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.*;
-import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
+import pl.kiosel.villages.data.village.features.logs.VillageLogType;
 
 import java.util.*;
 
@@ -50,12 +49,10 @@ public class InviteManager {
 		plugin.getMessenger().sendComponent(invite, cancel_message);
 		messages.send(invite, Lang.SEPARATOR);
 
-		new BukkitRunnable() {
-			@Override
-			public void run() {
-				invitedPlayers.remove(playerId, village);
-			}
-		}.runTaskLater(plugin, Settings.VILLAGE_INVITE_EXPIRE.getLong() * 20L);
+		plugin.getRosaScheduler().runForEntityLater(invite,
+				() -> invitedPlayers.remove(playerId, village),
+				() -> {},
+				VillageSettings.VILLAGE_INVITE_EXPIRE.getLong() * 20L);
 	}
 
 	public void acceptInvite(Player player) {

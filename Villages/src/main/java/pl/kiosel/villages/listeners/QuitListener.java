@@ -29,6 +29,7 @@ public class QuitListener extends RosaListener {
 
 	private void handleQuit(Player player) {
 		plugin.getScoreboardManager().removeBoard(player);
+		plugin.getIntegrationManager().handleQuit(player);
 		plugin.getTablistManager().handleQuit(player);
 		plugin.getTeleportManager().cleanupPlayer(player);
 

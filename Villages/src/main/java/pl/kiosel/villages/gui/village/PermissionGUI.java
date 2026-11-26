@@ -53,8 +53,8 @@ public class PermissionGUI extends VillageMenu {
 
 		if (header.isEnabled()) {
 			setItem(header.getSlot(), header.createItem(
-					header.getName().replace("%role%", role.getName()),
-					header.getLore().stream().map(line -> line.replace("%role%", role.getName())).toList()));
+					header.getName().replace("%role%", role.name()),
+					header.getLore().stream().map(line -> line.replace("%role%", role.name())).toList()));
 		}
 		if (reset.isEnabled()) {
 			setButton(reset.getSlot(), reset.createItem(), event -> {
@@ -69,7 +69,7 @@ public class PermissionGUI extends VillageMenu {
 		if (!plugin.getRoleManager().resetPermissions(village, viewer, role)) return;
 
 		plugin.getLogManager().record(village, VillageLogType.ROLE_PERMISSION_CHANGED, viewer,
-				"member", role.getId(),
+				"member", role.id(),
 				"permission", "all",
 				"value", "default");
 		playToggleSound();
@@ -82,7 +82,7 @@ public class PermissionGUI extends VillageMenu {
 		Optional<Boolean> enabled = plugin.getRoleManager().togglePermission(village, viewer, role, permission);
 		if (enabled.isEmpty()) return;
 		plugin.getLogManager().record(village, VillageLogType.ROLE_PERMISSION_CHANGED, viewer,
-				"member", role.getId(),
+				"member", role.id(),
 				"permission", permission.name(),
 				"value", enabled.get() ? "&aON" : "&cOFF");
 		playToggleSound();

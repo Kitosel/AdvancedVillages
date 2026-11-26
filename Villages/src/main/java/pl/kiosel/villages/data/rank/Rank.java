@@ -2,7 +2,6 @@ package pl.kiosel.villages.data.rank;
 
 import lombok.Getter;
 import pl.kiosel.villages.data.MutableEntity;
-import pl.kiosel.villages.data.VEntity;
 
 import java.util.Locale;
 import java.util.Map;
@@ -19,7 +18,7 @@ public abstract class Rank<T extends MutableEntity> {
         this.entity = entity;
     }
 
-	public VEntity.UnitType getType() {
+	public MutableEntity.UnitType getType() {
         return this.entity.getType();
     }
 
@@ -31,19 +30,10 @@ public abstract class Rank<T extends MutableEntity> {
         return this.entity.getIdentityKey();
     }
 
-    /**
-     * @param top the id of the top - you can use {@link DefaultTops} to get ids of default built-in tops
-     *
-     * @return position in which entity is for the given top, return 0 if entity is not in the top
-     */
     public int getPosition(String top) {
         return this.position.getOrDefault(top.toLowerCase(Locale.ROOT), 0);
     }
 
-    /**
-     * You should not use this method since this value will be overwritten in the next top recalculation
-     * It's only for internal use (or when you added your own top from your plugin)
-     */
     public void setPosition(String top, int position) {
         this.position.put(top.toLowerCase(Locale.ROOT), position);
     }

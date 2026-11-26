@@ -1,10 +1,12 @@
 package pl.kiosel.villages.data.village;
 
 import lombok.Getter;
+import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
+import pl.kiosel.rosacore.dependencies.adventure.adventure.text.Component;
 import pl.kiosel.rosacore.location.LocationUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.data.AbstractMutableEntity;
@@ -240,6 +242,19 @@ public class Village extends AbstractMutableEntity {
 
 	public void broadcast(String message) {
 		this.membership.getMembers().forEach(user -> user.sendMessage(message));
+	}
+
+	public void broadcast(Component component) {
+		this.membership.getMembers().forEach(
+				user -> {
+					if (user.isOnline()) {
+						Player player = Bukkit.getPlayer(user.getUUID());
+						if (player == null) return;
+						AdvancedVillages.getInstance()
+								.getMessenger().sendComponent(player, component);
+					}
+				}
+		);
 	}
 
 	public void setBorn(Instant born) {

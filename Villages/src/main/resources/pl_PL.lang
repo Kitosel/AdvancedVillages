@@ -33,6 +33,9 @@ general:
   new-version: "&7Dostępna jest nowa wersja pluginu &e%version% &b%download%"
   download: "Kliknij aby pobrać"
 
+  first-start: "&7Wstępna konfiguracja pluginu nie została jeszcze ukończona."
+  first-start-click: "&7Kliknij tę wiadomość, aby &6skonfigurować plugin."
+
 # Edytor Craftingu
 crafting:
   recipe-saved: '&aReceptura &f%recipe% &azostała zapisana.'
@@ -96,24 +99,24 @@ command:
     already-dying: '&cTa wioska nie ma już żadnych żyć'
     upgrade-failed: '&cNie udało się ulepszyć wioski. Sprawdź konsolę serwera'
     integration:
-      unavailable: '&cAdvancedPlayerList nie jest zainstalowany albo jego API jest niedostępne.'
+      unavailable: '&cBrak aktywnej integracji z wybranym pluginem tablisty.'
       installed: '&aProfil tablisty AdvancedVillages został zainstalowany i aktywowany.'
       restored: '&7Przywrócono poprzedni profil tablisty: &a%profile%&7.'
-      status: '&7Integracja AdvancedPlayerList — zainstalowana: &f%installed%&7, aktywna: &f%active%&7, wybrany profil: &f%profile%'
-      error: '&cBłąd integracji z AdvancedPlayerList: &7%error%'
+      status: '&7Integracja tablisty — zainstalowana: &f%installed%&7, aktywna: &f%active%&7, wybrany układ: &f%profile%'
+      error: '&cBłąd integracji tablisty: &7%error%'
     usage:
       root: '&c/%command% %admin% <%reload%|%give%|%manage%|%debug%|%integration%>'
       debug: '&c/%command% %admin% %debug% [właściciel]'
       give: '&c/%command% %admin% %give% <%village_block%|%destroyer%>'
       manage: '&c/%command% %admin% %manage% <właściciel> <%upgrade%|%lives%|%protection%|%remove%>'
-      integration: '&c/%command% %admin% %integration% %tablist% AdvancedPlayerList <%install%|%restore%|%status%>'
+      integration: '&c/%command% %admin% %integration% %tablist% <AdvancedPlayerList|TAB> <%install%|%restore%|%status%>'
       action: '&c/%command% %admin% %manage% <właściciel> %action% <%add%|%remove%>'
       number: '&c/%command% %admin% %manage% <właściciel> %action% <%add%|%remove%> <liczba>'
       duration: '&c/%command% %admin% %manage% <właściciel> %action% <%add%|%remove%> <liczba> <jednostka czasu>'
 
 # Wioska
 village:
-  created: '%separator%\n &aStworzyłeś &6wioskę! &7Masz &4%default_lives% &7życia wioski. \n&7Chroń ją aby jej nie stracić. \n&7Wioska dostała ochronę na &6%time% \n%separator%'
+  created: '%separator% \n&aStworzyłeś &6wioskę! &7Masz &4%default_lives% &7życia wioski. \n&7Chroń ją aby jej nie stracić. \n&7Wioska dostała ochronę na &6%time% \n%separator%'
   disabled-world: '&cNie możesz postawić wioski w tym świecie'
   no-permission: '&cNie masz uprawnień do zmiany tego ustawienia'
   nearby: '&cNie możesz utworzyć wioski, ponieważ w pobliżu znajduje się inna wioska (minimalna odległość: %distance% bloków)'
@@ -305,7 +308,7 @@ build-editor:
   new-level-started: '&aUtworzono pusty obszar 5x5x10 z kamienną podstawą dla poziomu %level%'
   setup-canceled: '&cAnulowano konfigurację poziomu'
   invalid-input: '&cNieprawidłowa wartość. Spróbuj ponownie'
-  level-config-save-failed: '&cNie udało się zapisać levels.yml. Sprawdź konsolę serwera'
+  level-config-save-failed: '&cNie udało się zapisać village.yml. Sprawdź konsolę serwera'
   setup-complete: '&aPoziom %level% został utworzony i jest już aktywny'
   level-updated: '&aZapisano ustawienia poziomu %level%'
   setup-started: '&eTeraz ustawimy wymagania ulepszenia dla poziomu %level%'

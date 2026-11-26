@@ -5,6 +5,74 @@
 default-role: member
 owner-can-change-permissions: true
 
+# Distance between another villages
+village-minimal-distance: 300
+
+# Distance between spawn
+# (if spawn is not set default location is 0,0,0)
+spawn-minimal-distance: 1000
+
+# How many members can village have
+# Real max is 27
+max-members: 7
+
+# Village tag length
+tag-max-length: 5
+
+# Protection for village after attack
+destroy-protection: 12h
+
+# How many lives should village have when build
+default-lives: 3
+
+# How many lives can a village have?
+max-lives: 3
+
+# If village have beacon level in internal build
+# and its destroyed should beacons should be removed too?
+remove-beacons: true
+
+# Invite to village expire
+invite-expire: 30s
+
+# Should area be clear to build village/outpost (5x5x9/7x7x5)?
+clear-build-area: true
+
+# What should the village be upgraded with?
+upgrade:
+  eco: true
+  xp: false
+  items: true
+
+# Is it necessary to village have tag set to upgrade it
+upgrade-without-tag: false
+
+# Blacklist world where village can't be build
+blacklist-as-whitelist: false
+blacklisted-worlds:
+  - world_nether
+  - world_the_end
+  - world1
+  - world2
+
+# Can village be attacked when no member is online
+attack-when-offline: false
+
+# Effect store cost and amplifier
+effects:
+  regeneration:
+    cost: 125
+    amplifier: 1
+  speed:
+    cost: 225
+    amplifier: 1
+  jump-boost:
+    cost: 350
+    amplifier: 1
+  haste:
+    cost: 500
+    amplifier: 2
+
 #
 # ROLES SETTINGS
 #
@@ -56,100 +124,49 @@ roles:
       - WAR_MANAGE
       - DEVELOPMENT_BUY
       - OUTPOST_MANAGE
+
 #
-# VILLAGE RENT/UPKEEP SETTINGS
+# LEVELS SETTINGS
 #
-rent:
-  # Periodic village maintenance paid from the village bank.
-  enabled: true
-  payment-interval: 24h
-  # Should active members be notified of the need to pay?
-  notify-of-payment: true
-  # Manual payment becomes available this long before the next due date.
-  # It is always kept shorter than payment-interval to prevent stacking payments.
-  manual-payment-window: 4h
-
-  # Final cost: base + (level * per-level) + (members * per-member)
-  # + (rounded region area / region-block-unit * per-region-unit).
-  cost:
-    base: 100
-    per-level: 50
-    per-member: 25
-    region-block-unit: 100
-    per-region-unit: 2
-
-  # After this many missed payments, the village loses the configured number of lives.
-  # Set lives to 0 to disable the penalty. A village is never automatically deleted.
-  penalty:
-    missed-payments: 3
-    lives: 1
-#
-# DIPLOMACY SETTINGS
-#
-diplomacy:
-  # Village alliances and wars. Changes are applied by the normal plugin reload.
-  enabled: true
-
-  alliances:
-    enabled: true
-    maximum-per-village: 3
-    # Supported units: s, m, h, d, w, mo, y. Values may be combined, for example 1h30m.
-    request-expiration: 10m
-    prevent-friendly-fire: true
-    prevent-village-attacks: true
-
-  wars:
-    enabled: true
-    # When enabled, a destroyer works against another village only during an active war.
-    require-war-to-attack: true
-    preparation-time: 10m
-    duration: 24h
-    cooldown: 12h
-    maximum-per-village: 1
-    minimum-members: 1
-    minimum-online-members: 1
-    declaration-cost: 0
-
-    scoring:
-      player-kill: 1
-      village-life: 5
-
-    rewards:
-      winner-bank: 0
-#
-# RANKING SETTINGS
-#
-ranking:
-  # Player ranking also powers the collective village tops.
-  enabled: true
-
-  points:
-    # ELO, STATIC or PERCENT
-    algorithm: ELO
-    starting: 1000
-    minimum: 0
-
-    # ELO only. A larger value makes every fight change more points.
-    elo-k-factor: 32
-
-    # STATIC only.
-    static-winner-gain: 15
-    static-loser-loss: 10
-
-    # PERCENT only. Percentage of the defeated player's points.
-    percent-transfer: 1.0
-
-  assists:
-    points: 3
-    window-seconds: 15
-
-  anti-farm:
-    # Repeated kills of the same victim do not grant kills or points during this time.
-    # Set to 0 to disable this protection.
-    same-opponent-cooldown-seconds: 120
-
-  # Friendly kills do not affect ranking by default.
-  count-same-village-kills: false
-
-  # Positions and tops are recalculated together, not after every hit or kill.
-  top-refresh-seconds: 30
+levels:
+  #
+  # TO DISABLE BUY TYPE 0
+  # Supported levels: 1-8. New levels can be created with /village edit.
+  # Keep levels consecutive (Level-1, Level-2, Level-3...).
+  # Size is radius so for example 25 is 51x51 or 50 is 101x101
+  #
+  Level-1:
+    #DEFAULT VILLAGE LEVEL
+    Cost-item:
+      - "IRON_INGOT:32"
+      - "DIAMOND:4"
+    Cost-eco: 1000
+    Size: 25
+  Level-2:
+    Cost-item:
+      - "IRON_INGOT:64"
+      - "DIAMOND:8"
+    Cost-xp: 25
+    Cost-eco: 2000
+    Size: 50
+  Level-3:
+    Cost-item:
+      - "IRON_BLOCK:16"
+      - "DIAMOND:16"
+    Cost-xp: 30
+    Cost-eco: 2500
+    Size: 75
+  Level-4:
+    Cost-item:
+      - "IRON_BLOCK:24"
+      - "DIAMOND:32"
+    Cost-xp: 35
+    Cost-eco: 3000
+    Size: 100
+  Level-5:
+    Cost-item:
+      - "IRON_BLOCK:32"
+      - "DIAMOND:64"
+    Cost-xp: 40
+    Cost-eco: 4000
+    Size: 125

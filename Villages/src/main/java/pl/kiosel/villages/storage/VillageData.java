@@ -5,7 +5,6 @@ import pl.kiosel.villages.data.user.User;
 
 import java.time.Instant;
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
@@ -30,6 +29,6 @@ record VillageData(
 	VillageData {
 		members = members == null
 				? Collections.emptySet()
-				: Collections.unmodifiableSet(new HashSet<>(members));
+				: Set.copyOf(members);
 	}
 }

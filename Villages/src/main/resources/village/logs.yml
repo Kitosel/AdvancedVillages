@@ -39,10 +39,11 @@ entries:
   upkeep-paid: '&7Paid &6%amount%$ &7for village upkeep.'
   upkeep-missed: '&7Missed an upkeep payment of &c%amount%$&7. Missing: &c%missing%$&7.'
   upkeep-penalty: '&7Lost &c%lives% &7village life due to unpaid upkeep.'
+  outpost-created: '&7The outpost was created. Name: &6%name%'
 
 settings:
   pvp: 'PVP'
-  tnt: 'TNT damage'
+  tnt: 'TNT'
   animations: 'village animations'
   teleport: 'teleport location'
   tag: 'village tag'

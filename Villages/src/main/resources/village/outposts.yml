@@ -1,29 +1,34 @@
+# Should Villages outpost be enabled
 enabled: true
+
+# How many outpost can village have
 maximum-per-village: 3
+
+# What level should village have to create an outpost
 required-village-level: 3
+
+# Distance between another villages/outpost
 minimum-distance-from-village: 125
 minimum-distance-from-other-outpost: 100
+
+# Adding cost to village upkeep
 upkeep-cost: 250
 
+# Outpost Levels settings
 levels:
-  1:
+  Level-1:
     Cost-item:
       - "WHITE_WOOL:16"
+      - "DIAMOND:4"
     Cost-eco: 20
-
     region-size: 16
-    schematic: outpost1
-  2:
+  Level-2:
     Cost-item:
       - "IRON_INGOT:8"
     Cost-eco: 50
-
     region-size: 24
-    schematic: outpost2
-  3:
+  Level-3:
     Cost-item:
       - "DIAMOND:16"
     Cost-eco: 100
-
     region-size: 32
-    schematic: outpost3

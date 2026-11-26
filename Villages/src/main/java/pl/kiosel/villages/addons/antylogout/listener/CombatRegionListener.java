@@ -6,6 +6,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.util.Vector;
 import pl.kiosel.rosacore.listener.RosaListener;
+import pl.kiosel.rosacore.location.LocationUtils;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.addons.antylogout.CombatManager;
 import pl.kiosel.villages.addons.antylogout.CombatSettings;
@@ -24,7 +25,8 @@ public final class CombatRegionListener extends RosaListener {
 	@EventHandler(ignoreCancelled = true)
 	public void onPlayerMove(PlayerMoveEvent event) {
 		Location destination = event.getTo();
-		if (destination == null || !hasChangedBlock(event.getFrom(), destination)) {
+		assert destination != null;
+		if (!LocationUtils.isLocationMatching(event.getFrom(), destination)) {
 			return;
 		}
 
@@ -64,12 +66,5 @@ public final class CombatRegionListener extends RosaListener {
 		}
 		direction.setY(0.1D);
 		player.setVelocity(direction);
-	}
-
-	private static boolean hasChangedBlock(Location from, Location to) {
-		return from.getWorld() != to.getWorld()
-				|| from.getBlockX() != to.getBlockX()
-				|| from.getBlockY() != to.getBlockY()
-				|| from.getBlockZ() != to.getBlockZ();
 	}
 }

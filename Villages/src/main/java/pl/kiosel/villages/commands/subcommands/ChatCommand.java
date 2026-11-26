@@ -50,7 +50,7 @@ public class ChatCommand extends AVSubCommand {
 		VillageMessage formatted = getMessage(Lang.VILLAGE_CHAT_FORMAT.getPath())
 				.with("player", player.getName())
 				.with("message", message)
-				.with("role_color", plugin.getRoleManager().getRole(user).getColor())
+				.with("role_color", plugin.getRoleManager().getRole(user).color())
 				.with(plugin.getVillageMessages().playerPlaceholders(player))
 				.with(plugin.getVillageMessages().villagePlaceholders(village));
 

@@ -1,6 +1,5 @@
 package pl.kiosel.villages.data.village.turets.worldedit;
 
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import pl.kiosel.villages.AdvancedVillages;
 
@@ -17,7 +16,7 @@ public class WorldEditTurret {
 
 	public void pasteVillage(Location loc, int level) {
 		File file = new File(plugin.getDataFolder(), "schematics/Turret" + level + ".schem");
-		Bukkit.getScheduler().runTask(plugin, () -> {
+		plugin.getRosaScheduler().runGlobal(() -> {
 			try {
 				plugin.getHookManager().getWorldEdit().pasteSchematic(file, loc);
 			} catch (IOException exception) {
@@ -28,7 +27,7 @@ public class WorldEditTurret {
 
 	public void pasteOutpost(Location loc, int level) {
 		File file = plugin.getOutpostLevelManager().getSchematicFile(level);
-		Bukkit.getScheduler().runTask(plugin, () -> {
+		plugin.getRosaScheduler().runGlobal(() -> {
 			try {
 				plugin.getHookManager().getWorldEdit().pasteSchematic(file, loc);
 			} catch (IOException exception) {

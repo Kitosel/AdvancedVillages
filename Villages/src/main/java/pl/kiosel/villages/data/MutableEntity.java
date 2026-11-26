@@ -1,18 +1,15 @@
 package pl.kiosel.villages.data;
 
-public interface MutableEntity extends VEntity {
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
+
+public interface MutableEntity {
 
 	void markChanged();
 
 	void markUnchanged();
 
-	/**
-	 * Marks the entity as saved only when it has not changed since the supplied
-	 * version was captured.
-	 *
-	 * @param expectedVersion version captured before persistence started
-	 * @return {@code true} when the entity is now clean
-	 */
 	default boolean markUnchanged(long expectedVersion) {
 		if (this.getChangeVersion() != expectedVersion) {
 			return false;
@@ -23,11 +20,31 @@ public interface MutableEntity extends VEntity {
 
 	boolean wasChanged();
 
-	/**
-	 * Returns a monotonically increasing version of the entity state.
-	 */
 	default long getChangeVersion() {
 		return this.wasChanged() ? 1L : 0L;
+	}
+
+	UnitType getType();
+
+	String getName();
+
+	default String getIdentityKey() {
+		return this.getType() + ":" + this.getName();
+	}
+
+	static <T extends MutableEntity> Set<String> names(Iterable<T> entities) {
+		return StreamSupport.stream(entities.spliterator(), false)
+				.map(MutableEntity::getName)
+				.collect(Collectors.toSet());
+	}
+
+	enum UnitType {
+		VILLAGE,
+		OUTPOST,
+		OFFLINE_USER,
+		RANK,
+		REGION,
+		USER
 	}
 
 }

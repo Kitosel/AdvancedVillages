@@ -23,7 +23,6 @@ public final class DevelopmentConfiguration {
 	}
 
 	public synchronized void reload() {
-		if (!this.plugin.isDev()) return;
 		Map<String, DevelopmentNode> nodes = this.readNodes();
 		this.removeInvalidDependencies(nodes);
 		this.settings = new DevelopmentSettings(
@@ -85,9 +84,9 @@ public final class DevelopmentConfiguration {
 		do {
 			removed = false;
 			for (DevelopmentNode node : Set.copyOf(nodes.values())) {
-				if (node.getRequirements().stream().anyMatch(required -> !nodes.containsKey(required))) {
-					this.warn("Ignoring development node '" + node.getId() + "': missing prerequisite");
-					nodes.remove(node.getId());
+				if (node.requirements().stream().anyMatch(required -> !nodes.containsKey(required))) {
+					this.warn("Ignoring development node '" + node.id() + "': missing prerequisite");
+					nodes.remove(node.id());
 					removed = true;
 				}
 			}
@@ -105,7 +104,7 @@ public final class DevelopmentConfiguration {
 	                        Set<String> visited) {
 		DevelopmentNode node = nodes.get(current);
 		if (node == null || !visited.add(current)) return false;
-		for (String requirement : node.getRequirements()) {
+		for (String requirement : node.requirements()) {
 			if (requirement.equals(target) || this.reaches(requirement, target, nodes, visited)) return true;
 		}
 		return false;

@@ -1,16 +1,29 @@
 welcome:
   title: "&aThanks for using &f&lADVANCED&6&lVILLAGES"
   subtitle: "&7Personalize your experience"
+
+main-settings:
+  simple:
+    slot: 12
+    name: "&eSimple, essentials"
+    lore: ["&7Click set essentials settings."]
+  all:
+    slot: 14
+    name: "&6All configs settings"
+    lore: ["&7Click to see all configs.", "&7You can change here every settings"]
+
 titles:
   main: "&6Main settings"
   addons: "&6Addons"
   features: "&6Village features"
+
 status:
   enabled: "&aEnabled"
   disabled: "&cDisabled"
   value: "&f%value%"
   unsaved: "&eYou have unsaved changes."
   unchanged: "&7No settings were changed."
+
 editor:
   title: "&8Edit %setting%"
   valid:
@@ -19,6 +32,7 @@ editor:
   invalid:
     - "&cInvalid value"
     - "&7Expected: &f%type%"
+
 options:
   title: "&8Choose %setting%"
   name: "&f%value%"
@@ -28,6 +42,7 @@ options:
     - "&eClick to select"
   unavailable:
     - "&cRequired plugin is unavailable"
+
 categories:
   main:
     material: COMPARATOR
@@ -44,6 +59,7 @@ categories:
     name: "&aVillage features"
     lore:
       - "&7Choose the mechanics available to villages."
+
 info:
   material: KNOWLEDGE_BOOK
   name: "&bInformation"
@@ -55,12 +71,14 @@ info:
     - "&7You can edit every setting later in the config files."
     - "&7Some changes require a complete server restart."
     - "&8!&7------------------------------------&8!"
+
 save:
   material: LIME_DYE
   name: "&a&lSave and quit"
   lore:
     - "%changes%"
     - "&7The plugin will reload once."
+
 settings:
   language:
     slot: 10

@@ -38,10 +38,10 @@ public class CommandVillage extends RosaCommand {
 				new TpCommand(plugin),
 				new BuildEditCommand(plugin),
 				new HelpCommand(plugin, this),
-				new TeleportSetCommand(plugin)
+				new TeleportSetCommand(plugin),
+				new OutpostCommand(plugin)
 		));
 		if (plugin.isDev()) {
-			refreshed.add(new OutpostCommand(plugin));
 			refreshed.add(new AllianceCommand(plugin));
 			refreshed.add(new WarCommand(plugin));
 		}

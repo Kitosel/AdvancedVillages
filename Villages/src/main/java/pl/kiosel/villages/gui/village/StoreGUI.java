@@ -26,8 +26,7 @@ public final class StoreGUI extends VillageMenu {
 
 		addProduct("hearth", 19, 240, plugin.getApi().createHearthPart());
 		addProduct("destroyer", 21, 120, plugin.getApi().createDestroyerHearth());
-		if (plugin.isDev())
-			addProduct("outpost", 23, 320, plugin.getApi().createOutpostCore());
+		addProduct("outpost", 23, 320, plugin.getApi().createOutpostCore());
 	}
 
 	private void addProduct(String id, int slot, int fallbackPrice, ItemStack purchasedItem) {

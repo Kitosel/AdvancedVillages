@@ -64,8 +64,8 @@ public final class GuiConfig {
 	                          int defaultAmount, String defaultName, List<String> defaultLore,
 	                          boolean defaultGlow) {
 		RosaConfig file = getGuiConfig(menu);
-
 		GuiMenuConfig menuConfig = this.menu(menu);
+
 		int configuredSlot = file.getInt(path + ".slot", defaultSlot);
 		int slot = menuConfig.validSlot(configuredSlot, defaultSlot);
 		if (slot != configuredSlot) {
@@ -87,63 +87,41 @@ public final class GuiConfig {
 
 	public String blank(String path, String fallback) {
 		String value = this.commonFile.getString(path);
-		String text;
-		if (value == null) {
-			text = fallback;
-			plugin.getDebug().debug("blank config: " + path);
-		} else {
-			text = value;
-		}
-		return ColorUtils.color(text);
+		return ColorUtils.color(value == null ? fallback : value);
 	}
-
-	//String text = value == null ? fallback : value;
-	//return ColorUtils.color(text);
 
 	public String text(GUIS menu, String path, String fallback) {
 		String value = getGuiConfig(menu).getString(path);
-		String text;
-		if (value == null) {
-			text = fallback;
-			plugin.getDebug().debug("text config is null: " + path);
-		} else {
-			text = value;
-		}
-		return ColorUtils.color(text);
+		return ColorUtils.color(value == null ? fallback : value);
 	}
 
 	public String title(String path, String fallback) {
 		String value = this.commonFile.getString(path);
-		String text;
-		if (value == null) {
-			text = fallback;
-			plugin.getDebug().debug("title is null: " + path);
-		} else {
-			text = value;
-		}
-		return ColorUtils.color(text);
+		return ColorUtils.color(value == null ? fallback : value);
 	}
 
 	public List<String> list(GUIS menu, String path, List<String> fallback) {
-		List<String> configured = getGuiConfig(menu).getStringList(path);
-		//List<String> source = getGuiConfig(menu).contains(path) ? configured : fallback;
-		List<String> source;
-		if (getGuiConfig(menu).contains(path)) {
-			source = configured;
-		} else {
-			source = fallback;
-			plugin.getDebug().debug("list config is blank: " + path);
+		return list(menu, path, fallback, true);
+	}
+
+	public List<String> list(GUIS menu, String path, List<String> fallback, boolean nullFallback) {
+		Object raw = getGuiConfig(menu).get(path);
+
+		if (raw == null) {
+			return nullFallback ? null : fallback;
 		}
 
-		if (source == null || source.isEmpty()) {
-			return Collections.emptyList();
-		}
+		if (raw instanceof String str)
+			return List.of(ColorUtils.color(str));
 
-		List<String> colored = new ArrayList<>(source.size());
-		for (String line : source) {
-			colored.add(ColorUtils.color(line == null ? "" : line));
+		if (raw instanceof List<?> rawList) {
+			List<String> colored = new ArrayList<>(rawList.size());
+			for (Object list : rawList) {
+				colored.add(ColorUtils.color(list == null ? "" : list.toString()));
+			}
+			return Collections.unmodifiableList(colored);
 		}
-		return Collections.unmodifiableList(colored);
+		return fallback;
 	}
 
 	public int integer(GUIS menu, String path, int fallback, int minimum, int maximum) {
@@ -177,7 +155,7 @@ public final class GuiConfig {
 			//case OUTPOST_SETTINGS:
 			//case OUTPOST_UPGRADE:
 			//	return plugin.getGuiOutpostConfig();
-			case TUTORIAL:
+			case TUTORIAL, PLUGIN_SETTINGS:
 				return plugin.getGuiTutorialConfig();
 			default:
 				return plugin.getGuiVillageConfig();

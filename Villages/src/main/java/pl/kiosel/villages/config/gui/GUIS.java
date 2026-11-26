@@ -34,7 +34,8 @@ public enum GUIS {
 	CRAFTING_RECIPE("crafting-recipe", "gui-crafting-recipe", "&8Crafting recipe", 1, 1),
 	CRAFTING_EDITOR("crafting-editor", "gui-crafting-editor", "&8Edit recipe: %recipe%", 1, 1),
 	//utils
-	TUTORIAL("tutorial", "gui-tutorial", "&6AdvancedVillages setup", 3, 4),
+	PLUGIN_SETTINGS("plugin-settings", "gui-plugin-settings", "&6AdvancedVillages &7settings", 3, 22),
+	TUTORIAL("tutorial", "gui-tutorial", "&6AdvancedVillages &7setup", 3, 4),
 	;
 
 	private final String id;

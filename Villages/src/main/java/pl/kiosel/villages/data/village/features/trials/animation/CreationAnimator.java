@@ -23,33 +23,35 @@ public final class CreationAnimator {
     public void play(Village village) {
         Location center = village.getAnimation();
         settings.getSound().play(village.getLocation().orElseThrow(), settings.getVolume(), settings.getPitch());
-        new BukkitRunnable() {
-            private int tick;
 
-            @Override
-            public void run() {
-                if (!canAnimate.test(village) || center.getWorld() == null) {
-                    cancel();
-                    return;
-                }
+        plugin.getRosaScheduler().runAtTimer(center, () ->
+            new BukkitRunnable() {
+                private int tick;
 
-                double progress = tick / (double) settings.getDurationTicks();
-                double radius = settings.getRadius() * (0.2 + progress);
-                for (int index = 0; index < 3; index++) {
-                    double angle = progress * Math.PI * 4 + index * Math.PI * 2 / 3;
-                    Location point = center.clone().add(
-                            Math.cos(angle) * radius,
-                            0.15 + progress * 1.6,
-                            Math.sin(angle) * radius
-                    );
-	                settings.getParticle().spawn(point, settings.getCount(), 0, 0, 0, 0);
-                }
+                @Override
+                public void run() {
+                    if (!canAnimate.test(village) || center.getWorld() == null) {
+                        cancel();
+                        return;
+                    }
 
-                tick++;
-                if (tick > settings.getDurationTicks()) {
-                    cancel();
+                    double progress = tick / (double) settings.getDurationTicks();
+                    double radius = settings.getRadius() * (0.2 + progress);
+                    for (int index = 0; index < 3; index++) {
+                        double angle = progress * Math.PI * 4 + index * Math.PI * 2 / 3;
+                        Location point = center.clone().add(
+                                Math.cos(angle) * radius,
+                                0.15 + progress * 1.6,
+                                Math.sin(angle) * radius
+                        );
+                        settings.getParticle().spawn(point, settings.getCount(), 0, 0, 0, 0);
+                    }
+
+                    tick++;
+                    if (tick > settings.getDurationTicks()) {
+                        cancel();
+                    }
                 }
-            }
-        }.runTaskTimer(plugin, 0L, 1L);
+            }, 0L, 1L);
     }
 }

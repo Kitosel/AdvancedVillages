@@ -165,7 +165,7 @@ public class VillageManager {
 				.collect(Collectors.toList());
 	}
 
-	private static boolean matches(String candidate, String expected, boolean ignoreCase) {
+	public static boolean matches(String candidate, String expected, boolean ignoreCase) {
 		if (candidate == null) return false;
 		return ignoreCase ? candidate.equalsIgnoreCase(expected) : candidate.equals(expected);
 	}

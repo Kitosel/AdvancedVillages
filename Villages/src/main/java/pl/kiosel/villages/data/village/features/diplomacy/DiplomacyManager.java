@@ -42,8 +42,6 @@ public final class DiplomacyManager {
 	}
 
 	public void load() {
-		if (!this.plugin.isDev()) return;
-
 		this.alliances.clear();
 		this.requests.clear();
 		this.wars.clear();
@@ -54,15 +52,15 @@ public final class DiplomacyManager {
 		DiplomacyStorage.LoadedDiplomacy loaded = this.storage.load();
 		boolean invalidData = false;
 		for (VillageAlliance alliance : loaded.getAlliances()) {
-			if (!this.validPair(alliance.getFirstVillageId(), alliance.getSecondVillageId())) {
-				this.removedAllianceIds.add(alliance.getId());
+			if (!this.validPair(alliance.firstVillageId(), alliance.secondVillageId())) {
+				this.removedAllianceIds.add(alliance.id());
 				invalidData = true;
 				continue;
 			}
 			VillageAlliance previous = this.alliances.put(
-					pairKey(alliance.getFirstVillageId(), alliance.getSecondVillageId()), alliance);
+					pairKey(alliance.firstVillageId(), alliance.secondVillageId()), alliance);
 			if (previous != null) {
-				this.removedAllianceIds.add(previous.getId());
+				this.removedAllianceIds.add(previous.id());
 				invalidData = true;
 			}
 		}
@@ -108,17 +106,15 @@ public final class DiplomacyManager {
 	}
 
 	public boolean isEnabled() {
-		return this.plugin.isDev() && this.settings.isEnabled();
+		return this.settings.enabled();
 	}
 
 	public void save(boolean ignoreUnchanged) {
-		if (!this.plugin.isDev()) return;
-
 		long version = this.changeVersion.get();
 		if (ignoreUnchanged && version == this.persistedVersion) {
 			return;
 		}
-		List<VillageWar.Snapshot> warSnapshots = this.wars.values().stream()
+		List<VillageWar.WarSnapshot> warSnapshots = this.wars.values().stream()
 				.map(VillageWar::snapshot)
 				.collect(Collectors.toList());
 		Set<UUID> removedAlliances = new HashSet<>(this.removedAllianceIds);
@@ -166,9 +162,9 @@ public final class DiplomacyManager {
 
 		Instant now = Instant.now();
 		return this.requests.values().stream()
-				.filter(request -> request.getTargetVillageId().equals(target.getUUID()))
+				.filter(request -> request.targetVillageId().equals(target.getUUID()))
 				.filter(request -> !request.isExpired(now))
-				.map(AllianceRequest::getSenderVillageId)
+				.map(AllianceRequest::senderVillageId)
 				.map(this::findVillage)
 				.filter(Objects::nonNull)
 				.sorted(Comparator.comparing(Village::getName, String.CASE_INSENSITIVE_ORDER))
@@ -180,22 +176,22 @@ public final class DiplomacyManager {
 
 		Instant now = Instant.now();
 		return this.requests.values().stream()
-				.filter(request -> request.getSenderVillageId().equals(village.getUUID())
-						|| request.getTargetVillageId().equals(village.getUUID()))
+				.filter(request -> request.senderVillageId().equals(village.getUUID())
+						|| request.targetVillageId().equals(village.getUUID()))
 				.filter(request -> !request.isExpired(now))
-				.sorted(Comparator.comparing(AllianceRequest::getCreatedAt))
+				.sorted(Comparator.comparing(AllianceRequest::createdAt))
 				.toList();
 	}
 
 	public DiplomacyResult requestAlliance(Village sender, Village target) {
 		DiplomacySettings current = this.settings;
 
-		if (!this.isEnabled() || !current.isAlliancesEnabled()) return DiplomacyResult.DISABLED;
+		if (!this.isEnabled() || !current.alliancesEnabled()) return DiplomacyResult.DISABLED;
 		if (same(sender, target)) return DiplomacyResult.SAME_VILLAGE;
 		if (this.areAllied(sender, target)) return DiplomacyResult.ALREADY_ALLIED;
 		if (this.hasBlockingWar(sender, target)) return DiplomacyResult.WAR_EXISTS;
-		if (this.getAllies(sender).size() >= current.getMaximumAlliances()
-				|| this.getAllies(target).size() >= current.getMaximumAlliances()) {
+		if (this.getAllies(sender).size() >= current.maximumAlliances()
+				|| this.getAllies(target).size() >= current.maximumAlliances()) {
 			return DiplomacyResult.ALLIANCE_LIMIT;
 		}
 		if (this.hasRequestBetween(sender.getUUID(), target.getUUID())) {
@@ -204,21 +200,21 @@ public final class DiplomacyManager {
 
 		Instant now = Instant.now();
 		AllianceRequest request = new AllianceRequest(sender.getUUID(), target.getUUID(),
-				now, now.plus(current.getRequestExpiration()));
+				now, now.plus(current.requestExpiration()));
 		this.requests.put(requestKey(sender.getUUID(), target.getUUID()), request);
 		this.broadcast(sender, Lang.DIPLOMACY_ALLIANCE_REQUEST_SENT,
 				"village", target.getName(),
-				"time", this.plugin.getVillageMessages().formatDuration(current.getRequestExpiration()));
+				"time", this.plugin.getVillageMessages().formatDuration(current.requestExpiration()));
 		this.broadcast(target, Lang.DIPLOMACY_ALLIANCE_REQUEST_RECEIVED,
 				"village", sender.getName(),
-				"time", this.plugin.getVillageMessages().formatDuration(current.getRequestExpiration()));
+				"time", this.plugin.getVillageMessages().formatDuration(current.requestExpiration()));
 		return DiplomacyResult.SUCCESS;
 	}
 
 	public DiplomacyResult acceptAlliance(Village target, Village sender) {
 		DiplomacySettings current = this.settings;
 
-		if (!this.isEnabled() || !current.isAlliancesEnabled()) return DiplomacyResult.DISABLED;
+		if (!this.isEnabled() || !current.alliancesEnabled()) return DiplomacyResult.DISABLED;
 		if (same(target, sender)) return DiplomacyResult.SAME_VILLAGE;
 		if (this.areAllied(target, sender)) return DiplomacyResult.ALREADY_ALLIED;
 
@@ -231,8 +227,8 @@ public final class DiplomacyManager {
 			return DiplomacyResult.NO_REQUEST;
 		}
 		if (this.hasBlockingWar(target, sender)) return DiplomacyResult.WAR_EXISTS;
-		if (this.getAllies(target).size() >= current.getMaximumAlliances()
-				|| this.getAllies(sender).size() >= current.getMaximumAlliances()) {
+		if (this.getAllies(target).size() >= current.maximumAlliances()
+				|| this.getAllies(sender).size() >= current.maximumAlliances()) {
 			return DiplomacyResult.ALLIANCE_LIMIT;
 		}
 
@@ -248,7 +244,7 @@ public final class DiplomacyManager {
 	}
 
 	public DiplomacyResult denyAlliance(Village target, Village sender) {
-		if (!this.isEnabled() || !this.settings.isAlliancesEnabled()) return DiplomacyResult.DISABLED;
+		if (!this.isEnabled() || !this.settings.alliancesEnabled()) return DiplomacyResult.DISABLED;
 
 		String key = requestKey(sender.getUUID(), target.getUUID());
 		AllianceRequest removed = this.requests.remove(key);
@@ -260,12 +256,12 @@ public final class DiplomacyManager {
 	}
 
 	public DiplomacyResult breakAlliance(Village village, Village ally) {
-		if (!this.isEnabled() || !this.settings.isAlliancesEnabled()) return DiplomacyResult.DISABLED;
+		if (!this.isEnabled() || !this.settings.alliancesEnabled()) return DiplomacyResult.DISABLED;
 
 		VillageAlliance removed = this.alliances.remove(pairKey(village.getUUID(), ally.getUUID()));
 		if (removed == null) return DiplomacyResult.NOT_ALLIED;
 
-		this.removedAllianceIds.add(removed.getId());
+		this.removedAllianceIds.add(removed.id());
 		this.markChanged();
 		this.broadcastBoth(village, ally, Lang.DIPLOMACY_ALLIANCE_ENDED);
 		this.logBoth(village, ally, VillageLogType.ALLIANCE_ENDED);
@@ -275,7 +271,7 @@ public final class DiplomacyManager {
 	public DiplomacyResult declareWar(Village attacker, Village defender) {
 		this.refreshTransitions(true);
 		DiplomacySettings current = this.settings;
-		if (!this.isEnabled() || !current.isWarsEnabled()) return DiplomacyResult.DISABLED;
+		if (!this.isEnabled() || !current.warsEnabled()) return DiplomacyResult.DISABLED;
 
 		if (same(attacker, defender)) return DiplomacyResult.SAME_VILLAGE;
 		if (this.areAllied(attacker, defender)) return DiplomacyResult.ALREADY_ALLIED;
@@ -285,44 +281,44 @@ public final class DiplomacyManager {
 			return previous.getState(Instant.now()) == WarState.FINISHED
 					? DiplomacyResult.WAR_COOLDOWN : DiplomacyResult.WAR_EXISTS;
 		}
-		if (this.countCurrentWars(attacker) >= current.getMaximumWars()
-				|| this.countCurrentWars(defender) >= current.getMaximumWars()) {
+		if (this.countCurrentWars(attacker) >= current.maximumWars()
+				|| this.countCurrentWars(defender) >= current.maximumWars()) {
 			return DiplomacyResult.WAR_LIMIT;
 		}
-		if (attacker.getMembers().size() < current.getMinimumMembers()
-				|| defender.getMembers().size() < current.getMinimumMembers()) {
+		if (attacker.getMembers().size() < current.minimumMembers()
+				|| defender.getMembers().size() < current.minimumMembers()) {
 			return DiplomacyResult.NOT_ENOUGH_MEMBERS;
 		}
-		if (attacker.getOnlineMembers().size() < current.getMinimumOnlineMembers()
-				|| defender.getOnlineMembers().size() < current.getMinimumOnlineMembers()) {
+		if (attacker.getOnlineMembers().size() < current.minimumOnlineMembers()
+				|| defender.getOnlineMembers().size() < current.minimumOnlineMembers()) {
 			return DiplomacyResult.NOT_ENOUGH_ONLINE;
 		}
-		if (attacker.getBank() < current.getDeclarationCost()) {
+		if (attacker.getBank() < current.declarationCost()) {
 			return DiplomacyResult.NOT_ENOUGH_BANK;
 		}
 
-		attacker.removeBank(current.getDeclarationCost());
+		attacker.removeBank(current.declarationCost());
 		VillageWar war = VillageWar.create(attacker.getUUID(), defender.getUUID(), Instant.now(),
-				current.getPreparationTime(), current.getWarDuration());
+				current.preparationTime(), current.warDuration());
 
 		this.wars.put(war.getId(), war);
 		this.observedWarStates.put(war.getId(), war.getState(Instant.now()));
 		this.markChanged();
 		this.broadcast(attacker, Lang.DIPLOMACY_WAR_DECLARED_ATTACKER,
 				"village", defender.getName(),
-				"time", this.plugin.getVillageMessages().formatDuration(current.getPreparationTime()));
+				"time", this.plugin.getVillageMessages().formatDuration(current.preparationTime()));
 		this.broadcast(defender, Lang.DIPLOMACY_WAR_DECLARED_DEFENDER,
 				"village", attacker.getName(),
-				"time", this.plugin.getVillageMessages().formatDuration(current.getPreparationTime()));
+				"time", this.plugin.getVillageMessages().formatDuration(current.preparationTime()));
 		this.logBoth(attacker, defender, VillageLogType.WAR_DECLARED);
-		if (current.getPreparationTime().isZero()) {
+		if (current.preparationTime().isZero()) {
 			this.announceWarStarted(war);
 		}
 		return DiplomacyResult.SUCCESS;
 	}
 
 	public DiplomacyResult surrender(Village village, Village enemy) {
-		if (!this.isEnabled() || !this.settings.isWarsEnabled()) return DiplomacyResult.DISABLED;
+		if (!this.isEnabled() || !this.settings.warsEnabled()) return DiplomacyResult.DISABLED;
 
 		VillageWar war = this.findCurrentWarBetween(village, enemy);
 		if (war == null) return DiplomacyResult.NO_WAR;
@@ -335,10 +331,10 @@ public final class DiplomacyManager {
 		DiplomacySettings current = this.settings;
 
 		if (!this.isEnabled()) return DiplomacyAttackResult.ALLOWED;
-		if (attacker != null && current.isPreventAlliedVillageAttacks() && this.areAllied(attacker, defender)) {
+		if (attacker != null && current.preventAlliedVillageAttacks() && this.areAllied(attacker, defender)) {
 			return DiplomacyAttackResult.ALLIED;
 		}
-		if (!current.isWarsEnabled() || !current.isRequireWarToAttack()) {
+		if (!current.warsEnabled() || !current.requireWarToAttack()) {
 			return DiplomacyAttackResult.ALLOWED;
 		}
 		if (attacker == null) return DiplomacyAttackResult.ATTACKER_HAS_NO_VILLAGE;
@@ -390,7 +386,7 @@ public final class DiplomacyManager {
 		VillageWar war = this.findCurrentWarBetween(killerVillage, victimVillage);
 		if (war == null || war.getState(Instant.now()) != WarState.ACTIVE) return;
 		int score = this.plugin.getDevelopmentManager()
-				.applyWarScore(killerVillage, this.settings.getKillScore());
+				.applyWarScore(killerVillage, this.settings.killScore());
 
 		war.addScore(killerVillage.getUUID(), score);
 		this.markChanged();
@@ -402,7 +398,7 @@ public final class DiplomacyManager {
 		VillageWar war = this.findCurrentWarBetween(attackerVillage, defenderVillage);
 		if (war == null || war.getState(Instant.now()) != WarState.ACTIVE) return;
 		int score = this.plugin.getDevelopmentManager()
-				.applyWarScore(attackerVillage, this.settings.getVillageLifeScore());
+				.applyWarScore(attackerVillage, this.settings.villageLifeScore());
 
 		war.addScore(attackerVillage.getUUID(), score);
 		this.markChanged();
@@ -426,11 +422,11 @@ public final class DiplomacyManager {
 		for (Map.Entry<String, VillageAlliance> entry : new ArrayList<>(this.alliances.entrySet())) {
 			VillageAlliance alliance = entry.getValue();
 			if (alliance.contains(villageId) && this.alliances.remove(entry.getKey(), alliance)) {
-				this.removedAllianceIds.add(alliance.getId());
+				this.removedAllianceIds.add(alliance.id());
 			}
 		}
-		this.requests.values().removeIf(request -> request.getSenderVillageId().equals(villageId)
-				|| request.getTargetVillageId().equals(villageId));
+		this.requests.values().removeIf(request -> request.senderVillageId().equals(villageId)
+				|| request.targetVillageId().equals(villageId));
 		this.markChanged();
 	}
 
@@ -445,7 +441,7 @@ public final class DiplomacyManager {
 		boolean changed = false;
 
 		for (VillageWar war : new ArrayList<>(this.wars.values())) {
-			VillageWar.Snapshot snapshot = war.snapshot();
+			VillageWar.WarSnapshot snapshot = war.snapshot();
 			WarState previous = this.observedWarStates.get(war.getId());
 			WarState current = war.getState(now);
 			if (current == WarState.FINISHED && snapshot.getEndedAt() == null) {
@@ -477,18 +473,18 @@ public final class DiplomacyManager {
 	}
 
 	private void finishWar(VillageWar war, @Nullable UUID winnerId, WarEndReason reason, boolean broadcast) {
-		if (!war.finish(Instant.now(), this.settings.getWarCooldown(), winnerId, reason)) return;
+		if (!war.finish(Instant.now(), this.settings.warCooldown(), winnerId, reason)) return;
 
 		this.markChanged();
 		Village attacker = this.findVillage(war.getAttackerVillageId());
 		Village defender = this.findVillage(war.getDefenderVillageId());
 		Village winner = this.findVillage(winnerId);
-		if (winner != null && this.settings.getWinnerBankReward() > 0) {
-			long rewarded = (long) winner.getBank() + this.settings.getWinnerBankReward();
+		if (winner != null && this.settings.winnerBankReward() > 0) {
+			long rewarded = (long) winner.getBank() + this.settings.winnerBankReward();
 			winner.setBank((int) Math.min(Integer.MAX_VALUE, rewarded));
 		}
 		if (attacker != null && defender != null) {
-			VillageWar.Snapshot snapshot = war.snapshot();
+			VillageWar.WarSnapshot snapshot = war.snapshot();
 			if (broadcast) {
 				String winnerName = winner == null
 						? this.plugin.getVillageMessages().text(Lang.DIPLOMACY_WAR_DRAW)
@@ -505,7 +501,7 @@ public final class DiplomacyManager {
 	}
 
 	@Nullable
-	private UUID scoreWinner(VillageWar.Snapshot war) {
+	private UUID scoreWinner(VillageWar.WarSnapshot war) {
 		if (war.getAttackerScore() > war.getDefenderScore()) return war.getAttackerVillageId();
 		if (war.getDefenderScore() > war.getAttackerScore()) return war.getDefenderVillageId();
 		return null;

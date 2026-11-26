@@ -2,6 +2,7 @@ package pl.kiosel.villages.addons.scoreboard;
 
 import org.bukkit.entity.Player;
 import pl.kiosel.rosacore.scoreboard.RosaScoreboard;
+import pl.kiosel.rosacore.scoreboard.RosaScoreboardManager;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.data.user.User;
 import pl.kiosel.villages.data.village.Village;
@@ -18,7 +19,7 @@ public class VillageScoreboard extends RosaScoreboard {
 	private boolean animationStarted;
 
 	public VillageScoreboard(AdvancedVillages plugin, Player player, ScoreboardSnapshot snapshot) {
-		super(plugin, player);
+		super(plugin, player, plugin.getRosaScoreboardManager());
 		this.plugin = plugin;
 		apply(snapshot, false);
 	}

@@ -50,7 +50,7 @@ public final class OutpostCommand extends AVSubCommand {
 
 	@Override
 	public void run(Player player, User user, String[] args) {
-		List<Outpost> outposts = plugin.getOutpostManager().getOutposts(user.getPresentVillage());
+		List<Outpost> outposts = plugin.getOutpostManager().getOutpostsByVillage(user.getPresentVillage());
 		if (outposts.isEmpty()) {
 			sendLocalized(player, Lang.OUTPOST_LIST_EMPTY);
 			return;
@@ -103,7 +103,7 @@ public final class OutpostCommand extends AVSubCommand {
 	@Override
 	public List<String> tabComplete(Player player, User user, String[] args) {
 		if (plugin.getOutpostManager() == null) return List.of();
-		List<Outpost> outposts = plugin.getOutpostManager().getOutposts(user.getPresentVillage());
+		List<Outpost> outposts = plugin.getOutpostManager().getOutpostsByVillage(user.getPresentVillage());
 		List<String> values = new ArrayList<>();
 		for (int index = 0; index < outposts.size(); index++) values.add(String.valueOf(index + 1));
 		return args.length == 3 ? values : List.of();

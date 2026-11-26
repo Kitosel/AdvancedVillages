@@ -5,12 +5,12 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scheduler.BukkitTask;
 import pl.kiosel.rosacore.config.RosaConfig;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.Component;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.ClickEvent;
 import pl.kiosel.rosacore.dependencies.adventure.adventure.text.event.HoverEvent;
 import pl.kiosel.rosacore.location.LocationUtils;
+import pl.kiosel.rosacore.scheduler.RosaTask;
 import pl.kiosel.rosacore.utils.NumberUtils;
 import pl.kiosel.rosacore.utils.TimeUtils;
 import pl.kiosel.villages.AdvancedVillages;
@@ -129,7 +129,7 @@ public final class TeleportManager {
 
 	public boolean teleportPlayerToVillage(Player player) {
 		UUID playerId = player.getUniqueId();
-		if (this.sessions.containsKey(playerId) || !this.checkCooldown(player, TeleportType.VILLAGE)) {
+		if (this.isTeleporting(playerId) || !this.checkCooldown(player, TeleportType.VILLAGE)) {
 			return false;
 		}
 
@@ -175,7 +175,7 @@ public final class TeleportManager {
 		}
 
 		UUID playerId = player.getUniqueId();
-		if (this.sessions.containsKey(playerId) || !this.checkCooldown(player, TeleportType.OUTPOST)) return false;
+		if (this.isTeleporting(playerId) || !this.checkCooldown(player, TeleportType.OUTPOST)) return false;
 
 		Duration delayValue = TimeUtils.duration(Settings.TELEPORT_COOLDOWN.getString(), Duration.ofSeconds(5), true);
 		Duration cooldownValue = TimeUtils.duration(Settings.TELEPORT_BETWEEN_COOLDOWN.getString(), Duration.ofMinutes(1), true);
@@ -204,7 +204,7 @@ public final class TeleportManager {
 		}
 
 		UUID playerId = player.getUniqueId();
-		if (this.sessions.containsKey(playerId) || !this.checkCooldown(player, TeleportType.SPAWN)) {
+		if (this.isTeleporting(playerId) || !this.checkCooldown(player, TeleportType.SPAWN)) {
 			return false;
 		}
 
@@ -357,28 +357,30 @@ public final class TeleportManager {
 		long expiresAt = durationMillis > Long.MAX_VALUE - now ? Long.MAX_VALUE : now + durationMillis;
 		this.cooldowns.get(session.getType()).put(playerId, expiresAt);
 		try {
-			BukkitTask task = new BukkitRunnable() {
-				private long secondsLeft = session.getDelaySeconds();
+			RosaTask task = plugin.getRosaScheduler().runForEntityTimer(player,
+					new BukkitRunnable() {
+						private long secondsLeft = session.getDelaySeconds();
 
-				@Override
-				public void run() {
-					if (sessions.get(playerId) != session) {
-						cancel();
-						return;
-					}
-					if (this.secondsLeft <= 0L) {
-						cancel();
-						finishTeleport(player, session);
-						return;
-					}
+						@Override
+						public void run() {
+							if (sessions.get(playerId) != session) {
+								cancel();
+								return;
+							}
+							if (this.secondsLeft <= 0L) {
+								cancel();
+								finishTeleport(player, session);
+								return;
+							}
 
-					if (session.shouldShowTitle()
-							&& (session.isAnimatedTitle() || this.secondsLeft == session.getDelaySeconds())) {
-						sendAnimation(player, session, this.secondsLeft);
-					}
-					this.secondsLeft--;
-				}
-			}.runTaskTimer(this.plugin, 0L, 20L);
+							if (session.shouldShowTitle()
+									&& (session.isAnimatedTitle() || this.secondsLeft == session.getDelaySeconds())) {
+								sendAnimation(player, session, this.secondsLeft);
+							}
+							this.secondsLeft--;
+						}
+					}, () -> {
+					}, 0L, 20L);
 			session.setTask(task);
 			return true;
 		} catch (RuntimeException exception) {

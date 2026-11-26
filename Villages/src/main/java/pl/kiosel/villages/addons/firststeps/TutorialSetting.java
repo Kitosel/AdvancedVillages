@@ -47,11 +47,11 @@ public enum TutorialSetting {
 	SPECIALIZATIONS(Category.FEATURES, "specializations", 13, Material.KNOWLEDGE_BOOK,
 			VillageConfigFile.SPECIALIZATION, "enabled", true),
 	RENT(Category.FEATURES, "rent", 14, Material.GOLD_INGOT,
-			VillageConfigFile.VILLAGE, "rent.enabled", true),
+			VillageConfigFile.RENT, "rent.enabled", true),
 	DIPLOMACY(Category.FEATURES, "diplomacy", 15, Material.PAPER,
-			VillageConfigFile.VILLAGE, "diplomacy.enabled", true),
+			VillageConfigFile.DIPLOMACY, "diplomacy.enabled", true),
 	RANKING(Category.FEATURES, "ranking", 16, Material.NETHER_STAR,
-			VillageConfigFile.VILLAGE, "ranking.enabled", true);
+			VillageConfigFile.RANKING, "ranking.enabled", true);
 
 	public enum Category {
 		MAIN("main", "Main settings"),

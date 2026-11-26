@@ -63,9 +63,9 @@ public final class ResidentGUI extends VillageMenu {
 			if (!roleItem.isEnabled()) return;
 
 			for (VillageRole role : roles) {
-				String roleName = roleItem.getName().replace("%role%", role.getName());
+				String roleName = roleItem.getName().replace("%role%", role.name());
 				List<String> lore = roleItem.getLore().stream()
-						.map(line -> line.replace("%role%", role.getName())).toList();
+						.map(line -> line.replace("%role%", role.name())).toList();
 
 				setButton(5, column++, roleItem.createItem(roleName, lore), event ->
 						plugin.getGuiManager().showGUI(event.getPlayer(), new PermissionGUI(plugin, menus, village, viewer, this, role)));
@@ -75,7 +75,7 @@ public final class ResidentGUI extends VillageMenu {
 
 	public ItemStack createMember(User member, GuiItemConfig item) {
 		OfflinePlayer memberPlayer = Bukkit.getOfflinePlayer(member.getUUID());
-		String roleName = plugin.getRoleManager().getRole(member).getName();
+		String roleName = plugin.getRoleManager().getRole(member).name();
 		String specializationName = member.getSpecialization()
 				.map(plugin.getSpecializationManager()::getDisplayName)
 				.orElse("-");

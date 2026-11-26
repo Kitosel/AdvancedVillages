@@ -7,7 +7,6 @@ import pl.kiosel.rosacore.gui.ConfirmationGui;
 import pl.kiosel.rosacore.gui.Gui;
 import pl.kiosel.villages.AdvancedVillages;
 import pl.kiosel.villages.config.Lang;
-import pl.kiosel.villages.config.VillageMessages;
 import pl.kiosel.villages.config.gui.GUIS;
 import pl.kiosel.villages.config.gui.GuiItemConfig;
 import pl.kiosel.villages.config.gui.GuiMenuConfig;
@@ -46,13 +45,9 @@ public abstract class VillageConfirmationMenu extends ConfirmationGui {
 				slot, material, name, lore);
 	}
 
-	protected VillageMessages messages() {
-		return plugin.getVillageMessages();
-	}
-
 	protected boolean hasPermission(VillagePermission permission) {
 		if (plugin.getRoleManager().hasPermission(viewer.getUniqueId(), permission)) return true;
-		messages().get(Lang.VILLAGE_NO_PERMISSION).sendPrefixed(viewer);
+		plugin.getVillageMessages().get(Lang.VILLAGE_NO_PERMISSION).sendPrefixed(viewer);
 		return false;
 	}
 }

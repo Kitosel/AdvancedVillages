@@ -120,11 +120,11 @@ public abstract class AVSubCommand extends RosaSubCommand {
 		return "/" + plugin.getCommandLang().getCommandName() + " " + getName() + " ";
 	}
 
-	public void sendLocalized(CommandSender sender, Lang node) {
+	public void sendLocalized(Player sender, Lang node) {
 		plugin.getVillageMessages().sendPrefixed(sender, node);
 	}
 
-	public void sendLocalized(CommandSender sender, Lang node, String placeholder, Object value) {
+	public void sendLocalized(Player sender, Lang node, String placeholder, Object value) {
 		plugin.getVillageMessages().sendPrefixed(sender, node, placeholder, value);
 	}
 

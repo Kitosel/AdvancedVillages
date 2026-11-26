@@ -9,6 +9,8 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.projectiles.ProjectileSource;
 import pl.kiosel.rosacore.scheduler.RosaTask;
 import pl.kiosel.villages.AdvancedVillages;
+import pl.kiosel.villages.config.Lang;
+import pl.kiosel.villages.config.VillageMessages;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -22,7 +24,7 @@ public final class CombatManager {
 
 	private final AdvancedVillages plugin;
 	private final CombatConfig configuration;
-	private final CombatNotifier notifier;
+	private final VillageMessages messages;
 	private final Map<UUID, CombatSession> sessions = new HashMap<>();
 	private final Map<UUID, Long> regionNotifications = new HashMap<>();
 
@@ -33,7 +35,7 @@ public final class CombatManager {
 	public CombatManager(AdvancedVillages plugin, CombatConfig configuration) {
 		this.plugin = plugin;
 		this.configuration = configuration;
-		this.notifier = new CombatNotifier(plugin);
+		this.messages = plugin.getVillageMessages();
 		this.settings = configuration.snapshot();
 	}
 
@@ -96,7 +98,9 @@ public final class CombatManager {
 			return;
 		}
 		if (this.settings.isQuitBroadcastEnabled()) {
-			this.notifier.broadcastCombatQuit(player);
+			for (Player recipient : Bukkit.getOnlinePlayers()) {
+				this.messages.send(recipient, Lang.ANTILOGOUT_QUIT_BROADCAST, "player", player.getName());
+			}
 		}
 		if (this.settings.isRemoveOnOpponentDeath()) {
 			this.endSessionsAgainst(player.getUniqueId(), player.getName());
@@ -118,7 +122,7 @@ public final class CombatManager {
 		if (command.isEmpty() || this.settings.isCommandAllowed(command)) {
 			return false;
 		}
-		this.notifier.commandBlocked(player, "/" + command);
+		this.messages.sendPrefixed(player, Lang.ANTILOGOUT_BLOCK_COMMAND, "command", "/" + command);
 		return true;
 	}
 
@@ -150,7 +154,9 @@ public final class CombatManager {
 			return;
 		}
 		this.regionNotifications.put(player.getUniqueId(), nowMillis);
-		this.notifier.regionBlocked(player, regionId);
+		this.messages.sendPrefixed(player, Lang.ANTILOGOUT_BLOCKED_REGION,
+				"region", regionId);
+
 	}
 
 	public void clear() {
@@ -178,11 +184,15 @@ public final class CombatManager {
 			CombatSession session = entry.getValue();
 			if (session.hasExpired(nowMillis)) {
 				iterator.remove();
-				this.notifier.combatEnded(player);
+				this.messages.send(player, Lang.ANTILOGOUT_END_COMBAT);
+				this.plugin.getMessenger().actionBar(player,
+						this.messages.text(Lang.ANTILOGOUT_END_COMBAT));
 				continue;
 			}
 			long remainingSeconds = session.getRemainingSeconds(nowMillis);
-			this.notifier.combatTick(player, remainingSeconds);
+			this.plugin.getMessenger().actionBar(player,
+					this.messages.text(Lang.ANTILOGOUT_ACTIONBAR_MESSAGE, "time", remainingSeconds));
+
 		}
 	}
 
@@ -199,7 +209,9 @@ public final class CombatManager {
 			iterator.remove();
 			Player player = Bukkit.getPlayer(entry.getKey());
 			if (player != null && player.isOnline()) {
-				this.notifier.combatEnded(player);
+				this.messages.send(player, Lang.ANTILOGOUT_END_COMBAT);
+				this.plugin.getMessenger().actionBar(player,
+						this.messages.text(Lang.ANTILOGOUT_END_COMBAT));
 			}
 		}
 	}
@@ -233,9 +245,9 @@ public final class CombatManager {
 		}
 		String opponentName = getEntityName(opponent);
 		if (playerAttacked) {
-			this.notifier.combatStarted(player, opponentName);
+			this.messages.send(player, Lang.ANTILOGOUT_STARTED, "victim", opponentName);
 		} else {
-			this.notifier.combatAttacked(player, opponentName);
+			this.messages.send(player, Lang.ANTILOGOUT_ATTACKED, "attacker", opponentName);
 		}
 	}
 
@@ -249,7 +261,7 @@ public final class CombatManager {
 			iterator.remove();
 			Player player = Bukkit.getPlayer(entry.getKey());
 			if (player != null && player.isOnline()) {
-				this.notifier.opponentRemoved(player, opponentName);
+				this.messages.send(player, Lang.ANTILOGOUT_REMOVE_COMBAT, "opponent", opponentName);
 			}
 		}
 	}
@@ -261,7 +273,7 @@ public final class CombatManager {
 		}
 	}
 
-	private static String getEntityName(Entity entity) {
+	private String getEntityName(Entity entity) {
 		if (entity instanceof Player) {
 			return entity.getName();
 		}

@@ -52,17 +52,17 @@ public final class VillageLogGUI extends VillageMenu {
 	}
 
 	private ItemStack createEntryItem(VillageLogEntry entry) {
-		String key = entry.getType().getConfigKey();
+		String key = entry.type().getConfigKey();
 		GuiItemConfig item = item("types." + key, 9, Material.PAPER,
-				entry.getType().name(), List.of());
+				entry.type().name(), List.of());
 		if (!item.isEnabled()) return null;
 
-		String actor = entry.getActorName().isBlank()
+		String actor = entry.actorName().isBlank()
 				? guiText("entry.system", "Village system")
-				: entry.getActorName();
-		Map<String, String> details = new LinkedHashMap<>(entry.getDetails());
+				: entry.actorName();
+		Map<String, String> details = new LinkedHashMap<>(entry.details());
 		details.put("actor", actor);
-		this.localizeDetails(entry.getType(), details);
+		this.localizeDetails(entry.type(), details);
 
 		List<Object> placeholders = new ArrayList<>();
 		details.forEach((name, value) -> {
@@ -71,7 +71,7 @@ public final class VillageLogGUI extends VillageMenu {
 		});
 		String description = plugin.getLogConfig().text(
 				"entries." + key,
-				entry.getType().name(),
+				entry.type().name(),
 				placeholders.toArray()
 		);
 
@@ -84,7 +84,7 @@ public final class VillageLogGUI extends VillageMenu {
 		lore.add("");
 		lore.add(guiText("entry.actor", "&7Performed by: &f%actor%", "actor", actor));
 		lore.add(guiText("entry.date", "&7Date: &f%date%", "date", this.dateFormat.format(
-				entry.getCreatedAt().atZone(plugin.getLogManager().getZoneId()))));
+				entry.createdAt().atZone(plugin.getLogManager().getZoneId()))));
 
 		return item.createItem(item.getName(), lore);
 	}
@@ -107,7 +107,7 @@ public final class VillageLogGUI extends VillageMenu {
 		if (type == VillageLogType.MEMBER_ROLE) {
 			String role = details.getOrDefault("role", "");
 			details.put("role", plugin.getRoleManager().getRole(role)
-					.map(VillageRole::getName)
+					.map(VillageRole::name)
 					.orElse(role));
 		}
 		if (type == VillageLogType.DEVELOPMENT_UNLOCKED) {
